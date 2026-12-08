@@ -1,21 +1,134 @@
-# Next.js template
+# Universal Admin Dashboard
 
-This is a Next.js template with shadcn/ui.
+Reusable, modular, backend-agnostic admin dashboard foundation built with Next.js 16, React 19, TypeScript, Tailwind CSS 4, and shadcn/ui 4 on Base UI.
 
-## Adding components
+> **Status:** Phase 2 Design System selesai. Dokumentasi di `docs/` adalah spesifikasi target. Status implementasi ada di [IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md). Repo berisi 21 primitive shadcn, theme provider, theme customizer, dan preview sementara di `/`; modul aplikasi belum diimplementasikan.
 
-To add components to your app, run the following command:
+## Overview
+
+Universal Admin Dashboard menyediakan fondasi untuk aplikasi administrasi: dashboard, users, roles & permissions, settings, analytics, reports, files, billing, audit logs, support, notifications, mock authentication, theme customization, dan dashboard presets.
+
+Tujuan utama: **Build Once, Reuse Everywhere.**
+
+## Stack
+
+| Category        | Technology                                                              |
+| --------------- | ----------------------------------------------------------------------- |
+| Framework       | Next.js 16.4.6 App Router                                               |
+| Language        | TypeScript 5 strict                                                     |
+| UI runtime      | React 19.3.1                                                            |
+| Styling         | Tailwind CSS 4, CSS-first                                               |
+| Components      | shadcn/ui 4, Base UI                                                    |
+| Icons           | Lucide React                                                            |
+| Theme           | next-themes                                                             |
+| Package manager | Bun 1.4.0                                                               |
+| Planned data/UI | Zustand, Zod, React Hook Form, TanStack Table, Recharts, Sonner, Motion |
+| Testing         | Vitest installed; RTL dan Playwright planned                            |
+
+Detail status dependency: [ARCHITECTURE.md](./docs/ARCHITECTURE.md) §3.
+
+## Requirements
+
+- Node.js 20.9+.
+- Bun 1.4+.
+- Git.
+- Browser modern.
+
+## Quick Start
 
 ```bash
-npx shadcn@latest add button
+bun install
+bun run dev
 ```
 
-This will place the ui components in the `components` directory.
+Buka `http://localhost:3000`.
 
-## Using components
+## Commands
 
-To use the components in your app, import them as follows:
+| Command                | Fungsi             |
+| ---------------------- | ------------------ |
+| `bun run dev`          | Development server |
+| `bun run build`        | Production build   |
+| `bun run start`        | Production server  |
+| `bun run lint`         | ESLint             |
+| `bun run typecheck`    | TypeScript check   |
+| `bun run format`       | Prettier write     |
+| `bun run format:check` | Prettier check     |
+| `bun run test`         | Vitest run         |
+| `bun run test:watch`   | Vitest watch       |
 
-```tsx
-import { Button } from "@/components/ui/button";
+Planned:
+
+| Command            | Fungsi         |
+| ------------------ | -------------- |
+| `bun run test:e2e` | Playwright E2E |
+
+Script E2E belum tersedia sampai phase testing.
+
+## Project Structure
+
+```text
+app/
+components/
+features/
+hooks/
+lib/
+stores/
+infrastructure/
+composition/
+tests/
+public/
+docs/
 ```
+
+Struktur lengkap: [ARCHITECTURE.md](./docs/ARCHITECTURE.md) §4.
+
+## Documentation
+
+| Dokumen                                                                    | Isi                                        |
+| -------------------------------------------------------------------------- | ------------------------------------------ |
+| [PRD.md](./docs/PRD.md)                                                    | Product requirements, scope, acceptance    |
+| [DESIGN.md](./docs/DESIGN.md)                                              | Design system, token, layout, a11y         |
+| [ARCHITECTURE.md](./docs/ARCHITECTURE.md)                                  | Stack, struktur, route, data, auth, config |
+| [DEVELOPMENT.md](./docs/DEVELOPMENT.md)                                    | Setup, workflow, testing, deployment       |
+| [COMPONENTS.md](./docs/COMPONENTS.md)                                      | Katalog komponen dan API                   |
+| [IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md)                    | Phase, task, status                        |
+| [phase-2-design-system.md](./docs/specifications/phase-2-design-system.md) | Spesifikasi teknis Phase 2                 |
+
+## Configuration
+
+Copy `.env.example` ke `.env.local`, lalu sesuaikan.
+
+```env
+NEXT_PUBLIC_APP_NAME="Universal Admin Dashboard"
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
+NEXT_PUBLIC_APP_ENV="development"
+
+DATA_SOURCE="mock"
+API_BASE_URL=""
+API_TIMEOUT="10000"
+```
+
+`DATA_SOURCE` adalah konfigurasi server-side. Jangan memakai `NEXT_PUBLIC_DATA_SOURCE`.
+
+## Mock Authentication
+
+Authentication adalah simulasi UI. Mock authentication bukan sistem keamanan produksi. Jangan memakai credential asli. Authorization nyata harus dilakukan di backend.
+
+## Adding Components
+
+```bash
+bunx shadcn@latest add button
+```
+
+Komponen masuk ke `components/ui`. Proyek memakai Base UI, bukan Radix. Ikuti API yang dihasilkan CLI.
+
+## Current Limitations
+
+- 21 primitive shadcn, ThemeProvider, ThemeSwitcher, ThemeCustomizer, dan preview tersedia.
+- Belum ada app shell, modul, data layer, registry, atau mock auth.
+- Vitest tersedia; RTL dan E2E belum.
+- `/` masih design system preview. Phase 3/6 menggantinya setelah dashboard route tersedia.
+- Chart, advanced table, RHF, dan Zustand masih planned.
+
+Detail: [IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md) §4.

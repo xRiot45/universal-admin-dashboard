@@ -1,0 +1,622 @@
+# IMPLEMENTATION_PLAN.md
+
+**Universal Admin Dashboard — Implementation Plan**
+
+| Metadata            | Detail                                                                                                                                                   |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dokumen             | Implementation Plan                                                                                                                                      |
+| Produk              | Universal Admin Dashboard                                                                                                                                |
+| Versi dokumen       | 1.0.0                                                                                                                                                    |
+| Versi produk        | 0.0.1                                                                                                                                                    |
+| Status              | Living Document                                                                                                                                          |
+| Bahasa              | Indonesia                                                                                                                                                |
+| Terakhir diperbarui | 2026-12-08                                                                                                                                               |
+| Dokumen terkait     | [PRD.md](./PRD.md), [DESIGN.md](./DESIGN.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [DEVELOPMENT.md](./DEVELOPMENT.md), [COMPONENTS.md](./COMPONENTS.md) |
+
+Dokumen ini adalah satu-satunya sumber untuk phase, task, dependency, prioritas, status, dan acceptance implementasi.
+
+Jangan menyalin daftar phase ke dokumen lain. Dokumen lain merujuk ke sini.
+
+## Status Legend
+
+| Status        | Arti                          |
+| ------------- | ----------------------------- |
+| `Done`        | Selesai dan diverifikasi      |
+| `In Progress` | Sedang dikerjakan             |
+| `Planned`     | Belum dimulai                 |
+| `Blocked`     | Menunggu dependency/keputusan |
+| `Partial`     | Sebagian tersedia             |
+
+---
+
+## 1. Current Snapshot
+
+### 1.1. Repository
+
+| Item                      | Status                |
+| ------------------------- | --------------------- |
+| Next.js 16.4.6            | Installed             |
+| React 19.3.1              | Installed             |
+| TypeScript strict         | Installed             |
+| Tailwind CSS 4            | Installed             |
+| shadcn 4 + Base UI        | Installed             |
+| Bun + `bun.lock`          | Installed             |
+| Root-level structure      | Installed             |
+| Button component          | Installed             |
+| ThemeProvider             | Installed             |
+| Design system preview `/` | Installed             |
+| App shell                 | Planned               |
+| Feature modules           | Planned               |
+| Data layer                | Planned               |
+| Mock auth                 | Planned               |
+| Tests                     | Installed             |
+| `.env.example`            | Installed             |
+| `packageManager` field    | Installed             |
+| README                    | Installed — rewritten |
+
+### 1.2. Documentation
+
+| Dokumen                  | Status           |
+| ------------------------ | ---------------- |
+| `PRD.md`                 | Done — aligned   |
+| `DESIGN.md`              | Done — aligned   |
+| `ARCHITECTURE.md`        | Done — aligned   |
+| `DEVELOPMENT.md`         | Done — aligned   |
+| `COMPONENTS.md`          | Done — created   |
+| `IMPLEMENTATION_PLAN.md` | Done — created   |
+| `README.md`              | Done — rewritten |
+
+### 1.3. Dependency Status
+
+Installed:
+
+- `next`, `react`, `react-dom`.
+- `typescript`.
+- `tailwindcss`, `@tailwindcss/postcss`.
+- `shadcn`, `@base-ui/react`.
+- `class-variance-authority`, `cn`.
+- `lucide-react`, `next-themes`, `tw-animate-css`.
+- `eslint`, `eslint-config-next`, `prettier`, `prettier-plugin-tailwindcss`.
+- `vitest`.
+
+Planned:
+
+- `zustand`, `zod`, `react-hook-form`, `@hookform/resolvers`.
+- `@tanstack/react-table`, `recharts`, `sonner`, `motion`.
+- `@testing-library/*`, `jsdom`, `@playwright/test`.
+
+Optional future:
+
+- `msw`, `@tanstack/react-query`, `@tanstack/react-virtual`.
+
+Detail ada di [ARCHITECTURE.md](./ARCHITECTURE.md) §3.
+
+### 1.4. Quality Gate Status
+
+| Check            | Status    |
+| ---------------- | --------- |
+| ESLint           | Available |
+| TypeScript check | Available |
+| Production build | Available |
+| Prettier format  | Available |
+| Prettier check   | Available |
+| Unit test        | Available |
+| Component test   | Planned   |
+| Integration test | Planned   |
+| E2E              | Planned   |
+
+---
+
+## 2. Canonical Phases
+
+Urutan phase tidak boleh dilewati tanpa alasan yang dicatat.
+
+### Phase 1 — Foundation
+
+**Status:** Done
+
+**Goal:** Fondasi project, tooling, struktur, dan dokumentasi.
+
+Tasks:
+
+- [x] Next.js 16 + React 19.
+- [x] TypeScript strict.
+- [x] Tailwind CSS 4.
+- [x] shadcn 4 + Base UI.
+- [x] ESLint + Prettier.
+- [x] Bun + `bun.lock`.
+- [x] Root-level structure dasar.
+- [x] Dokumentasi target.
+- [x] Tambah `.env.example`.
+- [x] Tambah exception `!.env.example` di `.gitignore`.
+- [x] Rewrite README.
+- [x] Tambah `packageManager` ke `package.json`.
+- [x] Buat folder target yang benar-benar dibutuhkan.
+- [x] Verifikasi `bun run lint`, `bun run typecheck`, `bun run build`.
+- [x] Verifikasi `bun install` dari clean checkout.
+
+**Deliverable:** Project foundation siap.
+
+**Dependency:** Tidak ada.
+
+**Acceptance:**
+
+- [x] Install bersih dengan Bun.
+- [x] Lint tanpa error.
+- [x] Typecheck tanpa error.
+- [x] Build berhasil.
+- [x] Dokumentasi konsisten.
+
+---
+
+### Phase 2 — Design System
+
+**Status:** Done
+
+**Goal:** Token, theme, primitive UI, dan theme customization foundation.
+
+**Spec:** [phase-2-design-system.md](./specifications/phase-2-design-system.md)
+
+Tasks:
+
+- [x] `globals.css` dengan token shadcn.
+- [x] Light/dark token.
+- [x] `ThemeProvider` next-themes.
+- [x] Button primitive.
+- [x] Pindahkan `ThemeProvider` ke `components/theme/`.
+- [x] Standarkan `cn` ke `@/lib/utils`.
+- [x] Tambah token `--success`, `--warning`, `--info`.
+- [x] Tambah primitive: Input, Textarea, Select, Checkbox, RadioGroup, Switch, Label.
+- [x] Tambah Card, Badge, Tabs, Table, Skeleton, Separator, Avatar, ScrollArea.
+- [x] Tambah Dialog, AlertDialog, Sheet, DropdownMenu, Popover, Tooltip.
+- [x] Tambah ThemeSwitcher.
+- [x] Tambah ThemeCustomizer dan selector appearance.
+- [x] Validasi contrast accent.
+- [x] Dokumentasikan variant dan state di COMPONENTS.
+
+**Deliverable:** Design system dasar berjalan.
+
+**Dependency:** Phase 1.
+
+**Acceptance:**
+
+- [x] Light/dark/system konsisten.
+- [x] Token semantik dipakai.
+- [x] Primitive punya state dan accessibility.
+- [x] Theme preference bertahan.
+- [x] Tidak ada hydration mismatch.
+- [x] COMPONENTS diperbarui.
+
+---
+
+### Phase 3 — Application Shell
+
+**Status:** Planned
+
+**Goal:** Shell dashboard, navigasi, topbar, dan layout responsive.
+
+Tasks:
+
+- [ ] `AppShell`.
+- [ ] `AppSidebar` expanded/collapsed/icon-only/floating.
+- [ ] `AppHeader` advanced.
+- [ ] `Breadcrumbs`.
+- [ ] `PageHeader`.
+- [ ] `MobileNav` drawer.
+- [ ] `UserMenu`.
+- [ ] `NotificationMenu` shell.
+- [ ] `CommandPalette` shell.
+- [ ] `GlobalSearch` shell.
+- [ ] Install Sonner dan tambah `Toaster`.
+- [ ] `EmptyState`, `ErrorState`, `LoadingState`.
+- [ ] Sidebar state Zustand.
+- [ ] Command palette state Zustand.
+- [ ] Overlay state jika diperlukan.
+- [ ] Responsive QA 320/375/768/1024/1280/1440/1920.
+- [ ] Ganti design system preview `/` setelah dashboard route tersedia. Dipindah dari Phase 1 karena bergantung pada shell.
+
+**Deliverable:** Application shell siap.
+
+**Dependency:** Phase 2.
+
+**Acceptance:**
+
+- [ ] Sidebar desktop dan mobile berfungsi.
+- [ ] Keyboard navigation.
+- [ ] Focus management drawer.
+- [ ] Active route jelas.
+- [ ] Tidak ada overflow tidak terkendali.
+- [ ] Theme-compatible.
+
+---
+
+### Phase 4 — Core Infrastructure
+
+**Status:** Planned
+
+**Goal:** Data architecture, validation, mock store, dan composition root.
+
+Tasks:
+
+- [ ] Domain types shared.
+- [ ] `PaginatedResult`, `PaginationParams`, `SortParams`.
+- [ ] `AppError`.
+- [ ] Repository contracts per feature.
+- [ ] Service layer pattern.
+- [ ] Mock store deterministic.
+- [ ] Dataset mock per domain.
+- [ ] Fixture.
+- [ ] Reset mock data.
+- [ ] Persistence adapter opsional.
+- [ ] Composition root `container.ts`.
+- [ ] `lib/config/env.ts`.
+- [ ] Zod installed dan schema pattern.
+- [ ] Error mapping.
+- [ ] Integration test pattern.
+
+**Deliverable:** Fondasi data siap.
+
+**Dependency:** Phase 1.
+
+**Acceptance:**
+
+- [ ] UI tidak mengakses mock dataset langsung.
+- [ ] Repository contract jelas.
+- [ ] Mock repository mengimplementasikan contract.
+- [ ] Service menangani workflow.
+- [ ] Reset berfungsi.
+- [ ] Data deterministic.
+- [ ] Error konsisten.
+
+---
+
+### Phase 5 — Mock Auth & Configuration
+
+**Status:** Planned
+
+**Goal:** Mock authentication, permission, registry, dan preset configuration.
+
+Tasks:
+
+- [ ] `features/auth` types, schema, repository, service.
+- [ ] 9 halaman auth.
+- [ ] 5 demo account.
+- [ ] Mock session.
+- [ ] Login/logout.
+- [ ] Route guard client-side.
+- [ ] Permission helper `can`, `hasRole`, `hasAnyRole`, `hasAllPermissions`.
+- [ ] Permission-aware navigation.
+- [ ] `ModuleConfig` registry.
+- [ ] `NavigationItem` registry.
+- [ ] `DashboardPreset` registry.
+- [ ] `WidgetDefinition` registry.
+- [ ] `AppConfig`.
+- [ ] `ThemeConfig`.
+- [ ] Disabled module filtering.
+- [ ] Permission filtering.
+
+**Deliverable:** Auth demo dan konfigurasi aplikasi siap.
+
+**Dependency:** Phase 3, Phase 4.
+
+**Acceptance:**
+
+- [ ] Login/logout berfungsi.
+- [ ] 5 role dapat dipreview.
+- [ ] Navigation mengikuti permission.
+- [ ] Action UI mengikuti permission.
+- [ ] Mock auth tidak diklaim production security.
+- [ ] Registry typed dan tervalidasi.
+- [ ] Disabled module tidak muncul.
+
+---
+
+### Phase 6 — Dashboard System
+
+**Status:** Planned
+
+**Goal:** Widget, chart, preset, dan date range.
+
+Tasks:
+
+- [ ] Dashboard overview.
+- [ ] Widget grid.
+- [ ] KPI card.
+- [ ] Chart card.
+- [ ] Line/area/bar/donut chart.
+- [ ] Activity feed.
+- [ ] Recent transactions.
+- [ ] Progress widget.
+- [ ] Quick action widget.
+- [ ] Date range filter.
+- [ ] Comparison period.
+- [ ] 6 preset configuration.
+- [ ] Preset preview.
+- [ ] Mock analytics data.
+- [ ] Loading/empty/error state.
+
+**Deliverable:** Dashboard configurable.
+
+**Dependency:** Phase 4, Phase 5.
+
+**Acceptance:**
+
+- [ ] Preset aktif dari konfigurasi.
+- [ ] Widget memakai mock data.
+- [ ] Chart responsive.
+- [ ] Date filter berfungsi.
+- [ ] Empty/error state tersedia.
+- [ ] Tidak ada route per preset.
+
+---
+
+### Phase 7 — Core Modules
+
+**Status:** Planned
+
+**Goal:** Modul administrasi inti.
+
+Tasks:
+
+- [ ] `features/users`.
+- [ ] User table, form, detail, status.
+- [ ] Search, filter, bulk action.
+- [ ] `features/roles`.
+- [ ] Role table, form, permission matrix.
+- [ ] User-role assignment.
+- [ ] `features/profile`.
+- [ ] Profile form, avatar, active sessions, connected accounts, change password.
+- [ ] `features/settings`.
+- [ ] General, appearance, security, notifications settings.
+- [ ] `features/notifications`.
+- [ ] Notification list, read/unread, preferences.
+- [ ] Routes core modules.
+- [ ] Registry integration.
+- [ ] Loading/empty/error state.
+- [ ] Permission-aware action.
+
+**Deliverable:** Modul inti tersedia.
+
+**Dependency:** Phase 5, Phase 6.
+
+**Acceptance:**
+
+- [ ] CRUD users dengan mock repository.
+- [ ] Role dan permission matrix berfungsi.
+- [ ] Settings tersimpan sesuai batasan mock.
+- [ ] Notifikasi read/unread.
+- [ ] Permission UI konsisten.
+- [ ] Semua route terhubung.
+
+---
+
+### Phase 8 — Advanced Modules
+
+**Status:** Planned
+
+**Goal:** Modul administrasi lanjutan.
+
+Tasks:
+
+- [ ] `features/analytics`.
+- [ ] `features/reports`.
+- [ ] Report list/detail/export UI.
+- [ ] `features/files`.
+- [ ] File grid/list/upload/preview/detail.
+- [ ] `features/billing`.
+- [ ] Billing tabs: overview, plans, invoices, payment methods.
+- [ ] `features/audit-logs`.
+- [ ] `features/support`.
+- [ ] Registry integration.
+- [ ] Loading/empty/error state.
+
+**Deliverable:** Modul lanjutan tersedia.
+
+**Dependency:** Phase 7.
+
+**Acceptance:**
+
+- [ ] Semua route modul berfungsi.
+- [ ] Mock data konsisten.
+- [ ] Export CSV UI berfungsi.
+- [ ] File upload/preview simulasi.
+- [ ] Billing tanpa payment nyata.
+- [ ] Audit log filter.
+- [ ] Support ticket detail.
+
+---
+
+### Phase 9 — Data Experience
+
+**Status:** Planned
+
+**Goal:** Advanced table, filter, form, dan data interaction reusable.
+
+Tasks:
+
+- [ ] Install TanStack Table.
+- [ ] `DataTable` reusable.
+- [ ] Client-side mode.
+- [ ] Server-side mode.
+- [ ] Sorting multi-column.
+- [ ] Column visibility/resizing/reordering.
+- [ ] Row selection.
+- [ ] Bulk action bar.
+- [ ] Faceted filter.
+- [ ] Pagination.
+- [ ] CSV export.
+- [ ] Mobile strategy.
+- [ ] Form primitives RHF + Zod.
+- [ ] Import UI.
+- [ ] Table state documentation.
+
+**Deliverable:** Data experience reusable.
+
+**Dependency:** Phase 4, Phase 7.
+
+**Acceptance:**
+
+- [ ] Table dipakai minimal 3 modul.
+- [ ] Client/server mode berfungsi.
+- [ ] Bulk action dan confirmation.
+- [ ] CSV export.
+- [ ] Mobile tidak overflow.
+- [ ] Loading/empty/error/no-result.
+
+---
+
+### Phase 10 — UX Enhancements
+
+**Status:** Planned
+
+**Goal:** Command palette, global search, shortcut, multi-tab, dan micro-interaction.
+
+Tasks:
+
+- [ ] Command palette penuh.
+- [ ] Global search mock provider.
+- [ ] Keyboard shortcut manager.
+- [ ] Shortcut help.
+- [ ] Multi-tab navigation opsional.
+- [ ] Layout preference.
+- [ ] Advanced filter.
+- [ ] Micro-interaction.
+- [ ] Motion untuk animasi kompleks jika perlu.
+- [ ] Reduced motion.
+
+**Deliverable:** UX enhancement selesai.
+
+**Dependency:** Phase 3, Phase 9.
+
+**Acceptance:**
+
+- [ ] `Ctrl/Cmd + K` berfungsi.
+- [ ] Search result relevan.
+- [ ] Shortcut tidak mengganggu input.
+- [ ] Multi-tab dapat dinonaktifkan.
+- [ ] Reduced motion dihormati.
+
+---
+
+### Phase 11 — Quality & Release
+
+**Status:** Planned
+
+**Goal:** Test, accessibility, responsive, performance, dan release.
+
+Tasks:
+
+- [ ] Install Vitest, RTL, Playwright.
+- [ ] Unit test.
+- [ ] Component test.
+- [ ] Integration test.
+- [ ] E2E.
+- [ ] Accessibility audit.
+- [ ] Responsive audit.
+- [ ] Lighthouse.
+- [ ] Bundle analysis.
+- [ ] Documentation final.
+- [ ] Production build.
+- [ ] Deployment.
+
+**Deliverable:** Release candidate.
+
+**Dependency:** Semua phase sebelumnya.
+
+**Acceptance:**
+
+- [ ] Quality gate hijau.
+- [ ] E2E alur utama.
+- [ ] WCAG 2.2 AA target.
+- [ ] Lighthouse target.
+- [ ] Tidak ada placeholder halaman utama.
+- [ ] Dokumentasi sesuai implementasi.
+
+---
+
+## 3. Module Status Matrix
+
+| Module              | Route                       | Status  | Phase |
+| ------------------- | --------------------------- | ------- | ----- |
+| Auth                | `/login`, `/register`, dst. | Planned | 5     |
+| Dashboard           | `/dashboard`                | Planned | 6     |
+| Analytics           | `/analytics`                | Planned | 8     |
+| Users               | `/users`                    | Planned | 7     |
+| Roles & Permissions | `/roles`                    | Planned | 7     |
+| Profile             | `/settings/profile`         | Planned | 7     |
+| Settings            | `/settings/*`               | Planned | 7     |
+| Notifications       | `/notifications`            | Planned | 7     |
+| Reports             | `/reports`                  | Planned | 8     |
+| Files               | `/files`                    | Planned | 8     |
+| Billing             | `/billing`                  | Planned | 8     |
+| Audit Logs          | `/audit-logs`               | Planned | 8     |
+| Support             | `/support`                  | Planned | 8     |
+
+---
+
+## 4. Current Gaps
+
+Prioritas tinggi:
+
+- [ ] App shell belum ada.
+- [ ] Route selain `/` belum ada.
+- [ ] Data layer belum ada.
+- [ ] Mock data belum ada.
+- [ ] Auth mock belum ada.
+- [ ] Registry belum ada.
+
+Prioritas menengah:
+
+- [ ] Chart palette preset.
+- [ ] Surface/sidebar/typography selectors.
+- [ ] Error page dan not-found page.
+- [ ] Health route.
+- [ ] Loading state per segment.
+
+Prioritas rendah:
+
+- [ ] Multi-tab navigation.
+- [ ] Split-panel layout.
+- [ ] Import UI.
+- [ ] PDF export interface.
+- [ ] i18n framework.
+
+---
+
+## 5. Execution Rules
+
+1. Satu phase aktif pada satu waktu.
+2. Jangan mulai phase baru sebelum acceptance phase sebelumnya terpenuhi, kecuali dependency memungkinkan.
+3. Setiap task memperbarui status di dokumen ini.
+4. Setiap perubahan kontrak memperbarui ARCHITECTURE/COMPONENTS.
+5. Setiap perubahan visual memperbarui DESIGN.
+6. Setiap perubahan command/tooling memperbarui DEVELOPMENT.
+7. Jalankan quality gate sebelum menandai selesai.
+8. Jangan mengklaim test berhasil jika belum dijalankan.
+9. Jangan menandai `Done` tanpa verifikasi.
+10. Catat trade-off jika menyimpang dari dokumen.
+
+---
+
+## 6. Acceptance Mapping
+
+| PRD Section     | Implementasi           | Verifikasi                        |
+| --------------- | ---------------------- | --------------------------------- |
+| Design          | DESIGN + Phase 2       | Visual review, theme checklist    |
+| Components      | COMPONENTS + Phase 2/3 | Component test, a11y              |
+| Dashboard       | Phase 6                | Preset, widget, date range        |
+| Data Management | Phase 9                | Table, CRUD, export               |
+| UX              | Phase 10               | Command palette, search, shortcut |
+| Architecture    | Phase 1/4/5            | Repository, registry, typecheck   |
+| Quality         | Phase 11               | Test, Lighthouse, responsive      |
+
+---
+
+## 7. Change Log
+
+| Tanggal    | Perubahan                                                                                                                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-08 | Dokumen dibuat. Sinkronisasi 6 dokumen + README. Stack disesuaikan ke Bun, Next.js 16, Tailwind 4, shadcn 4/Base UI, root-level. Route dan auth diselaraskan. Phase kanonik 11 ditetapkan.             |
+| 2026-12-08 | Phase 1 selesai. `packageManager` Bun ditambahkan, folder skeleton dibuat, clean install diverifikasi. Task hapus placeholder dipindah ke Phase 3 karena bergantung pada app shell.                    |
+| 2026-12-08 | Phase 2 selesai. Token status/radius/density/surface, 6 preset, 21 primitive, theme provider/context, custom accent validation, ThemeSwitcher, ThemeCustomizer, preview `/`, dan Vitest logic.         |
+| 2026-12-08 | Design system refinement. Border dekoratif dibuat soft, control surface diberi fill lembut, overlay memakai border + shadow, Sheet diberi padding 20-24px, preview diberi page wash dan sticky header. |

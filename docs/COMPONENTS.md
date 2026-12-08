@@ -1,0 +1,494 @@
+# COMPONENTS.md
+
+**Universal Admin Dashboard — Component Catalog**
+
+| Metadata            | Detail                                                                                             |
+| ------------------- | -------------------------------------------------------------------------------------------------- |
+| Dokumen             | Component Catalog                                                                                  |
+| Produk              | Universal Admin Dashboard                                                                          |
+| Versi dokumen       | 1.0.0                                                                                              |
+| Versi produk        | 0.0.1                                                                                              |
+| Status              | Target Specification                                                                               |
+| Bahasa              | Indonesia                                                                                          |
+| Terakhir diperbarui | 2026-12-08                                                                                         |
+| Dokumen terkait     | [DESIGN.md](./DESIGN.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [DEVELOPMENT.md](./DEVELOPMENT.md) |
+
+Dokumen ini adalah katalog komponen shared: tanggung jawab, props, varian, state, accessibility, dan status.
+
+Nilai visual ada di [DESIGN.md](./DESIGN.md). Penempatan folder dan aturan dependency ada di [ARCHITECTURE.md](./ARCHITECTURE.md).
+
+## Status Legend
+
+| Status      | Arti                                    |
+| ----------- | --------------------------------------- |
+| `Installed` | Ada di repo saat ini                    |
+| `Planned`   | Target, belum diimplementasikan         |
+| `Optional`  | Ditambahkan hanya jika kebutuhan muncul |
+
+## Daftar Isi
+
+1. Purpose & Ownership
+2. Installed Components
+3. UI Primitives
+4. Layout Components
+5. Navigation Components
+6. Data Display Components
+7. Form Components
+8. Overlay Components
+9. Feedback Components
+10. Theme Components
+11. Feature Components
+12. Component Conventions
+13. Accessibility Checklist
+14. Component Acceptance
+
+---
+
+## 1. Purpose & Ownership
+
+- `components/` hanya berisi komponen shared lintas fitur.
+- Komponen domain spesifik berada di `features/<domain>/components/`.
+- Komponen shared tidak boleh bergantung pada feature.
+- Komponen presentational tidak mengakses repository.
+- Variasi visual memakai variant system, bukan duplikasi komponen.
+- Semua komponen memakai semantic token dari DESIGN.
+- Komponen yang membutuhkan interaksi memakai Client Component boundary.
+
+---
+
+## 2. Installed Components
+
+### 2.1. Button
+
+| Field       | Detail                     |
+| ----------- | -------------------------- |
+| Status      | Installed                  |
+| Path        | `components/ui/button.tsx` |
+| Primitive   | `@base-ui/react/button`    |
+| Variant API | `class-variance-authority` |
+| Export      | `Button`, `buttonVariants` |
+
+Props:
+
+```ts
+type ButtonProps = ButtonPrimitive.Props & VariantProps<typeof buttonVariants>
+```
+
+Variants:
+
+- `default`
+- `outline`
+- `secondary`
+- `ghost`
+- `destructive`
+- `link`
+
+Sizes:
+
+- `default`
+- `xs`
+- `sm`
+- `lg`
+- `icon`
+- `icon-xs`
+- `icon-sm`
+- `icon-lg`
+
+States:
+
+- Default.
+- Hover.
+- Focus-visible.
+- Active.
+- Disabled.
+- Invalid (`aria-invalid`).
+
+Accessibility:
+
+- Label teks untuk button biasa.
+- Icon-only wajib punya `aria-label` atau accessible name.
+- Loading state harus menonaktifkan interaksi dan memberi status.
+- Jangan memakai `div` sebagai button.
+
+Catatan:
+
+- Komponen memakai Base UI, bukan Radix.
+- Jangan mengasumsikan `asChild`. Ikuti API `render` Base UI yang dihasilkan shadcn.
+- Semua komponen memakai `cn` dari `@/lib/utils`.
+
+### 2.2. ThemeProvider
+
+| Field      | Detail                                     |
+| ---------- | ------------------------------------------ |
+| Status     | Installed                                  |
+| Path       | `components/theme/theme-provider.tsx`      |
+| Appearance | `components/theme/appearance-provider.tsx` |
+| Dependency | `next-themes`, Appearance Context          |
+
+Behavior:
+
+- `attribute="class"`.
+- `defaultTheme="system"`.
+- `enableSystem`.
+- `disableTransitionOnChange`.
+- Menyediakan hotkey `D` untuk toggle light/dark.
+- Hotkey diabaikan saat fokus di input, textarea, select, atau contenteditable.
+- Hotkey diabaikan saat ada `metaKey`, `ctrlKey`, atau `altKey`.
+- `AppearanceProvider` menyimpan preset, accent, radius, dan density.
+- `AppearanceProvider` menerapkan draft preview dan mendukung apply/cancel/reset.
+
+Props:
+
+```ts
+React.ComponentProps<typeof NextThemesProvider>
+```
+
+Accessibility:
+
+- Hotkey bukan satu-satunya cara mengganti theme.
+- Theme switcher tetap harus tersedia di UI.
+- Jangan menyebabkan hydration mismatch.
+
+### 2.3. cn Utility
+
+| Field      | Detail         |
+| ---------- | -------------- |
+| Status     | Installed      |
+| Path       | `lib/utils.ts` |
+| Dependency | package `cn`   |
+
+```ts
+import { cn } from "@/lib/utils"
+```
+
+Aturan:
+
+- Semua komponen baru memakai `@/lib/utils`.
+- Jangan mengimpor langsung dari package `cn`.
+- Jangan menambahkan `clsx`/`tailwind-merge` terpisah; package `cn` sudah menjadi utility proyek.
+
+---
+
+## 3. UI Primitives
+
+| Component    | Responsibility            | Key props                                               | Variants / states                                                | Status    | Phase |
+| ------------ | ------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------- | --------- | ----- |
+| `Input`      | Single-line input         | `type`, `value`, `onChange`, `disabled`, `aria-invalid` | Default, focus, error, disabled                                  | Installed | 2     |
+| `Textarea`   | Multi-line input          | `rows`, `value`, `onChange`                             | Default, focus, error, disabled                                  | Installed | 2     |
+| `Select`     | Option selection          | `value`, `onValueChange`, `items`                       | Default, open, disabled                                          | Installed | 2     |
+| `Checkbox`   | Boolean/multi-select      | `checked`, `onCheckedChange`                            | Checked, indeterminate, disabled                                 | Installed | 2     |
+| `RadioGroup` | Single choice             | `value`, `onValueChange`                                | Selected, disabled                                               | Installed | 2     |
+| `Switch`     | Toggle                    | `checked`, `onCheckedChange`                            | On, off, disabled                                                | Installed | 2     |
+| `Label`      | Form label                | `htmlFor`                                               | Default, required, disabled                                      | Installed | 2     |
+| `Card`       | Information container     | `className`, `children`                                 | Default, flat, elevated, interactive                             | Installed | 2     |
+| `Badge`      | Status/category           | `variant`                                               | Default, secondary, success, warning, destructive, info, outline | Installed | 2     |
+| `Tabs`       | Context switch            | `value`, `onValueChange`                                | Active, inactive, disabled                                       | Installed | 2     |
+| `Table`      | Table primitive           | `className`                                             | Default                                                          | Installed | 2     |
+| `Skeleton`   | Loading placeholder       | `className`                                             | Animated, static                                                 | Installed | 2     |
+| `Separator`  | Visual divider            | `orientation`                                           | Horizontal, vertical                                             | Installed | 2     |
+| `Avatar`     | User/entity image         | `src`, `alt`, `fallback`                                | Image, fallback                                                  | Installed | 2     |
+| `ScrollArea` | Styled scroll container   | `className`                                             | Default                                                          | Installed | 2     |
+| `Breadcrumb` | Hierarchy navigation      | `items`                                                 | Default, truncated                                               | Planned   | 3     |
+| `Command`    | Command palette primitive | `items`, `onSelect`                                     | Default, empty, loading                                          | Planned   | 3     |
+| `Pagination` | Page navigation           | `page`, `totalPages`, `onPageChange`                    | Default, disabled                                                | Planned   | 9     |
+| `Toaster`    | Toast host                | `position`                                              | Success, error, warning, info, loading                           | Planned   | 3     |
+
+Catatan:
+
+- `Input`, `Select`, `Dialog`, dan primitive lain dihasilkan melalui shadcn CLI versi proyek.
+- Komponen harus memakai `data-slot` jika mengikuti pola shadcn.
+- Jangan membuat primitive baru jika shadcn sudah menyediakan.
+
+---
+
+## 4. Layout Components
+
+| Component        | Responsibility                       | Key props                                        | Status  | Phase |
+| ---------------- | ------------------------------------ | ------------------------------------------------ | ------- | ----- |
+| `AppShell`       | Dashboard shell: sidebar + main area | `children`, `sidebar`, `header`                  | Planned | 3     |
+| `AppSidebar`     | Sidebar navigation                   | `items`, `variant`, `collapsed`                  | Planned | 3     |
+| `AppHeader`      | Topbar                               | `breadcrumbs`, `actions`                         | Planned | 3     |
+| `MobileNav`      | Mobile drawer navigation             | `open`, `onOpenChange`                           | Planned | 3     |
+| `PageHeader`     | Title, description, actions          | `title`, `description`, `actions`, `breadcrumbs` | Planned | 3     |
+| `SettingsLayout` | Settings navigation + content        | `children`                                       | Planned | 7     |
+| `AuthLayout`     | Auth page shell                      | `children`, `title`, `description`               | Planned | 5     |
+
+Rules:
+
+- Layout memakai semantic HTML (`header`, `nav`, `main`, `aside`).
+- Sidebar mobile memakai focus trap dan Escape.
+- Header tidak memuat business logic.
+- Page header konsisten di seluruh halaman.
+- Layout tidak mengakses repository.
+
+---
+
+## 5. Navigation Components
+
+| Component          | Responsibility            | Key props                           | Status  | Phase |
+| ------------------ | ------------------------- | ----------------------------------- | ------- | ----- |
+| `CommandPalette`   | Global command/search     | `open`, `onOpenChange`, `commands`  | Planned | 10    |
+| `GlobalSearch`     | Search trigger/input      | `query`, `onQueryChange`, `results` | Planned | 10    |
+| `NotificationMenu` | Notification dropdown     | `notifications`, `unreadCount`      | Planned | 7     |
+| `UserMenu`         | Profile/theme/logout menu | `user`, `onLogout`                  | Planned | 3     |
+| `NavItem`          | Single navigation item    | `item`, `active`, `collapsed`       | Planned | 3     |
+| `NavGroup`         | Navigation group          | `label`, `items`                    | Planned | 3     |
+| `Breadcrumbs`      | Route hierarchy           | `items`                             | Planned | 3     |
+
+Accessibility:
+
+- Command palette: keyboard navigation, Escape, focus return.
+- Notification menu: accessible name dan unread announcement.
+- User menu: keyboard support dan focus management.
+- Nav item active state memakai `aria-current="page"`.
+- Mobile drawer: focus trap.
+
+---
+
+## 6. Data Display Components
+
+| Component                | Responsibility                    | Key props                                     | Status  | Phase |
+| ------------------------ | --------------------------------- | --------------------------------------------- | ------- | ----- |
+| `DataTable`              | Advanced table                    | `columns`, `data`, `mode`, `filters`          | Planned | 9     |
+| `DataTableToolbar`       | Search, filter, column visibility | `table`, `filters`                            | Planned | 9     |
+| `DataTablePagination`    | Pagination control                | `table`, `pageSizeOptions`                    | Planned | 9     |
+| `DataTableColumnHeader`  | Sortable column header            | `column`, `title`                             | Planned | 9     |
+| `DataTableFacetedFilter` | Multi-filter                      | `column`, `options`                           | Planned | 9     |
+| `BulkActionBar`          | Selected row actions              | `selectedCount`, `actions`                    | Planned | 9     |
+| `MetricCard`             | KPI metric                        | `label`, `value`, `change`, `trend`           | Planned | 6     |
+| `ChartCard`              | Chart container                   | `title`, `description`, `actions`, `children` | Planned | 6     |
+| `ActivityFeed`           | Activity list                     | `items`                                       | Planned | 6     |
+| `RecentTransactions`     | Transaction list                  | `items`                                       | Planned | 6     |
+| `ProgressWidget`         | Progress display                  | `label`, `value`, `max`                       | Planned | 6     |
+| `EmptyState`             | Empty condition                   | `title`, `description`, `action`              | Planned | 3     |
+| `ErrorState`             | Error condition                   | `title`, `description`, `retry`               | Planned | 3     |
+| `LoadingState`           | Loading state                     | `variant`, `rows`                             | Planned | 3     |
+
+DataTable requirements:
+
+- Client-side dan server-side mode.
+- Sorting, filtering, pagination.
+- Column visibility, resizing, reordering.
+- Row selection dan bulk action.
+- CSV export.
+- Loading, empty, error, no-result state.
+- Mobile strategy.
+- Typed columns; no `any`.
+
+---
+
+## 7. Form Components
+
+| Component       | Responsibility       | Key props                          | Status  | Phase |
+| --------------- | -------------------- | ---------------------------------- | ------- | ----- |
+| `Form`          | Form provider        | `form`, `schema`, `onSubmit`       | Planned | 4     |
+| `FormField`     | Field context        | `control`, `name`                  | Planned | 4     |
+| `FormItem`      | Field layout         | `children`                         | Planned | 4     |
+| `FormLabel`     | Accessible label     | `children`                         | Planned | 4     |
+| `FormControl`   | Input wrapper        | `children`                         | Planned | 4     |
+| `FormMessage`   | Error/helper message | `children`                         | Planned | 4     |
+| `DatePicker`    | Date selection       | `value`, `onChange`                | Planned | 9     |
+| `Combobox`      | Searchable select    | `value`, `onChange`, `options`     | Planned | 9     |
+| `PasswordInput` | Password field       | `value`, `onChange`, `showToggle`  | Planned | 5     |
+| `SearchInput`   | Search field         | `value`, `onChange`, `placeholder` | Planned | 3     |
+
+Rules:
+
+- Setiap field punya label.
+- Error tidak hanya warna.
+- Required indicator konsisten.
+- Disabled state saat submit.
+- Focus visible.
+- `aria-invalid` dan `aria-describedby` dipakai untuk error.
+
+---
+
+## 8. Overlay Components
+
+| Component       | Responsibility           | Key props                           | Status    | Phase |
+| --------------- | ------------------------ | ----------------------------------- | --------- | ----- |
+| `Dialog`        | Modal                    | `open`, `onOpenChange`, `title`     | Installed | 2     |
+| `AlertDialog`   | Confirmation             | `open`, `onOpenChange`, `onConfirm` | Installed | 2     |
+| `Sheet`         | Drawer/panel             | `open`, `onOpenChange`, `side`      | Installed | 2     |
+| `DropdownMenu`  | Menu                     | `items`, `onSelect`                 | Installed | 2     |
+| `Popover`       | Floating content         | `open`, `onOpenChange`              | Installed | 2     |
+| `Tooltip`       | Short hint               | `content`, `children`               | Installed | 2     |
+| `ConfirmDialog` | Destructive confirmation | `title`, `description`, `onConfirm` | Planned   | 3     |
+
+Accessibility:
+
+- Focus trap.
+- Escape.
+- Backdrop.
+- Accessible title/description.
+- Return focus ke trigger.
+- Jangan menutup dialog penting karena klik backdrop tanpa konfirmasi.
+- `SheetContent` memakai padding 20-24px; header/footer tidak menambah padding ganda.
+
+---
+
+## 9. Feedback Components
+
+| Component        | Responsibility         | Key props                            | Status  | Phase |
+| ---------------- | ---------------------- | ------------------------------------ | ------- | ----- |
+| `StatusBadge`    | Status mapping         | `status`                             | Planned | 2     |
+| `Alert`          | Persistent information | `variant`, `title`, `children`       | Planned | 2     |
+| `Spinner`        | Inline loading         | `size`                               | Planned | 2     |
+| `Progress`       | Progress indicator     | `value`, `max`                       | Planned | 2     |
+| `PermissionGate` | Permission-aware UI    | `permission`, `children`, `fallback` | Planned | 5     |
+| `Toast`          | Feedback API           | `message`, `variant`                 | Planned | 3     |
+
+Rules:
+
+- Toast bukan satu-satunya sumber informasi penting.
+- Alert untuk informasi yang harus tetap terlihat.
+- PermissionGate hanya mengatur tampilan, bukan security.
+- StatusBadge memakai teks + warna/icon, bukan warna saja.
+
+---
+
+## 10. Theme Components
+
+| Component                | Responsibility                   | Key props                    | Status    | Phase |
+| ------------------------ | -------------------------------- | ---------------------------- | --------- | ----- |
+| `ThemeProvider`          | Theme mode + appearance provider | next-themes props            | Installed | —     |
+| `ThemeSwitcher`          | Dropdown + segmented mode switch | `variant`, `className`       | Installed | 2     |
+| `ThemeCustomizer`        | Appearance editor                | `className`                  | Installed | 2     |
+| `PresetSelector`         | Preset picker                    | `value`, `onChange`          | Installed | 2     |
+| `AccentColorPicker`      | Accent color custom HEX          | `value`, `onChange`, `error` | Installed | 2     |
+| `DensitySelector`        | Density option                   | `value`, `onChange`          | Installed | 2     |
+| `RadiusSelector`         | Radius option                    | `value`, `onChange`          | Installed | 2     |
+| `AppearanceForm`         | Settings appearance form         | `defaultValues`              | Planned   | 7     |
+| `SidebarVariantSelector` | Sidebar option                   | `value`, `onChange`          | Planned   | 7     |
+| `ChartPaletteSelector`   | Chart palette                    | `value`, `onChange`          | Planned   | 7     |
+
+Rules:
+
+- Theme components memakai `ThemeConfig` dari ARCHITECTURE.
+- Jangan menduplikasi theme state di banyak komponen.
+- Preview tidak mengubah konfigurasi permanen sebelum apply.
+- Reset tersedia.
+- Validasi contrast.
+
+---
+
+## 11. Feature Components
+
+Komponen domain berada di `features/<domain>/components/`. Tidak diekspor sebagai shared component.
+
+| Feature         | Components                                                                                                                                                                   | Status  | Phase |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----- |
+| `auth`          | `LoginForm`, `RegisterForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `VerifyEmailPanel`, `TwoFactorForm`, `SessionExpiredPanel`, `UnauthorizedPanel`, `AccessDeniedPanel` | Planned | 5     |
+| `dashboard`     | `DashboardOverview`, `DashboardWidgetGrid`, `DateRangePicker`, `PresetPreview`                                                                                               | Planned | 6     |
+| `users`         | `UserManagement`, `UserTable`, `UserForm`, `UserDetail`, `UserStatusBadge`                                                                                                   | Planned | 7     |
+| `roles`         | `RoleManagement`, `RoleTable`, `RoleForm`, `PermissionMatrix`, `RolePermissionBadge`                                                                                         | Planned | 7     |
+| `profile`       | `ProfileForm`, `AvatarUploader`, `ActiveSessions`, `ConnectedAccounts`, `ChangePasswordForm`                                                                                 | Planned | 7     |
+| `settings`      | `GeneralSettingsForm`, `AppearanceSettingsForm`, `SecuritySettingsForm`, `NotificationSettingsForm`, `SettingsNav`                                                           | Planned | 7     |
+| `notifications` | `NotificationList`, `NotificationItem`, `NotificationPreferences`                                                                                                            | Planned | 7     |
+| `analytics`     | `AnalyticsOverview`, `AnalyticsFilters`, `AnalyticsCharts`                                                                                                                   | Planned | 8     |
+| `reports`       | `ReportList`, `ReportDetail`, `ReportExportMenu`                                                                                                                             | Planned | 8     |
+| `files`         | `FileManager`, `FileGrid`, `FileList`, `FileUploader`, `FilePreview`, `FileDetails`                                                                                          | Planned | 8     |
+| `billing`       | `BillingOverview`, `PlanCard`, `InvoiceTable`, `PaymentMethodPanel`, `UsageMeter`, `SubscriptionStatus`                                                                      | Planned | 8     |
+| `audit-logs`    | `AuditLogTable`, `AuditLogDetail`, `AuditLogFilters`                                                                                                                         | Planned | 8     |
+| `support`       | `SupportCenter`, `FaqList`, `TicketTable`, `TicketDetail`, `TicketForm`, `FeedbackForm`                                                                                      | Planned | 8     |
+
+Feature component rules:
+
+- Boleh memakai shared component.
+- Tidak boleh diimpor oleh feature lain melalui path internal.
+- Business logic berada di hooks/service.
+- Data berasal dari repository/service, bukan mock import langsung.
+- Export public melalui `features/<domain>/index.ts`.
+
+---
+
+## 12. Component Conventions
+
+### 12.1. Props
+
+- Typed props.
+- Extend primitive props jika relevan.
+- `className` diterima untuk layout customization.
+- Jangan menambahkan prop boolean yang bisa diganti variant.
+- Jangan menyembunyikan perilaku penting di default.
+
+### 12.2. Variants
+
+- Gunakan `cva` untuk variasi visual.
+- Variant harus punya nama semantik.
+- Jangan membuat komponen baru untuk variasi kecil.
+- Default variant harus aman dan paling umum.
+
+### 12.3. States
+
+Setiap komponen interaktif mendukung state yang relevan:
+
+- Default.
+- Hover.
+- Focus.
+- Active.
+- Disabled.
+- Loading.
+- Selected.
+- Error.
+
+### 12.4. Composition
+
+- Gunakan komposisi, bukan konfigurasi boolean berlebihan.
+- Ikuti API Base UI yang dihasilkan shadcn.
+- Jangan mengasumsikan `asChild` Radix.
+- Jangan memodifikasi internal komponen shadcn tanpa alasan.
+- Jika komponen perlu variasi besar, buat wrapper domain, bukan fork.
+
+### 12.5. File Naming
+
+- File: kebab-case (`user-table.tsx`).
+- Export: PascalCase (`UserTable`).
+- Hook: `use-*.ts` atau `use*.ts` konsisten per folder.
+- Test: `*.test.tsx` atau `*.spec.tsx` konsisten.
+
+### 12.6. Client Boundary
+
+- Komponen interaktif memakai `"use client"`.
+- Komponen presentational statis tetap Server Component.
+- Jangan menambahkan `"use client"` ke seluruh tree.
+- Provider ditempatkan sedekat mungkin dengan consumer.
+
+---
+
+## 13. Accessibility Checklist
+
+- [ ] Semantic HTML.
+- [ ] Accessible name.
+- [ ] Keyboard operable.
+- [ ] Focus visible.
+- [ ] Focus trap untuk dialog/drawer.
+- [ ] Escape untuk overlay.
+- [ ] `aria-current` untuk navigation aktif.
+- [ ] `aria-invalid` dan `aria-describedby` untuk form error.
+- [ ] Live region untuk feedback dinamis.
+- [ ] Touch target minimum.
+- [ ] Contrast.
+- [ ] Reduced motion.
+- [ ] Tidak mengandalkan warna saja.
+- [ ] Icon-only button punya label.
+- [ ] Loading state diumumkan jika perlu.
+
+---
+
+## 14. Component Acceptance
+
+Komponen dianggap selesai jika:
+
+- [ ] Status diperbarui di dokumen ini.
+- [ ] Props dan variant terdokumentasi.
+- [ ] State relevan tersedia.
+- [ ] Keyboard support.
+- [ ] Accessibility checklist terpenuhi.
+- [ ] Responsive.
+- [ ] Theme-compatible.
+- [ ] Memakai semantic token.
+- [ ] Tidak ada `any`.
+- [ ] Test perilaku tersedia sesuai kebutuhan.
+- [ ] Tidak menduplikasi komponen yang sudah ada.
+- [ ] Tidak mengakses repository langsung.
