@@ -2,16 +2,16 @@
 
 **Universal Admin Dashboard — Software Architecture**
 
-| Metadata            | Detail                                                                                                                                                                                                                                        |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dokumen             | Software Architecture Specification                                                                                                                                                                                                           |
-| Produk              | Universal Admin Dashboard                                                                                                                                                                                                                     |
-| Versi dokumen       | 1.0.0                                                                                                                                                                                                                                         |
-| Versi produk        | 0.0.1                                                                                                                                                                                                                                         |
-| Status              | Target Specification                                                                                                                                                                                                                          |
-| Bahasa              | Indonesia                                                                                                                                                                                                                                     |
-| Terakhir diperbarui | 2026-12-08                                                                                                                                                                                                                                    |
-| Dokumen terkait     | [PRD.md](./PRD.md), [DESIGN.md](./DESIGN.md), [DEVELOPMENT.md](./DEVELOPMENT.md), [COMPONENTS.md](./COMPONENTS.md), [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md), [phase-2-design-system.md](./specifications/phase-2-design-system.md) |
+| Metadata            | Detail                                                                                                                                                                                                                                                                                                                       |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dokumen             | Software Architecture Specification                                                                                                                                                                                                                                                                                          |
+| Produk              | Universal Admin Dashboard                                                                                                                                                                                                                                                                                                    |
+| Versi dokumen       | 1.0.0                                                                                                                                                                                                                                                                                                                        |
+| Versi produk        | 0.0.1                                                                                                                                                                                                                                                                                                                        |
+| Status              | Target Specification                                                                                                                                                                                                                                                                                                         |
+| Bahasa              | Indonesia                                                                                                                                                                                                                                                                                                                    |
+| Terakhir diperbarui | 2026-12-08                                                                                                                                                                                                                                                                                                                   |
+| Dokumen terkait     | [PRD.md](./PRD.md), [DESIGN.md](./DESIGN.md), [DEVELOPMENT.md](./DEVELOPMENT.md), [COMPONENTS.md](./COMPONENTS.md), [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md), [phase-2-design-system.md](./specifications/phase-2-design-system.md), [phase-3-application-shell.md](./specifications/phase-3-application-shell.md) |
 
 Dokumen ini adalah sumber kebenaran untuk keputusan teknis: stack, struktur folder, layer, route, data, state, autentikasi, registry, theme, keamanan, testing, dan environment.
 
@@ -70,7 +70,7 @@ Seluruh implementasi harus mengikuti batas arsitektur di sini. Jika implementasi
 | Business logic        | Service Layer                            |
 | Initial data source   | Mock repositories                        |
 | Backend integration   | Backend agnostic                         |
-| Global UI state       | Zustand (planned)                        |
+| Global UI state       | Zustand (installed)                      |
 | Local component state | React state                              |
 | Server data state     | Repository + service                     |
 | Forms                 | React Hook Form + Zod (planned)          |
@@ -203,6 +203,9 @@ Status dependency adalah bagian dari arsitektur. Jangan mengklaim library belum 
 | `cn`                          | ^0.5.2  | Class merge utility                   |
 | `lucide-react`                | ^1.89.0 | Icon                                  |
 | `next-themes`                 | ^0.4.6  | Theme mode dan persistence            |
+| `zustand`                     | ^5.1.0  | Global UI state                       |
+| `sonner`                      | ^2.0.8  | Toast notification                    |
+| `cmdk`                        | ^1.1.1  | Command palette primitive             |
 | `tw-animate-css`              | ^1.4.0  | Animasi dasar shadcn                  |
 | `eslint`                      | ^10     | Linting                               |
 | `eslint-config-next`          | 16.4.6  | Aturan Next.js                        |
@@ -216,13 +219,11 @@ Library berikut adalah target arsitektur. Pasang saat phase yang membutuhkan, la
 
 | Package                       | Peran               | Phase |
 | ----------------------------- | ------------------- | ----- |
-| `zustand`                     | Global UI state     | 3     |
 | `zod`                         | Runtime validation  | 4     |
 | `react-hook-form`             | Form state          | 4     |
 | `@hookform/resolvers`         | Integrasi RHF + Zod | 4     |
 | `@tanstack/react-table`       | Advanced data table | 9     |
 | `recharts`                    | Chart               | 6     |
-| `sonner`                      | Toast               | 3     |
 | `motion`                      | Animasi kompleks    | 10    |
 | `@testing-library/react`      | Component test      | 11    |
 | `@testing-library/user-event` | Interaction test    | 11    |
@@ -414,7 +415,8 @@ universal-admin-dashboard/
 │   ├── COMPONENTS.md
 │   ├── IMPLEMENTATION_PLAN.md
 │   └── specifications/
-│       └── phase-2-design-system.md
+│       ├── phase-2-design-system.md
+│       └── phase-3-application-shell.md
 │
 ├── .env.example
 ├── .gitignore
@@ -432,8 +434,10 @@ universal-admin-dashboard/
 Catatan:
 
 - `app/page.tsx` mengarahkan `/` ke `/dashboard`.
-- `app/(dashboard)/settings/page.tsx` mengarahkan `/settings` ke `/settings/general`.
-- `components/theme/theme-provider.tsx` adalah target. Saat ini file berada di `components/theme-provider.tsx`; pemindahan dilakukan saat Phase 2.
+- Preview design system berada di `/design-system` dan tidak memakai app shell.
+- Phase 3 hanya membuat top-level placeholder; detail route dan settings subpages dibuat pada Phase 7/8.
+- `app/(dashboard)/settings/page.tsx` masih placeholder; redirect ke `/settings/general` ditunda sampai Phase 7.
+- `components/theme/theme-provider.tsx` sudah berada di lokasi final.
 - Folder yang belum dibutuhkan tidak perlu dibuat kosong.
 
 ### 4.2. Tanggung Jawab Folder
@@ -591,6 +595,7 @@ Route group tidak mengubah URL.
 | Route                     | Halaman                         | Layout    |
 | ------------------------- | ------------------------------- | --------- |
 | `/`                       | Redirect ke `/dashboard`        | Root      |
+| `/design-system`          | Design system preview           | Root      |
 | `/login`                  | Login                           | Auth      |
 | `/register`               | Register                        | Auth      |
 | `/forgot-password`        | Forgot password                 | Auth      |
@@ -624,6 +629,8 @@ Route group tidak mengubah URL.
 
 Keputusan route:
 
+- Phase 3 mengimplementasikan top-level route dan placeholder; detail route belum ada.
+- Shell Phase 3 bersifat publik. Auth guard baru aktif pada Phase 5.
 - Modul memakai top-level route, bukan `/dashboard/users`.
 - Tidak ada `/subscriptions`; subscription menjadi tab di `/billing`.
 - Tidak ada `/permissions`; permission menjadi bagian modul `roles`.
@@ -1031,20 +1038,24 @@ Jangan memakai Zustand untuk seluruh data aplikasi.
 
 Zustand hanya untuk global UI state:
 
-- Sidebar state.
+- Sidebar drawer mobile.
 - Command palette.
-- Global overlay.
-- Active UI preferences.
 - Global interaction state.
 
 ```text
 stores/
 ├── sidebar.store.ts
-├── command-palette.store.ts
-└── overlay.store.ts
+└── command-palette.store.ts
 ```
 
 Gunakan store terpisah berdasarkan tanggung jawab. Hindari satu store raksasa.
+
+Catatan Phase 3:
+
+- `sidebar.store.ts` hanya menyimpan `mobileOpen`; variant sidebar tetap di `AppearanceConfig`.
+- `command-palette.store.ts` hanya menyimpan `open`.
+- Overlay store tidak dibuat; dropdown dan menu topbar memakai state internal Base UI.
+- Store tidak dipersist ke localStorage.
 
 ### 9.3. Local State
 
@@ -1473,12 +1484,32 @@ Catatan:
 - Custom accent hanya berlaku jika lolos validasi kontras light dan dark.
 - ThemeConfig adalah tipe kanonik. DESIGN.md hanya menjelaskan UX dan nilai visual.
 
+### 12.2a. Appearance Update API
+
+`AppearanceProvider` menyediakan:
+
+```ts
+updateAppearance(patch: Partial<AppearanceConfig>): AppearanceApplyResult
+```
+
+Behavior:
+
+- Merge patch dengan `config` aktif, bukan draft.
+- Validasi accent bila ada.
+- Simpan ke localStorage dan update store.
+- Clear draft override.
+- Apply ke DOM.
+- Return `{ ok: true }` atau `{ ok: false, error }`.
+
+Dipakai sidebar layout menu dan shortcut `Ctrl/Cmd + B`.
+
 ### 12.3. Persistence
 
 - Gunakan `next-themes` untuk mode.
 - Simpan preferensi appearance di local storage.
 - Jangan akses browser storage saat server rendering.
 - Hindari flash of incorrect theme.
+- Inline appearance script juga menulis `data-sidebar`; CSS memakai attribute itu untuk first paint sebelum hydration.
 - Validasi data yang dibaca.
 - Fallback ke default theme.
 - Sediakan reset.

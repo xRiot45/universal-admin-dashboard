@@ -33,26 +33,27 @@ Jangan menyalin daftar phase ke dokumen lain. Dokumen lain merujuk ke sini.
 
 ### 1.1. Repository
 
-| Item                      | Status                |
-| ------------------------- | --------------------- |
-| Next.js 16.4.6            | Installed             |
-| React 19.3.1              | Installed             |
-| TypeScript strict         | Installed             |
-| Tailwind CSS 4            | Installed             |
-| shadcn 4 + Base UI        | Installed             |
-| Bun + `bun.lock`          | Installed             |
-| Root-level structure      | Installed             |
-| Button component          | Installed             |
-| ThemeProvider             | Installed             |
-| Design system preview `/` | Installed             |
-| App shell                 | Planned               |
-| Feature modules           | Planned               |
-| Data layer                | Planned               |
-| Mock auth                 | Planned               |
-| Tests                     | Installed             |
-| `.env.example`            | Installed             |
-| `packageManager` field    | Installed             |
-| README                    | Installed — rewritten |
+| Item                      | Status                        |
+| ------------------------- | ----------------------------- |
+| Next.js 16.4.6            | Installed                     |
+| React 19.3.1              | Installed                     |
+| TypeScript strict         | Installed                     |
+| Tailwind CSS 4            | Installed                     |
+| shadcn 4 + Base UI        | Installed                     |
+| Bun + `bun.lock`          | Installed                     |
+| Root-level structure      | Installed                     |
+| Button component          | Installed                     |
+| ThemeProvider             | Installed                     |
+| Design system preview `/` | Moved to `/design-system`     |
+| App shell                 | Installed                     |
+| Shell routes              | Installed — placeholder pages |
+| Feature modules           | Planned                       |
+| Data layer                | Planned                       |
+| Mock auth                 | Planned                       |
+| Tests                     | Installed — Vitest logic      |
+| `.env.example`            | Installed                     |
+| `packageManager` field    | Installed                     |
+| README                    | Installed — rewritten         |
 
 ### 1.2. Documentation
 
@@ -76,13 +77,14 @@ Installed:
 - `shadcn`, `@base-ui/react`.
 - `class-variance-authority`, `cn`.
 - `lucide-react`, `next-themes`, `tw-animate-css`.
+- `zustand`, `sonner`, `cmdk`.
 - `eslint`, `eslint-config-next`, `prettier`, `prettier-plugin-tailwindcss`.
 - `vitest`.
 
 Planned:
 
-- `zustand`, `zod`, `react-hook-form`, `@hookform/resolvers`.
-- `@tanstack/react-table`, `recharts`, `sonner`, `motion`.
+- `zod`, `react-hook-form`, `@hookform/resolvers`.
+- `@tanstack/react-table`, `recharts`, `motion`.
 - `@testing-library/*`, `jsdom`, `@playwright/test`.
 
 Optional future:
@@ -191,42 +193,53 @@ Tasks:
 
 ### Phase 3 — Application Shell
 
-**Status:** Planned
+**Status:** Implemented — Verified
 
 **Goal:** Shell dashboard, navigasi, topbar, dan layout responsive.
 
+**Spec:** [phase-3-application-shell.md](./specifications/phase-3-application-shell.md)
+
 Tasks:
 
-- [ ] `AppShell`.
-- [ ] `AppSidebar` expanded/collapsed/icon-only/floating.
-- [ ] `AppHeader` advanced.
-- [ ] `Breadcrumbs`.
-- [ ] `PageHeader`.
-- [ ] `MobileNav` drawer.
-- [ ] `UserMenu`.
-- [ ] `NotificationMenu` shell.
-- [ ] `CommandPalette` shell.
-- [ ] `GlobalSearch` shell.
-- [ ] Install Sonner dan tambah `Toaster`.
-- [ ] `EmptyState`, `ErrorState`, `LoadingState`.
-- [ ] Sidebar state Zustand.
-- [ ] Command palette state Zustand.
-- [ ] Overlay state jika diperlukan.
-- [ ] Responsive QA 320/375/768/1024/1280/1440/1920.
-- [ ] Ganti design system preview `/` setelah dashboard route tersedia. Dipindah dari Phase 1 karena bergantung pada shell.
+- [x] `AppShell`.
+- [x] `AppSidebar` expanded/collapsed/icon-only/floating.
+- [x] `AppHeader` advanced.
+- [x] `Breadcrumbs`.
+- [x] `PageHeader`.
+- [x] `MobileNav` drawer.
+- [x] `UserMenu`.
+- [x] `NotificationMenu` shell.
+- [x] `CommandPalette` shell.
+- [x] `GlobalSearch` shell.
+- [x] Install Sonner dan tambah `Toaster`.
+- [x] `EmptyState`, `ErrorState`, `LoadingState`.
+- [x] Sidebar state Zustand untuk drawer mobile.
+- [x] Command palette state Zustand.
+- [x] Overlay state tidak diperlukan; menu topbar memakai state internal.
+- [x] Responsive QA 320/375/768/1024/1280/1440/1920.
+- [x] Ganti design system preview `/` setelah dashboard route tersedia.
+- [x] Navigation registry minimal dan helper active route/breadcrumb.
+- [x] 11 top-level placeholder route.
+- [x] `updateAppearance` untuk perubahan sidebar dari shell.
 
-**Deliverable:** Application shell siap.
+**Deliverable:** Application shell siap, publik, dan 11 module placeholder.
 
 **Dependency:** Phase 2.
 
 **Acceptance:**
 
-- [ ] Sidebar desktop dan mobile berfungsi.
-- [ ] Keyboard navigation.
-- [ ] Focus management drawer.
-- [ ] Active route jelas.
-- [ ] Tidak ada overflow tidak terkendali.
-- [ ] Theme-compatible.
+- [x] Sidebar desktop dan mobile berfungsi.
+- [x] Keyboard navigation.
+- [x] Focus management drawer.
+- [x] Active route jelas.
+- [x] Tidak ada overflow tidak terkendali.
+- [x] Theme-compatible.
+- [x] 4 sidebar mode berfungsi dan tersimpan.
+- [x] Command palette dan search trigger berfungsi.
+- [x] Empty/error/loading state tersedia.
+- [x] Placeholder pages jujur.
+- [x] `/design-system` tetap dapat diakses.
+- [x] Quality gate lulus.
 
 ---
 
@@ -536,21 +549,21 @@ Tasks:
 
 ## 3. Module Status Matrix
 
-| Module              | Route                       | Status  | Phase |
-| ------------------- | --------------------------- | ------- | ----- |
-| Auth                | `/login`, `/register`, dst. | Planned | 5     |
-| Dashboard           | `/dashboard`                | Planned | 6     |
-| Analytics           | `/analytics`                | Planned | 8     |
-| Users               | `/users`                    | Planned | 7     |
-| Roles & Permissions | `/roles`                    | Planned | 7     |
-| Profile             | `/settings/profile`         | Planned | 7     |
-| Settings            | `/settings/*`               | Planned | 7     |
-| Notifications       | `/notifications`            | Planned | 7     |
-| Reports             | `/reports`                  | Planned | 8     |
-| Files               | `/files`                    | Planned | 8     |
-| Billing             | `/billing`                  | Planned | 8     |
-| Audit Logs          | `/audit-logs`               | Planned | 8     |
-| Support             | `/support`                  | Planned | 8     |
+| Module              | Route                       | Status      | Phase |
+| ------------------- | --------------------------- | ----------- | ----- |
+| Auth                | `/login`, `/register`, dst. | Planned     | 5     |
+| Dashboard           | `/dashboard`                | Placeholder | 6     |
+| Analytics           | `/analytics`                | Placeholder | 8     |
+| Users               | `/users`                    | Placeholder | 7     |
+| Roles & Permissions | `/roles`                    | Placeholder | 7     |
+| Profile             | `/settings/profile`         | Planned     | 7     |
+| Settings            | `/settings/*`               | Placeholder | 7     |
+| Notifications       | `/notifications`            | Placeholder | 7     |
+| Reports             | `/reports`                  | Placeholder | 8     |
+| Files               | `/files`                    | Placeholder | 8     |
+| Billing             | `/billing`                  | Placeholder | 8     |
+| Audit Logs          | `/audit-logs`               | Placeholder | 8     |
+| Support             | `/support`                  | Placeholder | 8     |
 
 ---
 
@@ -558,20 +571,21 @@ Tasks:
 
 Prioritas tinggi:
 
-- [ ] App shell belum ada.
-- [ ] Route selain `/` belum ada.
+- [x] App shell sudah ada.
+- [x] Route top-level sudah ada.
+- [ ] Modul fitur masih placeholder.
 - [ ] Data layer belum ada.
 - [ ] Mock data belum ada.
 - [ ] Auth mock belum ada.
-- [ ] Registry belum ada.
+- [x] Registry navigasi sudah ada.
 
 Prioritas menengah:
 
 - [ ] Chart palette preset.
 - [ ] Surface/sidebar/typography selectors.
-- [ ] Error page dan not-found page.
+- [x] Error page dan loading state shell.
+- [ ] Not-found page.
 - [ ] Health route.
-- [ ] Loading state per segment.
 
 Prioritas rendah:
 
@@ -614,9 +628,10 @@ Prioritas rendah:
 
 ## 7. Change Log
 
-| Tanggal    | Perubahan                                                                                                                                                                                              |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 2026-12-08 | Dokumen dibuat. Sinkronisasi 6 dokumen + README. Stack disesuaikan ke Bun, Next.js 16, Tailwind 4, shadcn 4/Base UI, root-level. Route dan auth diselaraskan. Phase kanonik 11 ditetapkan.             |
-| 2026-12-08 | Phase 1 selesai. `packageManager` Bun ditambahkan, folder skeleton dibuat, clean install diverifikasi. Task hapus placeholder dipindah ke Phase 3 karena bergantung pada app shell.                    |
-| 2026-12-08 | Phase 2 selesai. Token status/radius/density/surface, 6 preset, 21 primitive, theme provider/context, custom accent validation, ThemeSwitcher, ThemeCustomizer, preview `/`, dan Vitest logic.         |
-| 2026-12-08 | Design system refinement. Border dekoratif dibuat soft, control surface diberi fill lembut, overlay memakai border + shadow, Sheet diberi padding 20-24px, preview diberi page wash dan sticky header. |
+| Tanggal    | Perubahan                                                                                                                                                                                                                                                                                                                         |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-08 | Dokumen dibuat. Sinkronisasi 6 dokumen + README. Stack disesuaikan ke Bun, Next.js 16, Tailwind 4, shadcn 4/Base UI, root-level. Route dan auth diselaraskan. Phase kanonik 11 ditetapkan.                                                                                                                                        |
+| 2026-12-08 | Phase 1 selesai. `packageManager` Bun ditambahkan, folder skeleton dibuat, clean install diverifikasi. Task hapus placeholder dipindah ke Phase 3 karena bergantung pada app shell.                                                                                                                                               |
+| 2026-12-08 | Phase 2 selesai. Token status/radius/density/surface, 6 preset, 21 primitive, theme provider/context, custom accent validation, ThemeSwitcher, ThemeCustomizer, preview `/`, dan Vitest logic.                                                                                                                                    |
+| 2026-12-08 | Design system refinement. Border dekoratif dibuat soft, control surface diberi fill lembut, overlay memakai border + shadow, Sheet diberi padding 20-24px, preview diberi page wash dan sticky header.                                                                                                                            |
+| 2026-12-08 | Phase 3 selesai. AppShell, 4 mode sidebar, topbar, breadcrumb, mobile drawer, command palette, global search, user/notification menu, feedback states, Sonner, Zustand, navigation registry, `updateAppearance`, 11 placeholder route, redirect `/`, dan preview `/design-system`. Quality gate dan responsive QA 320-1920 lulus. |

@@ -740,6 +740,9 @@ export interface AppearanceContextValue {
   draft: AppearanceConfig
   isDirty: boolean
   setDraft: (patch: Partial<AppearanceConfig>) => void
+  updateAppearance: (
+    patch: Partial<AppearanceConfig>
+  ) => { ok: true } | { ok: false; error: string }
   apply: () => { ok: true } | { ok: false; error: string }
   cancel: () => void
   reset: () => void
@@ -751,6 +754,7 @@ Behavior:
 - `config` = konfigurasi tersimpan.
 - `draft` = konfigurasi preview.
 - `setDraft` menerapkan preview langsung ke DOM.
+- `updateAppearance` merge patch ke config aktif, validasi, simpan, apply, dan clear draft. Dipakai shell Phase 3.
 - `apply` memvalidasi, menyimpan, dan menjadikan draft sebagai config.
 - `cancel` mengembalikan draft ke config dan menerapkan config.
 - `reset` mengembalikan draft + config ke default, menerapkan, dan menyimpan.

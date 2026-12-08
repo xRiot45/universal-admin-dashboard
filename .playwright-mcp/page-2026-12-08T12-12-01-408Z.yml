@@ -1,0 +1,27 @@
+- generic [active] [ref=f8e1]:
+  - region "Notifications alt+T"
+  - link "Skip to content" [ref=f8e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=f8e4]:
+    - banner [ref=f8e5]:
+      - button "Open navigation" [ref=f8e6] [cursor=pointer]
+      - link "Universal Admin dashboard" [ref=f8e7] [cursor=pointer]:
+        - /url: /dashboard
+        - generic [ref=f8e9]: UA
+      - generic [ref=f8e11]:
+        - button "Open search" [ref=f8e12] [cursor=pointer]
+        - button "Notifications" [ref=f8e14] [cursor=pointer]
+        - button "Open user menu" [ref=f8e15] [cursor=pointer]:
+          - generic [ref=f8e16]: AS
+    - main [ref=f8e18]:
+      - generic [ref=f8e20]:
+        - generic [ref=f8e21]:
+          - generic [ref=f8e22]:
+            - heading "Dashboard" [level=1] [ref=f8e23]
+            - paragraph [ref=f8e24]: Workspace overview and key activity.
+          - generic [ref=f8e25]: Phase 6
+        - generic [ref=f8e27]:
+          - heading "This module arrives in Phase 6." [level=2] [ref=f8e34]
+          - paragraph [ref=f8e35]: The application shell is ready. Dashboard content will be built in Phase 6, with its data, states, and actions.
+          - link "Back to dashboard" [ref=f8e37] [cursor=pointer]:
+            - /url: /dashboard

@@ -38,6 +38,7 @@ function onStorage(event: StorageEvent) {
       cloneAppearance(DEFAULT_APPEARANCE))
     : cloneAppearance(DEFAULT_APPEARANCE)
 
+  syncSidebarDataset(current.sidebar.variant)
   applyAppearance(current)
   emit()
 }
@@ -60,8 +61,15 @@ function subscribe(listener: () => void): () => void {
 
 function setCurrentAppearance(next: AppearanceConfig) {
   current = next
+  syncSidebarDataset(next.sidebar.variant)
   applyAppearance(next)
   emit()
+}
+
+function syncSidebarDataset(variant: AppearanceConfig["sidebar"]["variant"]) {
+  if (typeof document !== "undefined") {
+    document.documentElement.dataset.sidebar = variant
+  }
 }
 
 export const appearanceStore = {

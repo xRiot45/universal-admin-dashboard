@@ -171,27 +171,27 @@ Aturan:
 
 ## 3. UI Primitives
 
-| Component    | Responsibility            | Key props                                               | Variants / states                                                | Status    | Phase |
-| ------------ | ------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------- | --------- | ----- |
-| `Input`      | Single-line input         | `type`, `value`, `onChange`, `disabled`, `aria-invalid` | Default, focus, error, disabled                                  | Installed | 2     |
-| `Textarea`   | Multi-line input          | `rows`, `value`, `onChange`                             | Default, focus, error, disabled                                  | Installed | 2     |
-| `Select`     | Option selection          | `value`, `onValueChange`, `items`                       | Default, open, disabled                                          | Installed | 2     |
-| `Checkbox`   | Boolean/multi-select      | `checked`, `onCheckedChange`                            | Checked, indeterminate, disabled                                 | Installed | 2     |
-| `RadioGroup` | Single choice             | `value`, `onValueChange`                                | Selected, disabled                                               | Installed | 2     |
-| `Switch`     | Toggle                    | `checked`, `onCheckedChange`                            | On, off, disabled                                                | Installed | 2     |
-| `Label`      | Form label                | `htmlFor`                                               | Default, required, disabled                                      | Installed | 2     |
-| `Card`       | Information container     | `className`, `children`                                 | Default, flat, elevated, interactive                             | Installed | 2     |
-| `Badge`      | Status/category           | `variant`                                               | Default, secondary, success, warning, destructive, info, outline | Installed | 2     |
-| `Tabs`       | Context switch            | `value`, `onValueChange`                                | Active, inactive, disabled                                       | Installed | 2     |
-| `Table`      | Table primitive           | `className`                                             | Default                                                          | Installed | 2     |
-| `Skeleton`   | Loading placeholder       | `className`                                             | Animated, static                                                 | Installed | 2     |
-| `Separator`  | Visual divider            | `orientation`                                           | Horizontal, vertical                                             | Installed | 2     |
-| `Avatar`     | User/entity image         | `src`, `alt`, `fallback`                                | Image, fallback                                                  | Installed | 2     |
-| `ScrollArea` | Styled scroll container   | `className`                                             | Default                                                          | Installed | 2     |
-| `Breadcrumb` | Hierarchy navigation      | `items`                                                 | Default, truncated                                               | Planned   | 3     |
-| `Command`    | Command palette primitive | `items`, `onSelect`                                     | Default, empty, loading                                          | Planned   | 3     |
-| `Pagination` | Page navigation           | `page`, `totalPages`, `onPageChange`                    | Default, disabled                                                | Planned   | 9     |
-| `Toaster`    | Toast host                | `position`                                              | Success, error, warning, info, loading                           | Planned   | 3     |
+| Component     | Responsibility            | Key props                                               | Variants / states                                                | Status    | Phase |
+| ------------- | ------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------- | --------- | ----- |
+| `Input`       | Single-line input         | `type`, `value`, `onChange`, `disabled`, `aria-invalid` | Default, focus, error, disabled                                  | Installed | 2     |
+| `Textarea`    | Multi-line input          | `rows`, `value`, `onChange`                             | Default, focus, error, disabled                                  | Installed | 2     |
+| `Select`      | Option selection          | `value`, `onValueChange`, `items`                       | Default, open, disabled                                          | Installed | 2     |
+| `Checkbox`    | Boolean/multi-select      | `checked`, `onCheckedChange`                            | Checked, indeterminate, disabled                                 | Installed | 2     |
+| `RadioGroup`  | Single choice             | `value`, `onValueChange`                                | Selected, disabled                                               | Installed | 2     |
+| `Switch`      | Toggle                    | `checked`, `onCheckedChange`                            | On, off, disabled                                                | Installed | 2     |
+| `Label`       | Form label                | `htmlFor`                                               | Default, required, disabled                                      | Installed | 2     |
+| `Card`        | Information container     | `className`, `children`                                 | Default, flat, elevated, interactive                             | Installed | 2     |
+| `Badge`       | Status/category           | `variant`                                               | Default, secondary, success, warning, destructive, info, outline | Installed | 2     |
+| `Tabs`        | Context switch            | `value`, `onValueChange`                                | Active, inactive, disabled                                       | Installed | 2     |
+| `Table`       | Table primitive           | `className`                                             | Default                                                          | Installed | 2     |
+| `Skeleton`    | Loading placeholder       | `className`                                             | Animated, static                                                 | Installed | 2     |
+| `Separator`   | Visual divider            | `orientation`                                           | Horizontal, vertical                                             | Installed | 2     |
+| `Avatar`      | User/entity image         | `src`, `alt`, `fallback`                                | Image, fallback                                                  | Installed | 2     |
+| `ScrollArea`  | Styled scroll container   | `className`                                             | Default                                                          | Installed | 2     |
+| `Breadcrumbs` | Hierarchy navigation      | `items`                                                 | Default, truncated                                               | Installed | 3     |
+| `Command`     | Command palette primitive | `shouldFilter`, `onValueChange`                         | Default, empty, loading                                          | Installed | 3     |
+| `Pagination`  | Page navigation           | `page`, `totalPages`, `onPageChange`                    | Default, disabled                                                | Planned   | 9     |
+| `Toaster`     | Toast host                | `position`, `closeButton`                               | Success, error, warning, info, loading                           | Installed | 3     |
 
 Catatan:
 
@@ -203,15 +203,15 @@ Catatan:
 
 ## 4. Layout Components
 
-| Component        | Responsibility                       | Key props                                        | Status  | Phase |
-| ---------------- | ------------------------------------ | ------------------------------------------------ | ------- | ----- |
-| `AppShell`       | Dashboard shell: sidebar + main area | `children`, `sidebar`, `header`                  | Planned | 3     |
-| `AppSidebar`     | Sidebar navigation                   | `items`, `variant`, `collapsed`                  | Planned | 3     |
-| `AppHeader`      | Topbar                               | `breadcrumbs`, `actions`                         | Planned | 3     |
-| `MobileNav`      | Mobile drawer navigation             | `open`, `onOpenChange`                           | Planned | 3     |
-| `PageHeader`     | Title, description, actions          | `title`, `description`, `actions`, `breadcrumbs` | Planned | 3     |
-| `SettingsLayout` | Settings navigation + content        | `children`                                       | Planned | 7     |
-| `AuthLayout`     | Auth page shell                      | `children`, `title`, `description`               | Planned | 5     |
+| Component        | Responsibility                       | Key props                          | Status    | Phase |
+| ---------------- | ------------------------------------ | ---------------------------------- | --------- | ----- |
+| `AppShell`       | Dashboard shell: sidebar + main area | `children`                         | Installed | 3     |
+| `AppSidebar`     | Sidebar navigation + layout menu     | `activeId`, `variant`              | Installed | 3     |
+| `AppHeader`      | Topbar                               | `breadcrumbs`, `variant`           | Installed | 3     |
+| `MobileNav`      | Mobile drawer navigation             | `activeId`                         | Installed | 3     |
+| `PageHeader`     | Title, description, actions          | `title`, `description`, `actions`  | Installed | 3     |
+| `SettingsLayout` | Settings navigation + content        | `children`                         | Planned   | 7     |
+| `AuthLayout`     | Auth page shell                      | `children`, `title`, `description` | Planned   | 5     |
 
 Rules:
 
@@ -225,15 +225,16 @@ Rules:
 
 ## 5. Navigation Components
 
-| Component          | Responsibility            | Key props                           | Status  | Phase |
-| ------------------ | ------------------------- | ----------------------------------- | ------- | ----- |
-| `CommandPalette`   | Global command/search     | `open`, `onOpenChange`, `commands`  | Planned | 10    |
-| `GlobalSearch`     | Search trigger/input      | `query`, `onQueryChange`, `results` | Planned | 10    |
-| `NotificationMenu` | Notification dropdown     | `notifications`, `unreadCount`      | Planned | 7     |
-| `UserMenu`         | Profile/theme/logout menu | `user`, `onLogout`                  | Planned | 3     |
-| `NavItem`          | Single navigation item    | `item`, `active`, `collapsed`       | Planned | 3     |
-| `NavGroup`         | Navigation group          | `label`, `items`                    | Planned | 3     |
-| `Breadcrumbs`      | Route hierarchy           | `items`                             | Planned | 3     |
+| Component           | Responsibility            | Key props                           | Status    | Phase |
+| ------------------- | ------------------------- | ----------------------------------- | --------- | ----- |
+| `CommandPalette`    | Global command/search     | none; Zustand store                 | Installed | 3     |
+| `GlobalSearch`      | Search trigger            | none; opens command palette         | Installed | 3     |
+| `NotificationMenu`  | Notification dropdown     | none; empty state Phase 3           | Installed | 3     |
+| `UserMenu`          | Demo profile menu         | none; static demo user              | Installed | 3     |
+| `SidebarNav`        | Grouped navigation        | `activeId`, `variant`, `onNavigate` | Installed | 3     |
+| `SidebarLayoutMenu` | Sidebar variant picker    | `variant`                           | Installed | 3     |
+| `Breadcrumbs`       | Route hierarchy           | `items`                             | Installed | 3     |
+| `NavIcon`           | Controlled Lucide mapping | `name`, `className`                 | Installed | 3     |
 
 Accessibility:
 
@@ -329,14 +330,17 @@ Accessibility:
 
 ## 9. Feedback Components
 
-| Component        | Responsibility         | Key props                            | Status  | Phase |
-| ---------------- | ---------------------- | ------------------------------------ | ------- | ----- |
-| `StatusBadge`    | Status mapping         | `status`                             | Planned | 2     |
-| `Alert`          | Persistent information | `variant`, `title`, `children`       | Planned | 2     |
-| `Spinner`        | Inline loading         | `size`                               | Planned | 2     |
-| `Progress`       | Progress indicator     | `value`, `max`                       | Planned | 2     |
-| `PermissionGate` | Permission-aware UI    | `permission`, `children`, `fallback` | Planned | 5     |
-| `Toast`          | Feedback API           | `message`, `variant`                 | Planned | 3     |
+| Component        | Responsibility         | Key props                                | Status    | Phase |
+| ---------------- | ---------------------- | ---------------------------------------- | --------- | ----- |
+| `StatusBadge`    | Status mapping         | `status`                                 | Planned   | 2     |
+| `Alert`          | Persistent information | `variant`, `title`, `children`           | Planned   | 2     |
+| `Spinner`        | Inline loading         | `size`                                   | Planned   | 2     |
+| `Progress`       | Progress indicator     | `value`, `max`                           | Planned   | 2     |
+| `PermissionGate` | Permission-aware UI    | `permission`, `children`, `fallback`     | Planned   | 5     |
+| `Toast`          | Feedback API           | `message`, `variant`                     | Installed | 3     |
+| `EmptyState`     | Empty condition        | `icon`, `title`, `description`, `action` | Installed | 3     |
+| `ErrorState`     | Error condition        | `title`, `description`, `onRetry`        | Installed | 3     |
+| `LoadingState`   | Loading skeleton       | `label`, `rows`                          | Installed | 3     |
 
 Rules:
 
@@ -349,24 +353,42 @@ Rules:
 
 ## 10. Theme Components
 
-| Component                | Responsibility                   | Key props                    | Status    | Phase |
-| ------------------------ | -------------------------------- | ---------------------------- | --------- | ----- |
-| `ThemeProvider`          | Theme mode + appearance provider | next-themes props            | Installed | —     |
-| `ThemeSwitcher`          | Dropdown + segmented mode switch | `variant`, `className`       | Installed | 2     |
-| `ThemeCustomizer`        | Appearance editor                | `className`                  | Installed | 2     |
-| `PresetSelector`         | Preset picker                    | `value`, `onChange`          | Installed | 2     |
-| `AccentColorPicker`      | Accent color custom HEX          | `value`, `onChange`, `error` | Installed | 2     |
-| `DensitySelector`        | Density option                   | `value`, `onChange`          | Installed | 2     |
-| `RadiusSelector`         | Radius option                    | `value`, `onChange`          | Installed | 2     |
-| `AppearanceForm`         | Settings appearance form         | `defaultValues`              | Planned   | 7     |
-| `SidebarVariantSelector` | Sidebar option                   | `value`, `onChange`          | Planned   | 7     |
-| `ChartPaletteSelector`   | Chart palette                    | `value`, `onChange`          | Planned   | 7     |
+| Component                | Responsibility                        | Key props                    | Status    | Phase |
+| ------------------------ | ------------------------------------- | ---------------------------- | --------- | ----- |
+| `ThemeProvider`          | Theme mode + appearance provider      | next-themes props            | Installed | —     |
+| `ThemeSwitcher`          | Dropdown, segmented, icon mode switch | `variant`, `className`       | Installed | 3     |
+| `ThemeCustomizer`        | Appearance editor                     | `className`                  | Installed | 2     |
+| `PresetSelector`         | Preset picker                         | `value`, `onChange`          | Installed | 2     |
+| `AccentColorPicker`      | Accent color custom HEX               | `value`, `onChange`, `error` | Installed | 2     |
+| `DensitySelector`        | Density option                        | `value`, `onChange`          | Installed | 2     |
+| `RadiusSelector`         | Radius option                         | `value`, `onChange`          | Installed | 2     |
+| `AppearanceForm`         | Settings appearance form              | `defaultValues`              | Planned   | 7     |
+| `SidebarVariantSelector` | Sidebar option                        | `value`, `onChange`          | Planned   | 7     |
+| `ChartPaletteSelector`   | Chart palette                         | `value`, `onChange`          | Planned   | 7     |
 
 Rules:
 
 - Theme components memakai `ThemeConfig` dari ARCHITECTURE.
 - Jangan menduplikasi theme state di banyak komponen.
 - Preview tidak mengubah konfigurasi permanen sebelum apply.
+
+### 10.1. Appearance API
+
+`useAppearance()` menyediakan:
+
+| Field              | Fungsi                             |
+| ------------------ | ---------------------------------- |
+| `config`           | Appearance aktif                   |
+| `draft`            | Draft customizer                   |
+| `isDirty`          | Ada draft yang belum di-apply      |
+| `setDraft`         | Ubah draft dan preview DOM         |
+| `updateAppearance` | Simpan patch langsung, clear draft |
+| `apply`            | Simpan draft                       |
+| `cancel`           | Buang draft                        |
+| `reset`            | Kembali ke default                 |
+
+`updateAppearance` dipakai `SidebarLayoutMenu` dan shortcut `Ctrl/Cmd + B`.
+
 - Reset tersedia.
 - Validasi contrast.
 

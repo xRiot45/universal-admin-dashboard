@@ -22,8 +22,15 @@ describe("appearance init script", () => {
     expect(script).toContain("root.dataset.radius")
     expect(script).toContain("root.dataset.density")
     expect(script).toContain("root.dataset.surface")
+    expect(script).toContain("root.dataset.sidebar")
     expect(script).toContain("--primary")
     expect(script).toContain("--primary-foreground")
+  })
+
+  it("carries every sidebar variant into the first paint", () => {
+    for (const variant of ["expanded", "collapsed", "icon-only", "floating"]) {
+      expect(script).toContain(variant)
+    }
   })
 
   it("does not contain credentials or a closing script tag", () => {

@@ -65,7 +65,7 @@ function SheetContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-4 right-4"
+                className="tap-target absolute top-4 right-4 size-9"
                 size="icon-sm"
               />
             }

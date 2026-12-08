@@ -31,7 +31,7 @@ const THEME_OPTIONS: Array<{
 ]
 
 interface ThemeSwitcherProps {
-  variant?: "dropdown" | "segmented"
+  variant?: "dropdown" | "segmented" | "icon"
   className?: string
 }
 
@@ -42,6 +42,40 @@ function CurrentIcon({ value }: { value: ThemeMode }) {
   return <Icon aria-hidden="true" className="size-4" />
 }
 
+function ThemeMenuContent({
+  current,
+  onSelect,
+}: {
+  current: ThemeMode
+  onSelect: (value: string) => void
+}) {
+  return (
+    <DropdownMenuContent align="end" className="w-44">
+      <DropdownMenuGroup>
+        <DropdownMenuLabel>Theme</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {THEME_OPTIONS.map((option) => {
+          const Icon = option.icon
+
+          return (
+            <DropdownMenuItem
+              key={option.value}
+              onClick={() => onSelect(option.value)}
+              className="min-h-10"
+            >
+              <Icon aria-hidden="true" className="size-4" />
+              <span>{option.label}</span>
+              {current === option.value ? (
+                <CheckIcon aria-hidden="true" className="ml-auto size-4" />
+              ) : null}
+            </DropdownMenuItem>
+          )
+        })}
+      </DropdownMenuGroup>
+    </DropdownMenuContent>
+  )
+}
+
 export function ThemeSwitcher({
   variant = "dropdown",
   className,
@@ -49,6 +83,8 @@ export function ThemeSwitcher({
   const { theme, setTheme } = useTheme()
   const mounted = useMounted()
   const current = (theme ?? "system") as ThemeMode
+  const currentLabel =
+    THEME_OPTIONS.find((item) => item.value === current)?.label ?? "System"
 
   if (!mounted) {
     return (
@@ -56,7 +92,11 @@ export function ThemeSwitcher({
         aria-hidden="true"
         className={cn(
           "rounded-md border border-border bg-muted/40",
-          variant === "segmented" ? "h-9 w-[210px]" : "h-8 w-28",
+          variant === "segmented"
+            ? "h-9 w-[210px]"
+            : variant === "icon"
+              ? "size-9"
+              : "h-8 w-28",
           className
         )}
       />
@@ -86,9 +126,29 @@ export function ThemeSwitcher({
     )
   }
 
+  if (variant === "icon") {
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          aria-label={`Theme: ${currentLabel}`}
+          title={`Theme: ${currentLabel}`}
+          className={cn(
+            buttonVariants({ variant: "ghost", size: "icon" }),
+            "size-9 text-muted-foreground hover:text-foreground",
+            className
+          )}
+        >
+          <CurrentIcon value={current} />
+        </DropdownMenuTrigger>
+        <ThemeMenuContent current={current} onSelect={setTheme} />
+      </DropdownMenu>
+    )
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        aria-label={`Theme: ${currentLabel}`}
         className={cn(
           buttonVariants({ variant: "outline", size: "sm" }),
           "gap-2",
@@ -96,32 +156,9 @@ export function ThemeSwitcher({
         )}
       >
         <CurrentIcon value={current} />
-        <span>
-          {THEME_OPTIONS.find((item) => item.value === current)?.label}
-        </span>
+        <span>{currentLabel}</span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Theme</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          {THEME_OPTIONS.map((option) => {
-            const Icon = option.icon
-
-            return (
-              <DropdownMenuItem
-                key={option.value}
-                onClick={() => setTheme(option.value)}
-              >
-                <Icon aria-hidden="true" className="size-4" />
-                <span>{option.label}</span>
-                {current === option.value ? (
-                  <CheckIcon aria-hidden="true" className="ml-auto size-4" />
-                ) : null}
-              </DropdownMenuItem>
-            )
-          })}
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
+      <ThemeMenuContent current={current} onSelect={setTheme} />
     </DropdownMenu>
   )
 }

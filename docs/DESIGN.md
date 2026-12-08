@@ -723,6 +723,21 @@ Overview of your business performance.
 - Actions konsisten.
 - Mobile: actions pindah baris atau overflow.
 
+### 7.6. Phase 3 Shell Notes
+
+Implementasi Phase 3:
+
+- Sidebar mode disimpan di `AppearanceConfig.sidebar.variant`.
+- Layout menu berada di footer sidebar dan memakai `updateAppearance`.
+- Breadcrumb hanya di topbar; Page Header tidak mengulang breadcrumb.
+- Topbar desktop: toggle, breadcrumb, search, theme, notification, user.
+- Topbar mobile: menu, brand mark, search, theme, notification, avatar.
+- Global search membuka command palette yang sama.
+- Command palette Phase 3 hanya mencari halaman/modul; actions menyusul Phase 10.
+- Quick Actions belum ditampilkan karena belum ada module action nyata.
+- Shell publik tanpa auth guard sampai Phase 5.
+- `/` redirect ke `/dashboard`; preview design system di `/design-system`.
+
 ---
 
 ## 8. Dashboard Grid & Widgets

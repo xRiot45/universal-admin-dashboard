@@ -7,6 +7,7 @@ import {
 const RADIUS_IDS = ["sharp", "subtle", "modern", "rounded"]
 const DENSITY_IDS = ["compact", "balanced", "comfortable"]
 const SURFACE_IDS = ["flat", "subtle", "layered"]
+const SIDEBAR_IDS = ["expanded", "collapsed", "icon-only", "floating"]
 
 export function buildAppearanceInitScript(): string {
   return `(() => {
@@ -23,12 +24,16 @@ export function buildAppearanceInitScript(): string {
     const radii = ${JSON.stringify(RADIUS_IDS)};
     const densities = ${JSON.stringify(DENSITY_IDS)};
     const surfaces = ${JSON.stringify(SURFACE_IDS)};
+    const sidebars = ${JSON.stringify(SIDEBAR_IDS)};
     const root = document.documentElement;
 
     if (presets.includes(config.preset)) root.dataset.themePreset = config.preset;
     if (radii.includes(config.radius)) root.dataset.radius = config.radius;
     if (densities.includes(config.density)) root.dataset.density = config.density;
     if (surfaces.includes(config.surface)) root.dataset.surface = config.surface;
+    if (sidebars.includes(config.sidebar && config.sidebar.variant)) {
+      root.dataset.sidebar = config.sidebar.variant;
+    }
 
     const match = typeof config.accentColor === "string"
       ? config.accentColor.trim().match(/^#?([0-9a-f]{6})$/i)

@@ -1,5 +1,5 @@
-import { DesignSystemPreview } from "@/components/theme"
+import { redirect } from "next/navigation"
 
 export default function Page() {
-  return <DesignSystemPreview />
+  redirect("/dashboard")
 }

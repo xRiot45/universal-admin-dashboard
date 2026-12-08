@@ -1,0 +1,116 @@
+- generic [ref=f5e1]:
+  - region "Notifications alt+T"
+  - link "Skip to content" [ref=f5e871] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=f5e3]:
+    - complementary "Sidebar" [ref=f5e536]:
+      - link "Universal Admin dashboard" [ref=f5e537] [cursor=pointer]:
+        - /url: /dashboard
+        - generic [ref=f5e8]: UA
+        - generic [ref=f5e301]:
+          - generic [ref=f5e302]: Universal Admin
+          - generic [ref=f5e303]: Demo workspace
+      - navigation "Primary" [ref=f5e538]:
+        - generic [ref=f5e15]:
+          - generic [ref=f5e16]:
+            - paragraph [ref=f5e304]: Overview
+            - list [ref=f5e18]:
+              - listitem [ref=f5e19]:
+                - link "Dashboard" [ref=f5e539] [cursor=pointer]:
+                  - /url: /dashboard
+          - generic [ref=f5e29]:
+            - paragraph [ref=f5e314]: Manage
+            - list [ref=f5e31]:
+              - listitem [ref=f5e32]:
+                - link "Users" [ref=f5e540] [cursor=pointer]:
+                  - /url: /users
+              - listitem [ref=f5e42]:
+                - link "Roles" [ref=f5e541] [cursor=pointer]:
+                  - /url: /roles
+          - generic [ref=f5e50]:
+            - paragraph [ref=f5e331]: Analyze
+            - list [ref=f5e52]:
+              - listitem [ref=f5e53]:
+                - link "Analytics" [ref=f5e542] [cursor=pointer]:
+                  - /url: /analytics
+              - listitem [ref=f5e61]:
+                - link "Reports" [ref=f5e543] [cursor=pointer]:
+                  - /url: /reports
+          - generic [ref=f5e69]:
+            - paragraph [ref=f5e346]: Operate
+            - list [ref=f5e71]:
+              - listitem [ref=f5e72]:
+                - link "Files" [ref=f5e544] [cursor=pointer]:
+                  - /url: /files
+              - listitem [ref=f5e79]:
+                - link "Billing" [ref=f5e545] [cursor=pointer]:
+                  - /url: /billing
+              - listitem [ref=f5e86]:
+                - link "Audit Logs" [ref=f5e546] [cursor=pointer]:
+                  - /url: /audit-logs
+              - listitem [ref=f5e94]:
+                - link "Support" [ref=f5e547] [cursor=pointer]:
+                  - /url: /support
+          - generic [ref=f5e106]:
+            - paragraph [ref=f5e377]: System
+            - list [ref=f5e108]:
+              - listitem [ref=f5e109]:
+                - link "Notifications" [ref=f5e548] [cursor=pointer]:
+                  - /url: /notifications
+              - listitem [ref=f5e117]:
+                - link "Settings" [ref=f5e549] [cursor=pointer]:
+                  - /url: /settings
+      - generic [ref=f5e126]:
+        - generic [ref=f5e392]:
+          - paragraph [ref=f5e393]: Demo workspace
+          - paragraph [ref=f5e394]: Local template
+        - button "Change sidebar layout" [ref=f5e550] [cursor=pointer]:
+          - generic [ref=f5e396]: Layout
+          - generic [ref=f5e397]: Expanded
+    - generic [ref=f5e133]:
+      - banner [ref=f5e134]:
+        - button "Collapse sidebar" [ref=f5e551] [cursor=pointer]
+        - navigation "Breadcrumb" [ref=f5e552]:
+          - list [ref=f5e137]:
+            - listitem [ref=f5e872]:
+              - generic [ref=f5e873]: Manage
+            - listitem [ref=f5e874]:
+              - generic [ref=f5e877]: Users
+        - generic [ref=f5e140]:
+          - button "Open search" [ref=f5e559] [cursor=pointer]:
+            - generic [ref=f5e142]: Search
+            - generic [ref=f5e143]: Ctrl K
+          - 'button "Theme: Dark" [ref=f5e902] [cursor=pointer]'
+          - button "Notifications" [ref=f5e879] [cursor=pointer]
+          - button "Open user menu" [expanded] [ref=f5e880] [cursor=pointer]:
+            - generic [ref=f5e148]: AS
+            - generic [ref=f5e150]:
+              - generic [ref=f5e151]: Alex Super Admin
+              - generic [ref=f5e152]: Demo account
+          - menu "Open user menu" [active] [ref=f5e928]:
+            - group "AS Alex Super Admin alex@example.com" [ref=f5e929]:
+              - generic [ref=f5e931]:
+                - generic [ref=f5e932]: AS
+                - generic [ref=f5e934]:
+                  - generic [ref=f5e935]: Alex Super Admin
+                  - generic [ref=f5e936]: alex@example.com
+              - generic [ref=f5e937]: Demo account
+            - separator [ref=f5e939]
+            - group [ref=f5e940]:
+              - menuitem "Account settings" [ref=f5e941]
+              - menuitem "Sign out is available in Phase 5" [disabled]:
+                - text: Sign out
+                - generic: Phase 5
+      - main [ref=f5e153]:
+        - generic [ref=f5e734]:
+          - generic [ref=f5e735]:
+            - generic [ref=f5e736]:
+              - heading "Users" [level=1] [ref=f5e881]
+              - paragraph [ref=f5e738]: People, access, and account status.
+            - generic [ref=f5e739]: Phase 7
+          - generic [ref=f5e741]:
+            - heading "This module arrives in Phase 7." [level=2] [ref=f5e882]
+            - paragraph [ref=f5e749]: The application shell is ready. Users content will be built in Phase 7, with its data, states, and actions.
+            - link "Back to dashboard" [ref=f5e883] [cursor=pointer]:
+              - /url: /dashboard
+  - alert [ref=f5e174]: Users | Universal Admin Dashboard

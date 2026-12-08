@@ -16,6 +16,7 @@ export interface AppearanceContextValue {
   draft: AppearanceConfig
   isDirty: boolean
   setDraft: (patch: Partial<AppearanceConfig>) => void
+  updateAppearance: (patch: Partial<AppearanceConfig>) => AppearanceApplyResult
   apply: () => AppearanceApplyResult
   cancel: () => void
   reset: () => void
@@ -25,7 +26,7 @@ const AppearanceContext = React.createContext<AppearanceContextValue | null>(
   null
 )
 
-function mergeAppearance(
+export function mergeAppearanceConfig(
   current: AppearanceConfig,
   patch: Partial<AppearanceConfig>
 ): AppearanceConfig {
@@ -38,6 +39,12 @@ function mergeAppearance(
     typography: patch.typography
       ? { ...current.typography, ...patch.typography }
       : current.typography,
+  }
+}
+
+function syncSidebarDataset(variant: AppearanceConfig["sidebar"]["variant"]) {
+  if (typeof document !== "undefined") {
+    document.documentElement.dataset.sidebar = variant
   }
 }
 
@@ -61,12 +68,44 @@ export function AppearanceProvider({
 
   const setDraft = React.useCallback(
     (patch: Partial<AppearanceConfig>) => {
-      const next = mergeAppearance(draftOverride ?? config, patch)
+      const next = mergeAppearanceConfig(draftOverride ?? config, patch)
 
       setDraftOverride(next)
+      syncSidebarDataset(next.sidebar.variant)
       applyAppearance(next)
     },
     [config, draftOverride]
+  )
+
+  const updateAppearance = React.useCallback(
+    (patch: Partial<AppearanceConfig>): AppearanceApplyResult => {
+      const next = mergeAppearanceConfig(config, patch)
+
+      if (next.accentColor) {
+        const validation = validateCustomAccent(next.accentColor)
+
+        if (!validation.valid) {
+          return {
+            ok: false,
+            error: validation.errors.join(" "),
+          }
+        }
+      }
+
+      if (!saveAppearance(next)) {
+        return {
+          ok: false,
+          error: "This browser could not save the layout preference.",
+        }
+      }
+
+      setDraftOverride(null)
+      syncSidebarDataset(next.sidebar.variant)
+      appearanceStore.setCurrentAppearance(next)
+
+      return { ok: true }
+    },
+    [config]
   )
 
   const apply = React.useCallback((): AppearanceApplyResult => {
@@ -92,12 +131,14 @@ export function AppearanceProvider({
 
     appearanceStore.setCurrentAppearance(next)
     setDraftOverride(null)
+    syncSidebarDataset(next.sidebar.variant)
 
     return { ok: true }
   }, [config, draftOverride])
 
   const cancel = React.useCallback(() => {
     setDraftOverride(null)
+    syncSidebarDataset(config.sidebar.variant)
     applyAppearance(config)
   }, [config])
 
@@ -107,6 +148,7 @@ export function AppearanceProvider({
     saveAppearance(next)
     appearanceStore.setCurrentAppearance(next)
     setDraftOverride(null)
+    syncSidebarDataset(next.sidebar.variant)
     applyAppearance(next)
   }, [])
 
@@ -116,11 +158,21 @@ export function AppearanceProvider({
       draft,
       isDirty: draftOverride !== null,
       setDraft,
+      updateAppearance,
       apply,
       cancel,
       reset,
     }),
-    [apply, cancel, config, draft, draftOverride, reset, setDraft]
+    [
+      apply,
+      cancel,
+      config,
+      draft,
+      draftOverride,
+      reset,
+      setDraft,
+      updateAppearance,
+    ]
   )
 
   return (

@@ -236,17 +236,20 @@ Sudah terpasang:
 - class-variance-authority.
 - `cn`.
 - tw-animate-css.
+- Zustand.
+- Sonner.
+- cmdk.
 - ESLint.
 - Prettier.
 - Vitest.
 
 ### 5.2. Planned Installation
 
-Vitest sudah terpasang. Pasang library berikut saat phase membutuhkan:
+Pasang library berikut saat phase membutuhkan:
 
 ```bash
-bun add zustand zod react-hook-form @hookform/resolvers
-bun add @tanstack/react-table recharts sonner motion
+bun add zod react-hook-form @hookform/resolvers
+bun add @tanstack/react-table recharts motion
 bun add -d @testing-library/react @testing-library/user-event \
     @testing-library/jest-dom jsdom @playwright/test
 ```

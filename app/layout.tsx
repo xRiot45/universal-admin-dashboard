@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme"
+import { Toaster } from "@/components/ui/sonner"
 import { buildAppearanceInitScript } from "@/lib/utils/theme-script"
 import { cn } from "@/lib/utils"
 
@@ -16,9 +17,9 @@ const fontMono = Geist_Mono({
 const appearanceInitScript = buildAppearanceInitScript()
 
 export const metadata: Metadata = {
-  title: "Universal Admin Dashboard: Design System",
+  title: "Universal Admin Dashboard",
   description:
-    "Design system preview for primitives, theme presets, accent contrast, radius, and density.",
+    "A compact, responsive admin shell with a customizable theme system.",
 }
 
 export default function RootLayout({
@@ -41,7 +42,10 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: appearanceInitScript }} />
       </head>
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <Toaster position="bottom-right" closeButton />
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   )
