@@ -239,6 +239,8 @@ Sudah terpasang:
 - Zustand.
 - Sonner.
 - cmdk.
+- Zod.
+- server-only.
 - ESLint.
 - Prettier.
 - Vitest.
@@ -248,7 +250,7 @@ Sudah terpasang:
 Pasang library berikut saat phase membutuhkan:
 
 ```bash
-bun add zod react-hook-form @hookform/resolvers
+bun add react-hook-form @hookform/resolvers
 bun add @tanstack/react-table recharts motion
 bun add -d @testing-library/react @testing-library/user-event \
     @testing-library/jest-dom jsdom @playwright/test
@@ -413,8 +415,9 @@ Target:
 
 ```text
 lib/config/
-├── env.ts
-└── app.ts
+├── env.schema.ts
+├── env.server.ts
+└── env.client.ts
 ```
 
 Contoh:
@@ -422,16 +425,18 @@ Contoh:
 ```ts
 import { z } from "zod"
 
-const envSchema = z.object({
+const clientEnvSchema = z.object({
   NEXT_PUBLIC_APP_NAME: z.string().min(1),
-  NEXT_PUBLIC_APP_URL: z.string().url(),
-  NEXT_PUBLIC_APP_ENV: z.enum(["development", "production", "test"]),
+  NEXT_PUBLIC_APP_URL: z.url(),
+  NEXT_PUBLIC_APP_ENV: z.enum(["development", "staging", "production"]),
+  NEXT_PUBLIC_MOCK_PERSISTENCE: z.enum(["memory", "local"]).default("memory"),
 })
 
-export const env = envSchema.parse({
+export const clientEnv = clientEnvSchema.parse({
   NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME,
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
   NEXT_PUBLIC_APP_ENV: process.env.NEXT_PUBLIC_APP_ENV,
+  NEXT_PUBLIC_MOCK_PERSISTENCE: process.env.NEXT_PUBLIC_MOCK_PERSISTENCE,
 })
 ```
 
@@ -442,7 +447,8 @@ Ketentuan:
 3. Jangan mengekspos secret via `NEXT_PUBLIC_`.
 4. Jangan commit credential.
 5. Pisahkan server-only dan browser-safe config.
-6. Jangan mencetak nilai secret ke log.
+6. Gunakan `import "server-only"` di `env.server.ts`.
+7. Jangan mencetak nilai secret ke log.
 
 ---
 
@@ -729,24 +735,32 @@ Aplikasi memakai mock-first development.
 ```text
 infrastructure/
 ├── mock/
-│   ├── accounts/
-│   │   └── demo-accounts.ts
 │   ├── datasets/
+│   │   ├── shared.ts
 │   │   ├── users.mock.ts
 │   │   ├── roles.mock.ts
 │   │   ├── notifications.mock.ts
-│   │   ├── analytics.mock.ts
 │   │   └── audit-logs.mock.ts
 │   ├── fixtures/
 │   │   └── index.ts
-│   ├── store/
-│   │   └── mock-store.ts
-│   └── reset/
-│       └── reset-mock-data.ts
+│   ├── persistence/
+│   │   ├── local-storage-persistence.ts
+│   │   ├── noop-persistence.ts
+│   │   ├── persistence.types.ts
+│   │   └── snapshot.schema.ts
+│   ├── reset/
+│   │   └── reset-mock-data.ts
+│   └── store/
+│       ├── mock-database.ts
+│       ├── mock-database.types.ts
+│       ├── next-id.ts
+│       └── referential-integrity.ts
 └── repositories/
     └── mock/
         ├── user.mock-repository.ts
-        └── role.mock-repository.ts
+        ├── role.mock-repository.ts
+        ├── notification.mock-repository.ts
+        └── audit-log.mock-repository.ts
 ```
 
 ### 10.2. Deterministic Fixtures
@@ -787,17 +801,19 @@ Reset hanya menghapus data demo aplikasi. Jangan menghubungkan reset dengan data
 
 Pilihan:
 
-- In-memory store.
-- Browser storage.
-- Adapter storage.
+- In-memory store default.
+- Browser storage opt-in via `NEXT_PUBLIC_MOCK_PERSISTENCE="local"`.
+- Adapter storage tervalidasi.
 
 Jika browser storage:
 
-- Validasi saat membaca.
+- Key `uad-mock-v1`.
+- Validasi version dan schema saat membaca.
 - Tangani storage kosong/rusak.
 - Jangan simpan credential sensitif.
 - Jangan akses browser storage di Server Components.
 - Sediakan reset.
+- Save failure tidak menggagalkan mutasi di memory.
 
 Jangan menganggap in-memory server terisolasi per user atau bertahan antar-request.
 

@@ -2,7 +2,7 @@
 
 Reusable, modular, backend-agnostic admin dashboard foundation built with Next.js 16, React 19, TypeScript, Tailwind CSS 4, and shadcn/ui 4 on Base UI.
 
-> **Status:** Phase 3 Application Shell selesai. Dokumentasi di `docs/` adalah spesifikasi target. Status implementasi ada di [IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md). Repo berisi theme system, 25 primitive/utility UI, app shell dengan 4 mode sidebar, command palette, 11 top-level placeholder route, dan preview design system di `/design-system`; modul fitur, data layer, dan auth belum diimplementasikan.
+> **Status:** Phase 4 Core Infrastructure selesai. Dokumentasi di `docs/` adalah spesifikasi target. Status implementasi ada di [IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md). Repo berisi theme system, 25 primitive/utility UI, app shell dengan 4 mode sidebar, command palette, 11 top-level placeholder route, preview design system di `/design-system`, dan mock data foundation untuk users, roles, notifications, dan audit logs. Modul fitur, auth, dan API backend belum diimplementasikan.
 
 ## Overview
 
@@ -12,21 +12,23 @@ Tujuan utama: **Build Once, Reuse Everywhere.**
 
 ## Stack
 
-| Category        | Technology                                             |
-| --------------- | ------------------------------------------------------ |
-| Framework       | Next.js 16.4.6 App Router                              |
-| Language        | TypeScript 5 strict                                    |
-| UI runtime      | React 19.3.1                                           |
-| Styling         | Tailwind CSS 4, CSS-first                              |
-| Components      | shadcn/ui 4, Base UI                                   |
-| Icons           | Lucide React                                           |
-| Theme           | next-themes                                            |
-| State           | Zustand                                                |
-| Toast           | Sonner                                                 |
-| Command palette | cmdk                                                   |
-| Package manager | Bun 1.4.0                                              |
-| Planned data/UI | Zod, React Hook Form, TanStack Table, Recharts, Motion |
-| Testing         | Vitest; RTL dan Playwright planned                     |
+| Category        | Technology                                          |
+| --------------- | --------------------------------------------------- |
+| Framework       | Next.js 16.4.6 App Router                           |
+| Language        | TypeScript 5 strict                                 |
+| UI runtime      | React 19.3.1                                        |
+| Styling         | Tailwind CSS 4, CSS-first                           |
+| Components      | shadcn/ui 4, Base UI                                |
+| Icons           | Lucide React                                        |
+| Theme           | next-themes                                         |
+| State           | Zustand                                             |
+| Toast           | Sonner                                              |
+| Command palette | cmdk                                                |
+| Validation      | Zod                                                 |
+| Server guard    | server-only                                         |
+| Package manager | Bun 1.4.0                                           |
+| Planned data/UI | React Hook Form, TanStack Table, Recharts, Motion   |
+| Testing         | Vitest unit/integration; RTL dan Playwright planned |
 
 Detail status dependency: [ARCHITECTURE.md](./docs/ARCHITECTURE.md) §3.
 
@@ -99,16 +101,17 @@ Struktur lengkap: [ARCHITECTURE.md](./docs/ARCHITECTURE.md) §4.
 
 ## Documentation
 
-| Dokumen                                                                            | Isi                                        |
-| ---------------------------------------------------------------------------------- | ------------------------------------------ |
-| [PRD.md](./docs/PRD.md)                                                            | Product requirements, scope, acceptance    |
-| [DESIGN.md](./docs/DESIGN.md)                                                      | Design system, token, layout, a11y         |
-| [ARCHITECTURE.md](./docs/ARCHITECTURE.md)                                          | Stack, struktur, route, data, auth, config |
-| [DEVELOPMENT.md](./docs/DEVELOPMENT.md)                                            | Setup, workflow, testing, deployment       |
-| [COMPONENTS.md](./docs/COMPONENTS.md)                                              | Katalog komponen dan API                   |
-| [IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md)                            | Phase, task, status                        |
-| [phase-2-design-system.md](./docs/specifications/phase-2-design-system.md)         | Spesifikasi teknis Phase 2                 |
-| [phase-3-application-shell.md](./docs/specifications/phase-3-application-shell.md) | Spesifikasi teknis Phase 3                 |
+| Dokumen                                                                                | Isi                                        |
+| -------------------------------------------------------------------------------------- | ------------------------------------------ |
+| [PRD.md](./docs/PRD.md)                                                                | Product requirements, scope, acceptance    |
+| [DESIGN.md](./docs/DESIGN.md)                                                          | Design system, token, layout, a11y         |
+| [ARCHITECTURE.md](./docs/ARCHITECTURE.md)                                              | Stack, struktur, route, data, auth, config |
+| [DEVELOPMENT.md](./docs/DEVELOPMENT.md)                                                | Setup, workflow, testing, deployment       |
+| [COMPONENTS.md](./docs/COMPONENTS.md)                                                  | Katalog komponen dan API                   |
+| [IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md)                                | Phase, task, status                        |
+| [phase-2-design-system.md](./docs/specifications/phase-2-design-system.md)             | Spesifikasi teknis Phase 2                 |
+| [phase-3-application-shell.md](./docs/specifications/phase-3-application-shell.md)     | Spesifikasi teknis Phase 3                 |
+| [phase-4-core-infrastructure.md](./docs/specifications/phase-4-core-infrastructure.md) | Spesifikasi teknis Phase 4                 |
 
 ## Configuration
 
@@ -141,10 +144,12 @@ Komponen masuk ke `components/ui`. Proyek memakai Base UI, bukan Radix. Ikuti AP
 ## Current Limitations
 
 - 25 primitive/utility UI, ThemeProvider, ThemeSwitcher, ThemeCustomizer, app shell, dan preview `/design-system` tersedia.
-- Modul fitur, data layer, dan mock auth belum ada.
+- Mock data foundation tersedia untuk users, roles, notifications, dan audit logs.
+- Modul fitur dan mock auth belum ada.
 - Shell publik tanpa auth guard sampai Phase 5.
+- API repository, HTTP client, dan analytics/reports/files/billing/support contracts belum ada.
 - Vitest tersedia; RTL dan E2E belum.
 - `/` redirect ke `/dashboard`. Phase 3 hanya membuat placeholder top-level.
-- Chart, advanced table, RHF, Zod, dan Motion masih planned.
+- Chart, advanced table, RHF, dan Motion masih planned.
 
 Detail: [IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md) §4.

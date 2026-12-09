@@ -2,16 +2,16 @@
 
 **Universal Admin Dashboard — Software Architecture**
 
-| Metadata            | Detail                                                                                                                                                                                                                                                                                                                       |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dokumen             | Software Architecture Specification                                                                                                                                                                                                                                                                                          |
-| Produk              | Universal Admin Dashboard                                                                                                                                                                                                                                                                                                    |
-| Versi dokumen       | 1.0.0                                                                                                                                                                                                                                                                                                                        |
-| Versi produk        | 0.0.1                                                                                                                                                                                                                                                                                                                        |
-| Status              | Target Specification                                                                                                                                                                                                                                                                                                         |
-| Bahasa              | Indonesia                                                                                                                                                                                                                                                                                                                    |
-| Terakhir diperbarui | 2026-12-08                                                                                                                                                                                                                                                                                                                   |
-| Dokumen terkait     | [PRD.md](./PRD.md), [DESIGN.md](./DESIGN.md), [DEVELOPMENT.md](./DEVELOPMENT.md), [COMPONENTS.md](./COMPONENTS.md), [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md), [phase-2-design-system.md](./specifications/phase-2-design-system.md), [phase-3-application-shell.md](./specifications/phase-3-application-shell.md) |
+| Metadata            | Detail                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dokumen             | Software Architecture Specification                                                                                                                                                                                                                                                                                                                                                                             |
+| Produk              | Universal Admin Dashboard                                                                                                                                                                                                                                                                                                                                                                                       |
+| Versi dokumen       | 1.0.0                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Versi produk        | 0.0.1                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Status              | Target Specification                                                                                                                                                                                                                                                                                                                                                                                            |
+| Bahasa              | Indonesia                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Terakhir diperbarui | 2026-12-08                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Dokumen terkait     | [PRD.md](./PRD.md), [DESIGN.md](./DESIGN.md), [DEVELOPMENT.md](./DEVELOPMENT.md), [COMPONENTS.md](./COMPONENTS.md), [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md), [phase-2-design-system.md](./specifications/phase-2-design-system.md), [phase-3-application-shell.md](./specifications/phase-3-application-shell.md), [phase-4-core-infrastructure.md](./specifications/phase-4-core-infrastructure.md) |
 
 Dokumen ini adalah sumber kebenaran untuk keputusan teknis: stack, struktur folder, layer, route, data, state, autentikasi, registry, theme, keamanan, testing, dan environment.
 
@@ -206,6 +206,8 @@ Status dependency adalah bagian dari arsitektur. Jangan mengklaim library belum 
 | `zustand`                     | ^5.1.0  | Global UI state                       |
 | `sonner`                      | ^2.0.8  | Toast notification                    |
 | `cmdk`                        | ^1.1.1  | Command palette primitive             |
+| `zod`                         | ^4.6.7  | Runtime validation dan schema         |
+| `server-only`                 | ^0.0.1  | Guard module server-only              |
 | `tw-animate-css`              | ^1.4.0  | Animasi dasar shadcn                  |
 | `eslint`                      | ^10     | Linting                               |
 | `eslint-config-next`          | 16.4.6  | Aturan Next.js                        |
@@ -219,7 +221,6 @@ Library berikut adalah target arsitektur. Pasang saat phase yang membutuhkan, la
 
 | Package                       | Peran               | Phase |
 | ----------------------------- | ------------------- | ----- |
-| `zod`                         | Runtime validation  | 4     |
 | `react-hook-form`             | Form state          | 4     |
 | `@hookform/resolvers`         | Integrasi RHF + Zod | 4     |
 | `@tanstack/react-table`       | Advanced data table | 9     |
@@ -416,7 +417,8 @@ universal-admin-dashboard/
 │   ├── IMPLEMENTATION_PLAN.md
 │   └── specifications/
 │       ├── phase-2-design-system.md
-│       └── phase-3-application-shell.md
+│       ├── phase-3-application-shell.md
+│       └── phase-4-core-infrastructure.md
 │
 ├── .env.example
 ├── .gitignore
@@ -764,22 +766,23 @@ export interface User {
   id: string
   name: string
   email: string
-  role: string
+  roleId: string
   status: UserStatus
   avatar?: string
   createdAt: string
+  updatedAt: string
 }
 
 export interface UserFilters {
   search?: string
-  role?: string
+  roleId?: string
   status?: UserStatus
 }
 
 export interface CreateUserInput {
   name: string
   email: string
-  role: string
+  roleId: string
   status?: UserStatus
 }
 
@@ -789,7 +792,7 @@ export interface UserRepository {
   findAll(
     filters: UserFilters,
     pagination: PaginationParams,
-    sort?: SortParams
+    sort?: SortParams[]
   ): Promise<PaginatedResult<User>>
 
   findById(id: string): Promise<User | null>
@@ -831,24 +834,32 @@ Mock data dikelola terpusat.
 ```text
 infrastructure/
 ├── mock/
-│   ├── accounts/
-│   │   └── demo-accounts.ts
 │   ├── datasets/
+│   │   ├── shared.ts
 │   │   ├── users.mock.ts
 │   │   ├── roles.mock.ts
 │   │   ├── notifications.mock.ts
-│   │   ├── analytics.mock.ts
 │   │   └── audit-logs.mock.ts
 │   ├── fixtures/
 │   │   └── index.ts
+│   ├── persistence/
+│   │   ├── local-storage-persistence.ts
+│   │   ├── noop-persistence.ts
+│   │   ├── persistence.types.ts
+│   │   └── snapshot.schema.ts
 │   ├── reset/
 │   │   └── reset-mock-data.ts
 │   └── store/
-│       └── mock-store.ts
+│       ├── mock-database.ts
+│       ├── mock-database.types.ts
+│       ├── next-id.ts
+│       └── referential-integrity.ts
 └── repositories/
     └── mock/
         ├── user.mock-repository.ts
-        └── role.mock-repository.ts
+        ├── role.mock-repository.ts
+        ├── notification.mock-repository.ts
+        └── audit-log.mock-repository.ts
 ```
 
 Aturan:
@@ -867,6 +878,8 @@ Persistence awal:
 
 - In-memory store untuk sesi demo.
 - Adapter localStorage opsional untuk mempertahankan perubahan antar-reload.
+- `NEXT_PUBLIC_MOCK_PERSISTENCE="memory"` adalah default.
+- Snapshot mock memakai key `uad-mock-v1` dan validasi Zod.
 - Perubahan dapat hilang jika runtime restart.
 - In-memory bukan database permanen.
 - Jangan menyimpan credential sensitif.
@@ -882,7 +895,7 @@ export class UserService {
   async getUsers(
     filters: UserFilters,
     pagination: PaginationParams,
-    sort?: SortParams
+    sort?: SortParams[]
   ) {
     return this.repository.findAll(filters, pagination, sort)
   }
@@ -910,12 +923,13 @@ export type AppErrorCode =
   | "UNAUTHORIZED"
   | "FORBIDDEN"
   | "NETWORK_ERROR"
+  | "STORAGE_ERROR"
+  | "CONFIG_ERROR"
   | "UNKNOWN"
 
-export interface AppError {
-  code: AppErrorCode
-  message: string
-  details?: unknown
+export class AppError extends Error {
+  readonly code: AppErrorCode
+  readonly details?: unknown
 }
 ```
 
@@ -1198,12 +1212,16 @@ Gunakan permission-based authorization.
 
 ```ts
 export type Permission =
+  | "dashboard.read"
   | "users.read"
   | "users.create"
   | "users.update"
   | "users.delete"
   | "roles.read"
+  | "roles.create"
   | "roles.update"
+  | "roles.delete"
+  | "analytics.read"
   | "reports.read"
   | "reports.export"
   | "files.read"
@@ -1212,9 +1230,13 @@ export type Permission =
   | "billing.read"
   | "audit_logs.read"
   | "support.read"
+  | "notifications.read"
+  | "notifications.update"
+  | "notifications.delete"
   | "settings.update"
 
-export type Role = "super_admin" | "admin" | "manager" | "staff" | "viewer"
+export type Role =
+  "super_admin" | "admin" | "manager" | "staff" | "viewer" | "auditor"
 ```
 
 Role memiliki beberapa permission.
@@ -1814,10 +1836,12 @@ Aturan:
 
 ### 18.2. Validation
 
-- Buat centralized environment config di `lib/config/env.ts`.
-- Pisahkan client environment dan server environment.
+- Gunakan `lib/config/env.schema.ts` untuk schema Zod murni.
+- `lib/config/env.server.ts` memakai `import "server-only"`.
+- `lib/config/env.client.ts` hanya memvalidasi `NEXT_PUBLIC_*`.
 - Jangan mengimpor server-only config ke Client Components.
 - Jangan mencetak nilai secret ke log.
+- `DATA_SOURCE` dipilih di server dan dikirim ke `CompositionProvider` sebagai prop.
 
 ### 18.3. Files
 

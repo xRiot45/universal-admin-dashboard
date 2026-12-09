@@ -26,7 +26,11 @@ export function NotificationMenu() {
       >
         <BellIcon aria-hidden="true" className="size-4" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={8} className="w-80 p-0">
+      <DropdownMenuContent
+        align="end"
+        sideOffset={8}
+        className="w-80 max-w-[calc(100vw-1rem)] p-0"
+      >
         <div className="flex items-center justify-between border-b border-border/60 px-3.5 py-3">
           <p className="text-sm font-medium">Notifications</p>
           <span className="text-[10px] text-muted-foreground">Inbox</span>

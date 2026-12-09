@@ -33,27 +33,28 @@ Jangan menyalin daftar phase ke dokumen lain. Dokumen lain merujuk ke sini.
 
 ### 1.1. Repository
 
-| Item                      | Status                        |
-| ------------------------- | ----------------------------- |
-| Next.js 16.4.6            | Installed                     |
-| React 19.3.1              | Installed                     |
-| TypeScript strict         | Installed                     |
-| Tailwind CSS 4            | Installed                     |
-| shadcn 4 + Base UI        | Installed                     |
-| Bun + `bun.lock`          | Installed                     |
-| Root-level structure      | Installed                     |
-| Button component          | Installed                     |
-| ThemeProvider             | Installed                     |
-| Design system preview `/` | Moved to `/design-system`     |
-| App shell                 | Installed                     |
-| Shell routes              | Installed — placeholder pages |
-| Feature modules           | Planned                       |
-| Data layer                | Planned                       |
-| Mock auth                 | Planned                       |
-| Tests                     | Installed — Vitest logic      |
-| `.env.example`            | Installed                     |
-| `packageManager` field    | Installed                     |
-| README                    | Installed — rewritten         |
+| Item                      | Status                          |
+| ------------------------- | ------------------------------- |
+| Next.js 16.4.6            | Installed                       |
+| React 19.3.1              | Installed                       |
+| TypeScript strict         | Installed                       |
+| Tailwind CSS 4            | Installed                       |
+| shadcn 4 + Base UI        | Installed                       |
+| Bun + `bun.lock`          | Installed                       |
+| Root-level structure      | Installed                       |
+| Button component          | Installed                       |
+| ThemeProvider             | Installed                       |
+| Design system preview `/` | Moved to `/design-system`       |
+| App shell                 | Installed                       |
+| Shell routes              | Installed — placeholder pages   |
+| Feature modules           | Planned                         |
+| Data layer                | Installed - mock foundation     |
+| Mock data                 | Installed - 4 core domains      |
+| Mock auth                 | Planned                         |
+| Tests                     | Installed - 99 unit/integration |
+| `.env.example`            | Installed                       |
+| `packageManager` field    | Installed                       |
+| README                    | Installed — rewritten           |
 
 ### 1.2. Documentation
 
@@ -78,12 +79,13 @@ Installed:
 - `class-variance-authority`, `cn`.
 - `lucide-react`, `next-themes`, `tw-animate-css`.
 - `zustand`, `sonner`, `cmdk`.
+- `zod`, `server-only`.
 - `eslint`, `eslint-config-next`, `prettier`, `prettier-plugin-tailwindcss`.
 - `vitest`.
 
 Planned:
 
-- `zod`, `react-hook-form`, `@hookform/resolvers`.
+- `react-hook-form`, `@hookform/resolvers`.
 - `@tanstack/react-table`, `recharts`, `motion`.
 - `@testing-library/*`, `jsdom`, `@playwright/test`.
 
@@ -245,41 +247,43 @@ Tasks:
 
 ### Phase 4 — Core Infrastructure
 
-**Status:** Planned
+**Status:** Implemented — Verified
 
 **Goal:** Data architecture, validation, mock store, dan composition root.
 
+**Spec:** [phase-4-core-infrastructure.md](./specifications/phase-4-core-infrastructure.md)
+
 Tasks:
 
-- [ ] Domain types shared.
-- [ ] `PaginatedResult`, `PaginationParams`, `SortParams`.
-- [ ] `AppError`.
-- [ ] Repository contracts per feature.
-- [ ] Service layer pattern.
-- [ ] Mock store deterministic.
-- [ ] Dataset mock per domain.
-- [ ] Fixture.
-- [ ] Reset mock data.
-- [ ] Persistence adapter opsional.
-- [ ] Composition root `container.ts`.
-- [ ] `lib/config/env.ts`.
-- [ ] Zod installed dan schema pattern.
-- [ ] Error mapping.
-- [ ] Integration test pattern.
+- [x] Domain types shared.
+- [x] `PaginatedResult`, `PaginationParams`, `SortParams`.
+- [x] `AppError`.
+- [x] Repository contracts per feature.
+- [x] Service layer pattern.
+- [x] Mock store deterministic.
+- [x] Dataset mock per domain.
+- [x] Fixture.
+- [x] Reset mock data.
+- [x] Persistence adapter opsional.
+- [x] Composition root `container.ts`.
+- [x] `lib/config/env.ts`.
+- [x] Zod installed dan schema pattern.
+- [x] Error mapping.
+- [x] Integration test pattern.
 
-**Deliverable:** Fondasi data siap.
+**Deliverable:** Fondasi data siap untuk 4 domain inti.
 
 **Dependency:** Phase 1.
 
 **Acceptance:**
 
-- [ ] UI tidak mengakses mock dataset langsung.
-- [ ] Repository contract jelas.
-- [ ] Mock repository mengimplementasikan contract.
-- [ ] Service menangani workflow.
-- [ ] Reset berfungsi.
-- [ ] Data deterministic.
-- [ ] Error konsisten.
+- [x] UI tidak mengakses mock dataset langsung.
+- [x] Repository contract jelas.
+- [x] Mock repository mengimplementasikan contract.
+- [x] Service menangani workflow.
+- [x] Reset berfungsi.
+- [x] Data deterministic.
+- [x] Error konsisten.
 
 ---
 
@@ -574,8 +578,8 @@ Prioritas tinggi:
 - [x] App shell sudah ada.
 - [x] Route top-level sudah ada.
 - [ ] Modul fitur masih placeholder.
-- [ ] Data layer belum ada.
-- [ ] Mock data belum ada.
+- [x] Data layer mock untuk 4 domain inti sudah ada.
+- [x] Mock data deterministic sudah ada.
 - [ ] Auth mock belum ada.
 - [x] Registry navigasi sudah ada.
 
@@ -635,3 +639,5 @@ Prioritas rendah:
 | 2026-12-08 | Phase 2 selesai. Token status/radius/density/surface, 6 preset, 21 primitive, theme provider/context, custom accent validation, ThemeSwitcher, ThemeCustomizer, preview `/`, dan Vitest logic.                                                                                                                                    |
 | 2026-12-08 | Design system refinement. Border dekoratif dibuat soft, control surface diberi fill lembut, overlay memakai border + shadow, Sheet diberi padding 20-24px, preview diberi page wash dan sticky header.                                                                                                                            |
 | 2026-12-08 | Phase 3 selesai. AppShell, 4 mode sidebar, topbar, breadcrumb, mobile drawer, command palette, global search, user/notification menu, feedback states, Sonner, Zustand, navigation registry, `updateAppearance`, 11 placeholder route, redirect `/`, dan preview `/design-system`. Quality gate dan responsive QA 320-1920 lulus. |
+| 2026-12-08 | Review Phase 3. Perbaiki posisi tombol close Sheet, reset query command palette setelah `Ctrl/Cmd+K`, lebar NotificationMenu di 320px, dan focus ring input command palette.                                                                                                                                                      |
+| 2026-12-09 | Phase 4 selesai. Shared data contracts, `AppError`, query helpers, env server/client, permission catalog, 4 domain feature contracts, central mock database, deterministic fixtures, repository/service layer, persistence adapter memory/localStorage, reset, composition provider, dan 99 unit/integration test.                |

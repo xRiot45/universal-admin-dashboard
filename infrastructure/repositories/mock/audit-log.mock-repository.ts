@@ -1,0 +1,57 @@
+import type {
+  PaginatedResult,
+  PaginationParams,
+  SortParams,
+} from "@/lib/types/data"
+import {
+  applySort,
+  matchesSearch,
+  normalizePagination,
+  paginate,
+} from "@/lib/utils/query"
+
+import type {
+  AuditLog,
+  AuditLogFilters,
+} from "@/features/audit-logs/types/audit-log.types"
+import type { AuditLogRepository } from "@/features/audit-logs/repositories/audit-log.repository"
+import type { MockDatabase } from "@/infrastructure/mock/store/mock-database"
+
+const SORT_FIELDS = new Set(["action", "entityType", "createdAt"])
+const DEFAULT_SORT: SortParams[] = [{ id: "createdAt", desc: true }]
+
+export class MockAuditLogRepository implements AuditLogRepository {
+  constructor(private readonly database: MockDatabase) {}
+
+  async findAll(
+    filters: AuditLogFilters,
+    pagination: PaginationParams,
+    sort?: SortParams[]
+  ): Promise<PaginatedResult<AuditLog>> {
+    const logs = this.database
+      .getSnapshot()
+      .auditLogs.filter(
+        (log) =>
+          matchesSearch(
+            [log.summary, log.action, log.entityType],
+            filters.search
+          ) &&
+          (!filters.actorId || log.actorId === filters.actorId) &&
+          (!filters.action || log.action === filters.action) &&
+          (!filters.entityType || log.entityType === filters.entityType) &&
+          (!filters.from || log.createdAt >= filters.from) &&
+          (!filters.to || log.createdAt <= filters.to)
+      )
+
+    return paginate(
+      applySort(logs, sort, SORT_FIELDS, DEFAULT_SORT),
+      normalizePagination(pagination)
+    )
+  }
+
+  async findById(id: string): Promise<AuditLog | null> {
+    return (
+      this.database.getSnapshot().auditLogs.find((log) => log.id === id) ?? null
+    )
+  }
+}
