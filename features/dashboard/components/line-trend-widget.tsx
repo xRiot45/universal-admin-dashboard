@@ -24,10 +24,17 @@ type LineView = Extract<DashboardWidgetView, { kind: "line" }>
 
 export function LineTrendWidget({ view }: { view: LineView }) {
   const { data } = view
+  const comparison =
+    data.changePercent === null
+      ? "No prior data."
+      : `${data.changePercent.toFixed(1)}% vs previous period.`
   const summary = `${data.seriesLabel}: current ${formatMetricValue(
     data.currentValue,
     data.format
-  )}, previous ${formatMetricValue(data.previousValue, data.format)}.`
+  )}, previous ${formatMetricValue(
+    data.previousValue,
+    data.format
+  )}. ${comparison}`
 
   return (
     <ChartCard

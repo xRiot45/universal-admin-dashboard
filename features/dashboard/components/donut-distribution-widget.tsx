@@ -43,7 +43,7 @@ export function DonutDistributionWidget({ view }: { view: DonutView }) {
           description="There is no category data for this range."
         />
       ) : (
-        <div className="flex h-56 flex-col items-center gap-2 sm:flex-row">
+        <div className="flex min-h-56 flex-col items-center gap-2 sm:flex-row">
           <div className="relative h-40 w-40 shrink-0">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart title={`${view.config.title} chart`}>

@@ -4,9 +4,11 @@ import { loginSchema } from "@/features/auth/schemas/auth.schema"
 import type {
   AuthRestoreResult,
   AuthSession,
+  AuthUser,
   LoginCredentials,
 } from "@/features/auth/types/auth.types"
 import type { Clock } from "@/lib/utils/clock"
+import { AppError } from "@/lib/types/errors"
 import { parseWithSchema } from "@/lib/utils/validation"
 
 const SESSION_DURATION_MS = 8 * 60 * 60 * 1000
@@ -78,6 +80,22 @@ export class AuthService {
     }
 
     return loaded.session
+  }
+
+  updateSessionUser(user: AuthUser): AuthSession {
+    const session = this.getSession()
+
+    if (!session) {
+      throw new AppError({
+        code: "UNAUTHORIZED",
+        message: "There is no active session to update.",
+      })
+    }
+
+    const updated: AuthSession = { ...session, user }
+    this.sessionStore.save(updated)
+
+    return updated
   }
 
   private isExpired(session: AuthSession): boolean {

@@ -1,6 +1,7 @@
 import { z } from "zod"
 
-import { PERMISSIONS, ROLE_KEYS } from "@/features/roles"
+import { PERMISSIONS } from "@/features/roles"
+import { roleKeySchema } from "@/features/roles/schemas/role.schema"
 
 const uniqueList = <T>(values: T[]) => new Set(values).size === values.length
 
@@ -10,7 +11,7 @@ export const authUserSchema = z.strictObject({
   email: z.email(),
   avatar: z.string().min(1).optional(),
   roles: z
-    .array(z.enum(ROLE_KEYS))
+    .array(roleKeySchema)
     .min(1)
     .refine(uniqueList, "Roles must be unique."),
   roleLabel: z.string().min(1),

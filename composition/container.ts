@@ -6,7 +6,12 @@ import { AppError } from "@/lib/types/errors"
 import { UserService } from "@/features/users/services/user.service"
 import { RoleService } from "@/features/roles/services/role.service"
 import { NotificationService } from "@/features/notifications/services/notification.service"
+import { NotificationPreferenceService } from "@/features/notifications/services/notification-preference.service"
 import { AuditLogService } from "@/features/audit-logs/services/audit-log.service"
+import { ProfileService } from "@/features/profile/services/profile.service"
+import { SettingsService } from "@/features/settings/services/settings.service"
+import { createSettingsService } from "@/composition/settings"
+import { LocalStorageNotificationPreferences } from "@/infrastructure/notifications/local-storage-notification-preferences"
 
 import { createInitialMockSnapshot } from "@/infrastructure/mock/fixtures"
 import { NoopPersistenceAdapter } from "@/infrastructure/mock/persistence/noop-persistence"
@@ -28,7 +33,10 @@ export interface AppServices {
   users: UserService
   roles: RoleService
   notifications: NotificationService
+  notificationPreferences: NotificationPreferenceService
   auditLogs: AuditLogService
+  profile: ProfileService
+  settings: SettingsService
 }
 
 export interface AppContainer {
@@ -65,16 +73,29 @@ export function createAppContainer({
   const notificationRepository = new MockNotificationRepository(database)
   const auditLogRepository = new MockAuditLogRepository(database)
 
+  const userService = new UserService(
+    userRepository,
+    roleRepository,
+    notificationRepository,
+    auditLogRepository
+  )
+  const roleService = new RoleService(
+    roleRepository,
+    userRepository,
+    notificationRepository,
+    auditLogRepository
+  )
+
   const services: AppServices = {
-    users: new UserService(
-      userRepository,
-      roleRepository,
-      notificationRepository,
-      auditLogRepository
-    ),
-    roles: new RoleService(roleRepository, userRepository),
+    users: userService,
+    roles: roleService,
     notifications: new NotificationService(notificationRepository),
+    notificationPreferences: new NotificationPreferenceService(
+      new LocalStorageNotificationPreferences()
+    ),
     auditLogs: new AuditLogService(auditLogRepository),
+    profile: new ProfileService(userService, roleService),
+    settings: createSettingsService(auditLogRepository),
   }
 
   return {

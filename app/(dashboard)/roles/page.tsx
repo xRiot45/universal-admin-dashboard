@@ -1,11 +1,11 @@
 import type { Metadata } from "next"
 
-import { ModulePlaceholder } from "@/components/layout/module-placeholder"
+import { RoleManagement } from "@/features/roles/components/role-management"
 
 export const metadata: Metadata = {
   title: "Roles | Universal Admin Dashboard",
 }
 
 export default function RolesPage() {
-  return <ModulePlaceholder moduleId="roles" />
+  return <RoleManagement />
 }

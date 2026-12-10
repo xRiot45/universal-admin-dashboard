@@ -260,12 +260,17 @@ export class DashboardService {
           data: { moduleIds: preset.quickActions ?? [] },
         }
 
-      case "deadline":
+      case "deadline": {
+        const items = [...fixture.deadlines]
+          .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+          .slice(0, 5)
+
         return {
           kind: "deadline",
           config: widget,
-          data: { items: fixture.deadlines.slice(0, 5) },
+          data: { items },
         }
+      }
     }
   }
 }

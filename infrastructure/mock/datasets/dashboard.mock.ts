@@ -47,7 +47,7 @@ const CATEGORY_SETS: Record<
     id: string
     categories: string[]
     weights: number[]
-    base: number
+    metricKey?: DashboardMetricKey
   }>
 > = {
   "general-business": [],
@@ -56,7 +56,7 @@ const CATEGORY_SETS: Record<
       id: "planMix",
       categories: ["Starter", "Growth", "Scale", "Enterprise"],
       weights: [0.38, 0.3, 0.2, 0.12],
-      base: 475,
+      metricKey: "activeSubscriptions",
     },
   ],
   ecommerce: [
@@ -64,13 +64,13 @@ const CATEGORY_SETS: Record<
       id: "salesByCategory",
       categories: ["Apparel", "Home", "Electronics", "Beauty", "Outdoors"],
       weights: [0.28, 0.24, 0.22, 0.14, 0.12],
-      base: 5_300,
+      metricKey: "revenue",
     },
     {
       id: "orderChannels",
       categories: ["Direct", "Marketplace", "Social", "Referral"],
       weights: [0.42, 0.28, 0.18, 0.12],
-      base: 137,
+      metricKey: "orders",
     },
   ],
   finance: [
@@ -78,7 +78,6 @@ const CATEGORY_SETS: Record<
       id: "incomeVsExpenses",
       categories: ["Income", "Expenses"],
       weights: [0.6, 0.4],
-      base: 1,
     },
   ],
   "project-management": [
@@ -86,7 +85,7 @@ const CATEGORY_SETS: Record<
       id: "tasksByStatus",
       categories: ["Backlog", "In progress", "Review", "Done"],
       weights: [0.22, 0.34, 0.16, 0.28],
-      base: 80,
+      metricKey: "openTasks",
     },
   ],
   crm: [
@@ -94,7 +93,7 @@ const CATEGORY_SETS: Record<
       id: "pipelineByStage",
       categories: ["New", "Qualified", "Proposal", "Negotiation", "Won"],
       weights: [0.25, 0.22, 0.2, 0.16, 0.17],
-      base: 480_000,
+      metricKey: "pipelineValue",
     },
   ],
 }
@@ -148,10 +147,12 @@ function metricValue(key: DashboardMetricKey, index: number): number {
   const mrr = 32_000 + wave(index, 0, 1_800) + index * 22
   const income = 5_400 + wave(index, 2, 650) + index * 3
   const expenses = 3_200 + wave(index, 8, 420) + index * 1.5
+  const revenue = 4_800 + wave(index, 1, 850) + index * 4
+  const orders = 108 + wave(index, 2, 24) + index * 0.2
 
   switch (key) {
     case "revenue":
-      return round(4_800 + wave(index, 1, 850) + index * 4)
+      return round(revenue)
     case "activeUsers":
       return round(610 + wave(index, 3, 38) + index * 0.8)
     case "openTasks":
@@ -167,9 +168,9 @@ function metricValue(key: DashboardMetricKey, index: number): number {
     case "churnRate":
       return round(1.9 + wave(index, 6, 0.24), 1)
     case "orders":
-      return round(108 + wave(index, 2, 24) + index * 0.2)
+      return round(orders)
     case "averageOrderValue":
-      return round(84 + wave(index, 7, 6), 1)
+      return round(revenue / Math.max(orders, 1), 1)
     case "cashBalance":
       return round(1_180_000 + wave(index, 0, 18_000) + index * 420)
     case "income":
@@ -214,18 +215,20 @@ function createCategoryDay(
   index: number,
   categories: string[],
   weights: number[],
-  base: number
+  total: number
 ): DashboardCategoryDay {
+  const raw = categories.map(
+    (_category, categoryIndex) =>
+      (weights[categoryIndex] ?? 0) * (1 + wave(index, categoryIndex * 4, 0.16))
+  )
+  const rawTotal = raw.reduce((sum, value) => sum + value, 0)
+
   return {
     date,
     values: Object.fromEntries(
       categories.map((category, categoryIndex) => [
         category,
-        round(
-          base *
-            (weights[categoryIndex] ?? 0) *
-            (1 + wave(index, categoryIndex * 4, 0.16))
-        ),
+        round(total * ((raw[categoryIndex] ?? 0) / rawTotal)),
       ])
     ),
   }
@@ -256,7 +259,7 @@ function createCategorySets(
         index,
         definition.categories,
         definition.weights,
-        definition.base
+        day.values[definition.metricKey ?? "revenue"] ?? 0
       )
     }),
   }))
@@ -318,6 +321,22 @@ function recordName(presetId: DashboardPresetId, index: number): string {
   }
 }
 
+function recordAmount(presetId: DashboardPresetId, index: number): number {
+  if (presetId === "crm") {
+    return 12_000 + index * 2_400 + (index % 3) * 3_500
+  }
+
+  if (presetId === "finance") {
+    return 850 + index * 420
+  }
+
+  if (presetId === "ecommerce") {
+    return 35 + index * 9
+  }
+
+  return 120 + index * 37 + (index % 4) * 80
+}
+
 function createRecords(presetId: DashboardPresetId): DashboardRecordRow[] {
   const statuses = ["active", "pending", "completed", "review", "at-risk"]
   const categories = ["Operations", "Growth", "Product", "Support"]
@@ -334,7 +353,7 @@ function createRecords(presetId: DashboardPresetId): DashboardRecordRow[] {
         name,
         status: statuses[index % statuses.length]!,
         date: date.slice(0, 10),
-        amount: 120 + index * 37 + (index % 4) * 80,
+        amount: recordAmount(presetId, index),
         category: categories[index % categories.length]!,
         stage: CRM_STAGES[index % CRM_STAGES.length]!,
         owner,

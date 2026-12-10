@@ -10,7 +10,7 @@
 | Versi produk        | 0.0.1                                                                                                                                                                    |
 | Status              | Target Specification                                                                                                                                                     |
 | Bahasa              | Indonesia                                                                                                                                                                |
-| Terakhir diperbarui | 2026-12-08                                                                                                                                                               |
+| Terakhir diperbarui | 2026-12-10                                                                                                                                                               |
 | Dokumen terkait     | [PRD.md](./PRD.md), [DESIGN.md](./DESIGN.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [COMPONENTS.md](./COMPONENTS.md), [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md) |
 
 Panduan teknis untuk inisialisasi, pengembangan, pengujian, dan deployment.
@@ -243,6 +243,9 @@ Sudah terpasang:
 - server-only.
 - Recharts 3.11.3.
 - react-is 19.3.1.
+- React Hook Form 7.93.0.
+- `@hookform/resolvers` 7.0.13.
+- TanStack Table 9.3.1.
 - ESLint.
 - Prettier.
 - Vitest.
@@ -252,8 +255,7 @@ Sudah terpasang:
 Pasang library berikut saat phase membutuhkan:
 
 ```bash
-bun add react-hook-form @hookform/resolvers
-bun add @tanstack/react-table motion
+bun add motion
 bun add -d @testing-library/react @testing-library/user-event \
     @testing-library/jest-dom jsdom @playwright/test
 ```
@@ -958,32 +960,48 @@ Target WCAG 2.2 AA.
 
 ## 12. Data Table Development
 
-Gunakan TanStack Table, planned.
+Gunakan TanStack Table 9.3.1 (`useTable` + `tableFeatures`), bukan API v8.
 
-Fitur:
+File:
 
-- Sorting.
-- Filtering.
-- Global search.
-- Column visibility.
-- Column ordering.
-- Pagination.
+- `components/data-table/data-table.tsx`.
+- `components/data-table/data-table-pagination.tsx`.
+- `components/data-table/data-table-column-header.tsx`.
+- `components/data-table/data-table-bulk-bar.tsx`.
+
+Fitur Phase 7:
+
+- Server-side manual pagination, sorting, filtering.
 - Row selection.
 - Bulk action.
 - Row action.
-- Empty state.
-- Loading state.
-- Responsive behavior.
+- Empty, no-result, loading, error state.
+- Mobile card list melalui `mobileRow`.
+- Pagination fixed 10.
+- Sorting name, email, status, createdAt, updatedAt untuk users.
+- Sorting name, createdAt, updatedAt untuk roles.
+
+Phase 9:
+
+- Column visibility, resizing, reordering.
+- Faceted filter.
+- CSV export.
+- Client-side mode.
+- Confirmable bulk delete.
 
 ### 12.1. Rules
 
 1. Pisahkan table configuration dari page component.
-2. Definisikan column type eksplisit.
-3. Hindari `any`.
-4. Gunakan reusable table primitive.
-5. Pisahkan filter state dan table rendering.
-6. Bulk action memiliki confirmation jika perlu.
-7. Destructive operation memberi feedback.
+2. Definisikan column type eksplisit dengan `DataTableColumn<T>`.
+3. Jangan memakai `useReactTable` v8.
+4. Gunakan `manualPagination`, `manualSorting`, dan `rowCount` dari `PaginatedResult.total`.
+5. State pagination, sorting, dan selection controlled oleh parent.
+6. Reset `pageIndex` ke 0 saat search, filter, atau sort berubah.
+7. Reset selection saat query berubah.
+8. `getRowId` wajib memakai ID domain yang stabil.
+9. Mobile memakai `mobileRow`; desktop table disembunyikan di bawah `md`.
+10. Bulk action memiliki confirmation untuk suspend.
+11. Destructive operation memberi feedback dan alasan conflict.
 
 Jangan membangun logic table manual jika TanStack Table menyediakan.
 
@@ -991,17 +1009,82 @@ Jangan membangun logic table manual jika TanStack Table menyediakan.
 
 ## 13. Forms and Validation
 
-Gunakan React Hook Form dan Zod, planned.
+Gunakan React Hook Form 7.93.0 + `@hookform/resolvers` 7.0.13 + Zod 4.
+
+File: `components/ui/form.tsx`.
 
 ### 13.1. Form Standards
 
-- Label.
-- Validation schema.
-- Error message.
-- Loading state.
-- Disabled saat submit.
+- Label visible dan terhubung ke field.
+- Validation schema Zod.
+- `zodResolver`.
+- Mode `onTouched`.
+- `noValidate`.
+- Error message inline dengan `aria-describedby`.
+- Root error memakai `setError("root", ...)`.
+- Loading state dan disabled saat submit.
 - Success feedback.
 - Error feedback.
+- Server error tidak menghapus input.
+
+### 13.2. Workflow
+
+```text
+User Input
+    ↓
+React Hook Form
+    ↓
+Zod schema
+    ↓
+Service mutation
+    ↓
+Toast / field error
+```
+
+### 13.3. Select Field
+
+- Gunakan `FormField` + `Controller`.
+- Gunakan `FormSelectTrigger` dari `components/ui/form.tsx`.
+- Jangan memakai `FormControl` untuk Select root karena Base UI Select tidak merender elemen DOM tunggal.
+- Trigger menampilkan label pilihan, bukan ID mentah.
+
+### 13.4. Role Key
+
+- Built-in key berasal dari `ROLE_KEYS`.
+- Custom role memakai `custom_<slug>`.
+- `generateCustomRoleKey(name)` melakukan normalisasi.
+- `ensureUniqueRoleKey(base, existing)` menambahkan `_2`, `_3`, dan seterusnya.
+- Key immutable setelah dibuat.
+- Jangan meminta user mengetik key.
+
+### 13.5. Local Storage Contracts
+
+Workspace settings:
+
+- Key: `uad-workspace-settings-v1`.
+- Payload: `{ version: 1, data: WorkspaceSettings }`.
+- Invalid payload dihapus dan fallback ke defaults.
+
+Notification preferences:
+
+- Key: `uad-notification-preferences-v1`.
+- Payload: `{ version: 1, users: Record<string, NotificationPreferences> }`.
+- Per user ID.
+- Invalid entry fallback ke defaults.
+
+Aturan:
+
+- Jangan mengubah `APP_CONFIG` dari settings UI.
+- Settings dan preferences tidak masuk MockDatabase.
+- Save failure menghasilkan `STORAGE_ERROR`.
+- Jangan mengklaim settings memfilter fixture notification.
+
+### 13.6. Destructive Actions
+
+- Delete user, delete role, suspend user, dan bulk suspend memakai confirmation dialog.
+- Jelaskan dampak dan constraint sebelum konfirmasi.
+- Conflict menampilkan alasan yang bisa dibaca.
+- Super Admin dan demo users tidak dapat dihapus.
 
 ### 13.2. Workflow
 
@@ -1022,10 +1105,6 @@ UI Feedback
 ```
 
 Jangan validasi hanya di UI tanpa validasi di batas data.
-
-### 13.3. Destructive Actions
-
-Delete dan operasi berisiko memakai confirmation dialog. Jelaskan dampak sebelum konfirmasi.
 
 ---
 

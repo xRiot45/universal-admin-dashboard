@@ -203,6 +203,90 @@ describe("DashboardService", () => {
     }
   })
 
+  it("keeps derived KPI, category, and deadline values coherent", async () => {
+    const ecommerce = createService({
+      fixture: createDashboardFixture("ecommerce"),
+    })
+    const ecommerceResult = await ecommerce.getDashboard({
+      presetId: "ecommerce",
+      range: 30,
+    })
+
+    expect(ecommerceResult.status).toBe("ready")
+
+    if (ecommerceResult.status === "ready") {
+      const metric = ecommerceResult.snapshot.widgets.find(
+        (widget) => widget.kind === "metric"
+      )
+      const bar = ecommerceResult.snapshot.widgets.find(
+        (widget) => widget.kind === "bar"
+      )
+      const aov =
+        metric?.kind === "metric"
+          ? metric.data.metrics.find((item) => item.key === "averageOrderValue")
+          : undefined
+      const revenue =
+        metric?.kind === "metric"
+          ? metric.data.metrics.find((item) => item.key === "revenue")
+          : undefined
+      const orderTotal =
+        bar?.kind === "bar"
+          ? bar.data.categories.reduce((sum, item) => sum + item.current, 0)
+          : 0
+
+      expect(aov?.value).toBeGreaterThan(30)
+      expect(aov?.value).toBeLessThan(60)
+      expect(orderTotal).toBeGreaterThan((revenue?.value ?? 0) * 0.9)
+      expect(orderTotal).toBeLessThan((revenue?.value ?? 0) * 1.1)
+    }
+
+    const crm = createService({ fixture: createDashboardFixture("crm") })
+    const crmResult = await crm.getDashboard({ presetId: "crm", range: 30 })
+
+    expect(crmResult.status).toBe("ready")
+
+    if (crmResult.status === "ready") {
+      const metric = crmResult.snapshot.widgets.find(
+        (widget) => widget.kind === "metric"
+      )
+      const bar = crmResult.snapshot.widgets.find(
+        (widget) => widget.kind === "bar"
+      )
+      const pipeline =
+        metric?.kind === "metric"
+          ? metric.data.metrics.find((item) => item.key === "pipelineValue")
+          : undefined
+      const stageTotal =
+        bar?.kind === "bar"
+          ? bar.data.categories.reduce((sum, item) => sum + item.current, 0)
+          : 0
+
+      expect(stageTotal).toBeGreaterThan((pipeline?.value ?? 0) * 0.9)
+      expect(stageTotal).toBeLessThan((pipeline?.value ?? 0) * 1.1)
+    }
+
+    const project = createService({
+      fixture: createDashboardFixture("project-management"),
+    })
+    const projectResult = await project.getDashboard({
+      presetId: "project-management",
+      range: 14,
+    })
+
+    expect(projectResult.status).toBe("ready")
+
+    if (projectResult.status === "ready") {
+      const deadline = projectResult.snapshot.widgets.find(
+        (widget) => widget.kind === "deadline"
+      )
+
+      if (deadline?.kind === "deadline") {
+        const dates = deadline.data.items.map((item) => item.dueDate)
+        expect(dates).toEqual([...dates].sort())
+      }
+    }
+  })
+
   it("keeps widget titles from the preset", async () => {
     const service = createService({ fixture: createDashboardFixture("crm") })
     const result = await service.getDashboard({ presetId: "crm", range: 30 })

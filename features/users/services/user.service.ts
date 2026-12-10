@@ -4,6 +4,7 @@ import type {
   SortParams,
 } from "@/lib/types/data"
 import { AppError } from "@/lib/types/errors"
+import type { MutationContext } from "@/lib/types/mutation"
 import { parseWithSchema } from "@/lib/utils/validation"
 
 import type { RoleRepository } from "@/features/roles/repositories/role.repository"
@@ -22,6 +23,7 @@ import {
   updateUserSchema,
   userStatusSchema,
 } from "../schemas/user.schema"
+import { isDemoUser } from "../utils/demo-users"
 
 export class UserService {
   constructor(
@@ -52,40 +54,66 @@ export class UserService {
     return user
   }
 
-  async create(input: CreateUserInput): Promise<User> {
+  async create(
+    input: CreateUserInput,
+    context?: MutationContext
+  ): Promise<User> {
     const parsed = parseWithSchema(createUserSchema, input)
     await this.assertRoleExists(parsed.roleId)
     await this.assertEmailAvailable(parsed.email)
 
-    return this.users.create({
+    const created = await this.users.create({
       ...parsed,
       email: parsed.email.toLowerCase(),
     })
+
+    await this.recordUserSideEffects("created", created, context)
+
+    return created
   }
 
-  async update(id: string, input: UpdateUserInput): Promise<User> {
-    const parsed = parseWithSchema(updateUserSchema, input)
-    const existing = await this.getById(id)
-
-    if (parsed.roleId) {
-      await this.assertRoleExists(parsed.roleId)
-    }
-
-    if (parsed.email && parsed.email.toLowerCase() !== existing.email) {
-      await this.assertEmailAvailable(parsed.email, id)
-    }
-
-    return this.users.update(id, parsed)
+  async update(
+    id: string,
+    input: UpdateUserInput,
+    context?: MutationContext
+  ): Promise<User> {
+    return this.applyUpdate(id, input, context, "updated")
   }
 
-  async setStatus(id: string, status: UserStatus): Promise<User> {
+  async setStatus(
+    id: string,
+    status: UserStatus,
+    context?: MutationContext
+  ): Promise<User> {
     const parsedStatus = parseWithSchema(userStatusSchema, status)
 
-    return this.update(id, { status: parsedStatus })
+    return this.applyUpdate(
+      id,
+      { status: parsedStatus },
+      context,
+      "status_changed"
+    )
   }
 
-  async delete(id: string): Promise<void> {
-    await this.getById(id)
+  async delete(id: string, context?: MutationContext): Promise<void> {
+    const user = await this.getById(id)
+
+    if (isDemoUser(id)) {
+      throw new AppError({
+        code: "CONFLICT",
+        message:
+          "Demo accounts are protected. This user cannot be deleted in the demo.",
+        details: { userId: id, reason: "demo_account" },
+      })
+    }
+
+    if (context?.actorId === id) {
+      throw new AppError({
+        code: "CONFLICT",
+        message: "You cannot delete your own account.",
+        details: { userId: id, reason: "self_delete" },
+      })
+    }
 
     const notifications = await this.notifications.findAll(
       { userId: id },
@@ -96,7 +124,7 @@ export class UserService {
       throw new AppError({
         code: "CONFLICT",
         message: "This user still has notifications and cannot be deleted.",
-        details: { userId: id },
+        details: { userId: id, reason: "notifications" },
       })
     }
 
@@ -109,11 +137,91 @@ export class UserService {
       throw new AppError({
         code: "CONFLICT",
         message: "This user is referenced by audit logs and cannot be deleted.",
-        details: { userId: id },
+        details: { userId: id, reason: "audit_logs" },
       })
     }
 
     await this.users.delete(id)
+    await this.recordUserSideEffects("deleted", user, context)
+  }
+
+  private async applyUpdate(
+    id: string,
+    input: UpdateUserInput,
+    context: MutationContext | undefined,
+    action: "updated" | "status_changed"
+  ): Promise<User> {
+    const parsed = parseWithSchema(updateUserSchema, input)
+    const existing = await this.getById(id)
+
+    if (parsed.roleId) {
+      await this.assertRoleExists(parsed.roleId)
+    }
+
+    if (parsed.email && parsed.email.toLowerCase() !== existing.email) {
+      await this.assertEmailAvailable(parsed.email, id)
+    }
+
+    const updated = await this.users.update(id, parsed)
+    await this.recordUserSideEffects(action, updated, context)
+
+    return updated
+  }
+
+  private async recordUserSideEffects(
+    action: "created" | "updated" | "status_changed" | "deleted",
+    user: User,
+    context?: MutationContext
+  ): Promise<void> {
+    const actorId = context?.actorId
+
+    if (!actorId) {
+      return
+    }
+
+    const verb =
+      action === "created"
+        ? "created"
+        : action === "status_changed"
+          ? "status changed"
+          : action === "updated"
+            ? "updated"
+            : "deleted"
+
+    try {
+      await this.auditLogs.create({
+        actorId,
+        action: `user.${action}`,
+        entityType: "user",
+        entityId: user.id,
+        summary:
+          action === "status_changed"
+            ? `User ${user.name} is now ${user.status}.`
+            : `User ${user.name} was ${verb}.`,
+        metadata: {
+          email: user.email,
+          roleId: user.roleId,
+          status: user.status,
+        },
+      })
+    } catch {
+      // Side effects are best-effort and must not fail the primary mutation.
+    }
+
+    try {
+      await this.notifications.create({
+        userId: actorId,
+        category: "account",
+        title: `User ${verb}`,
+        message:
+          action === "status_changed"
+            ? `${user.name} is now ${user.status}.`
+            : `${user.name} was ${verb}.`,
+        href: action === "deleted" ? "/users" : `/users/${user.id}`,
+      })
+    } catch {
+      // Side effects are best-effort and must not fail the primary mutation.
+    }
   }
 
   private async assertRoleExists(roleId: string): Promise<void> {

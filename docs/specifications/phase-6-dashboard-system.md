@@ -2128,7 +2128,10 @@ Implementasi Phase 6 selesai dan diverifikasi.
 - ErrorState mendapat `headingLevel` agar dashboard tetap memiliki satu h1.
 - Motion chart dimatikan. Hover, press, dan focus tetap aktif.
 - Browser QA mencakup 6 preset, 4 range, 5 akun, permission quick actions, cross-tab auth tetap aman, light/dark, chart palette, 320/390/768/1024/1440, empty/error/retry, no overflow, dan console error check.
+- Review fixes: kategori dan KPI memakai sumber metrik yang sama, AOV diturunkan dari revenue/orders, deadline diurutkan, summary chart memuat change, QA preview state sync ke query, donut legend fleksibel, retry button 44px, dan quick-action test ditambahkan.
 
-**Verifikasi:** format, lint, typecheck, 161 unit/integration test, production build, dan browser QA lulus.
+**Verifikasi:** format, lint, typecheck, 165 unit/integration test, production build, dan browser QA lulus.
+
+**Catatan Phase 7:** DataTable TanStack Table dan React Hook Form dipasang lebih awal dari rencana Phase 9. Dashboard Phase 6 tidak berubah; fondasi table/form dipakai modul core.
 
 **Status spec:** Implemented - Verified.

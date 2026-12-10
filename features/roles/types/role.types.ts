@@ -35,7 +35,11 @@ export const ROLE_KEYS = [
   "auditor",
 ] as const
 
-export type RoleKey = (typeof ROLE_KEYS)[number]
+export type BuiltInRoleKey = (typeof ROLE_KEYS)[number]
+
+export type CustomRoleKey = `custom_${string}`
+
+export type RoleKey = BuiltInRoleKey | CustomRoleKey
 
 export interface Role {
   id: string
@@ -52,6 +56,11 @@ export interface RoleFilters {
   permission?: Permission
 }
 
+export interface RoleListRow {
+  role: Role
+  userCount: number
+}
+
 export interface CreateRoleInput {
   key: RoleKey
   name: string
@@ -59,4 +68,14 @@ export interface CreateRoleInput {
   permissions: Permission[]
 }
 
-export type UpdateRoleInput = Partial<CreateRoleInput>
+export interface CreateCustomRoleInput {
+  name: string
+  description?: string
+  permissions: Permission[]
+}
+
+export interface UpdateRoleInput {
+  name?: string
+  description?: string
+  permissions?: Permission[]
+}

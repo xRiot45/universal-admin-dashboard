@@ -5,11 +5,10 @@ import Link from "next/link"
 
 import { NavIcon } from "@/components/navigation/nav-icon"
 import { WidgetEmptyState } from "@/components/data-display/widget-empty-state"
-import { getModuleById } from "@/composition/registries/module.registry"
 import { useAuth } from "@/features/auth/hooks/use-auth"
-import { hasAllPermissions } from "@/features/auth/utils/permissions"
 import { DashboardWidgetFrame } from "@/features/dashboard/components/dashboard-widget-frame"
 import type { DashboardWidgetView } from "@/features/dashboard/types/dashboard.types"
+import { getAuthorizedQuickActions } from "@/features/dashboard/utils/quick-actions"
 import { cn } from "@/lib/utils"
 
 type ActionsView = Extract<DashboardWidgetView, { kind: "actions" }>
@@ -17,14 +16,7 @@ type ActionsView = Extract<DashboardWidgetView, { kind: "actions" }>
 export function QuickActionsWidget({ view }: { view: ActionsView }) {
   const { user } = useAuth()
   const actions = React.useMemo(
-    () =>
-      view.data.moduleIds
-        .map((moduleId) => getModuleById(moduleId))
-        .filter((module) => Boolean(module))
-        .filter((module) => module!.enabled)
-        .filter((module) =>
-          hasAllPermissions(user, module!.requiredPermissions)
-        ),
+    () => getAuthorizedQuickActions(view.data.moduleIds, user),
     [user, view.data.moduleIds]
   )
 

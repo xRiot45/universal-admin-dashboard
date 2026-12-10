@@ -2,6 +2,7 @@ import { z } from "zod"
 
 import { PERMISSIONS } from "@/features/roles"
 import type { AppearanceConfig } from "@/lib/types/theme"
+import { APP_META } from "@/lib/config/app-meta"
 import { DEFAULT_APPEARANCE } from "@/lib/config/theme"
 import {
   MODULE_REGISTRY,
@@ -136,9 +137,8 @@ export const appConfigSchema = z
   })
 
 export const APP_CONFIG: AppConfig = {
-  name: "Universal Admin Dashboard",
-  description:
-    "A compact admin workspace for teams, operations, and reporting.",
+  name: APP_META.name,
+  description: APP_META.description,
   modules: MODULE_REGISTRY,
   dashboardPreset: DEFAULT_DASHBOARD_PRESET_ID,
   appearance: DEFAULT_APPEARANCE,

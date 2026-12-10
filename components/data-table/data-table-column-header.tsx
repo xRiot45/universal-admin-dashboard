@@ -1,0 +1,62 @@
+"use client"
+
+import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "lucide-react"
+
+import { cn } from "@/lib/utils"
+
+interface DataTableColumnHeaderProps {
+  title: React.ReactNode
+  canSort: boolean
+  isSorted: false | "asc" | "desc"
+  onSort?: (event: unknown) => void
+  align?: "left" | "right"
+}
+
+export function DataTableColumnHeader({
+  title,
+  canSort,
+  isSorted,
+  onSort,
+  align = "left",
+}: DataTableColumnHeaderProps) {
+  if (!canSort) {
+    return <span className="block">{title}</span>
+  }
+
+  const SortIcon =
+    isSorted === "asc"
+      ? ArrowUpIcon
+      : isSorted === "desc"
+        ? ArrowDownIcon
+        : ArrowUpDownIcon
+
+  return (
+    <button
+      type="button"
+      onClick={onSort}
+      className={cn(
+        "group -mx-1.5 inline-flex min-h-9 items-center gap-1.5 rounded-md px-1.5 text-left",
+        "transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+        align === "right" && "flex-row-reverse text-right"
+      )}
+    >
+      <span>{title}</span>
+      <SortIcon
+        aria-hidden="true"
+        className={cn(
+          "size-3.5 shrink-0",
+          isSorted
+            ? "text-foreground"
+            : "text-muted-foreground/60 group-hover:text-muted-foreground"
+        )}
+      />
+      <span className="sr-only">
+        {isSorted === "asc"
+          ? "Sorted ascending. Activate to sort descending."
+          : isSorted === "desc"
+            ? "Sorted descending. Activate to clear sorting."
+            : "Not sorted. Activate to sort ascending."}
+      </span>
+    </button>
+  )
+}

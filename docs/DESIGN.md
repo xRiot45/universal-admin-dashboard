@@ -10,7 +10,7 @@
 | Versi produk        | 0.0.1                                                                                      |
 | Status              | Target Specification                                                                       |
 | Bahasa              | Indonesia                                                                                  |
-| Terakhir diperbarui | 2026-12-08                                                                                 |
+| Terakhir diperbarui | 2026-12-10                                                                                 |
 | Dokumen terkait     | [PRD.md](./PRD.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [COMPONENTS.md](./COMPONENTS.md) |
 
 Dokumen ini adalah sumber kebenaran untuk nilai visual, token, tipografi, spacing, radius, layout, chart, motion, responsive, accessibility, dan UX theme.
@@ -916,7 +916,7 @@ Phase 6 memasang palette per theme preset:
 | neutral-minimal  | primary charcoal    | slate   | olive   | clay    | sand    |
 | high-contrast    | primary black/white | red     | blue    | green   | purple  |
 
-Chart 1 mengikuti `var(--primary)`. Chart 2 sampai 5 memakai token `--chart-2..5` dengan varian light/dark. Custom chart palette selector belum tersedia sampai Phase 7.
+Chart 1 mengikuti `var(--primary)`. Chart 2 sampai 5 memakai token `--chart-2..5` dengan varian light/dark. Custom chart palette selector belum tersedia; targetnya Phase 9.
 
 Palette harus dapat dibedakan di light dan dark theme.
 
@@ -1029,6 +1029,8 @@ Variants:
 Badge harus punya teks jelas. Hindari warna mencolok untuk informasi tidak penting.
 
 ### 10.5. Data Tables
+
+Phase 7 memakai server-side DataTable: pagination, sorting, dan filtering manual. Column visibility, resizing, reordering, faceted filter, dan export ditunda ke Phase 9.
 
 Visual:
 

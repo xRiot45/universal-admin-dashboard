@@ -12,6 +12,7 @@ export type {
 } from "./repositories/auth-session.store"
 export { AuthService } from "./services/auth.service"
 export { AuthProvider, useAuth } from "./providers/auth-provider"
+export { usePermissions } from "./hooks/use-permissions"
 export {
   can,
   hasAllPermissions,

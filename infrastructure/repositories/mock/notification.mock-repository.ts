@@ -12,11 +12,13 @@ import {
 } from "@/lib/utils/query"
 
 import type {
+  CreateNotificationInput,
   Notification,
   NotificationFilters,
 } from "@/features/notifications/types/notification.types"
 import type { NotificationRepository } from "@/features/notifications/repositories/notification.repository"
 import type { MockDatabase } from "@/infrastructure/mock/store/mock-database"
+import { nextId } from "@/infrastructure/mock/store/next-id"
 
 const SORT_FIELDS = new Set(["title", "category", "read", "createdAt"])
 const DEFAULT_SORT: SortParams[] = [{ id: "createdAt", desc: true }]
@@ -54,6 +56,30 @@ export class MockNotificationRepository implements NotificationRepository {
         .getSnapshot()
         .notifications.find((notification) => notification.id === id) ?? null
     )
+  }
+
+  async create(input: CreateNotificationInput): Promise<Notification> {
+    const now = this.database.clock.now().toISOString()
+    let created: Notification | null = null
+
+    this.database.mutate((draft) => {
+      created = {
+        ...input,
+        id: nextId(draft, "notifications"),
+        read: false,
+        createdAt: now,
+      }
+      draft.notifications.unshift(created)
+    })
+
+    if (!created) {
+      throw new AppError({
+        code: "UNKNOWN",
+        message: "The notification could not be created.",
+      })
+    }
+
+    return created
   }
 
   async markRead(id: string): Promise<Notification> {

@@ -18,6 +18,13 @@ export function DashboardOverview() {
   const [previewState, setPreviewState] = React.useState<
     DashboardPreviewState | undefined
   >(queryState)
+
+  React.useEffect(() => {
+    // Keep QA state in sync when navigating between query URLs.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPreviewState(queryState)
+  }, [queryState])
+
   const { presetId, range, preset, isReady, setPreset, setRange } =
     useDashboardPreferences()
   const { result, isLoading, error, retry } = useDashboardData({

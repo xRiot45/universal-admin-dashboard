@@ -10,7 +10,7 @@
 | Versi produk        | 0.0.1                                                                                              |
 | Status              | Target Specification                                                                               |
 | Bahasa              | Indonesia                                                                                          |
-| Terakhir diperbarui | 2026-12-08                                                                                         |
+| Terakhir diperbarui | 2026-12-10                                                                                         |
 | Dokumen terkait     | [DESIGN.md](./DESIGN.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [DEVELOPMENT.md](./DEVELOPMENT.md) |
 
 Dokumen ini adalah katalog komponen shared: tanggung jawab, props, varian, state, accessibility, dan status.
@@ -210,7 +210,7 @@ Catatan:
 | `AppHeader`      | Topbar                               | `breadcrumbs`, `variant`           | Installed | 3     |
 | `MobileNav`      | Mobile drawer navigation             | `activeId`, `groups`               | Installed | 3     |
 | `PageHeader`     | Title, description, actions          | `title`, `description`, `actions`  | Installed | 3     |
-| `SettingsLayout` | Settings navigation + content        | `children`                         | Planned   | 7     |
+| `SettingsLayout` | Settings navigation + content        | `children`                         | Installed | 7     |
 | `AuthLayout`     | Split-screen auth page shell         | `title`, `description`, `children` | Installed | 5     |
 
 Rules:
@@ -229,8 +229,8 @@ Rules:
 | ------------------- | ------------------------- | ----------------------------------- | --------- | ----- |
 | `CommandPalette`    | Global command/search     | none; Zustand store                 | Installed | 3     |
 | `GlobalSearch`      | Search trigger            | none; opens command palette         | Installed | 3     |
-| `NotificationMenu`  | Notification dropdown     | none; empty state Phase 3           | Installed | 3     |
-| `UserMenu`          | Demo profile menu         | none; static demo user              | Installed | 3     |
+| `NotificationMenu`  | Notification dropdown     | none; current user inbox            | Installed | 7     |
+| `UserMenu`          | Demo profile menu         | none; session user + avatar         | Installed | 7     |
 | `SidebarNav`        | Grouped navigation        | `activeId`, `variant`, `onNavigate` | Installed | 3     |
 | `SidebarLayoutMenu` | Sidebar variant picker    | `variant`                           | Installed | 3     |
 | `Breadcrumbs`       | Route hierarchy           | `items`                             | Installed | 3     |
@@ -248,51 +248,60 @@ Accessibility:
 
 ## 6. Data Display Components
 
-| Component                | Responsibility                    | Key props                                       | Status    | Phase |
-| ------------------------ | --------------------------------- | ----------------------------------------------- | --------- | ----- |
-| `DataTable`              | Advanced table                    | `columns`, `data`, `mode`, `filters`            | Planned   | 9     |
-| `DataTableToolbar`       | Search, filter, column visibility | `table`, `filters`                              | Planned   | 9     |
-| `DataTablePagination`    | Pagination control                | `table`, `pageSizeOptions`                      | Planned   | 9     |
-| `DataTableColumnHeader`  | Sortable column header            | `column`, `title`                               | Planned   | 9     |
-| `DataTableFacetedFilter` | Multi-filter                      | `column`, `options`                             | Planned   | 9     |
-| `BulkActionBar`          | Selected row actions              | `selectedCount`, `actions`                      | Planned   | 9     |
-| `MetricCard`             | KPI metric                        | `label`, `value`, `change`, `trend`             | Installed | 6     |
-| `ChartCard`              | Chart container                   | `title`, `description`, `summary`, `children`   | Installed | 6     |
-| `ActivityFeed`           | Activity list                     | `items`                                         | Installed | 6     |
-| `RecordList`             | Preset-aware record list          | `columns`, `rows`, `caption`                    | Installed | 6     |
-| `ProgressList`           | Progress list                     | `items`                                         | Installed | 6     |
-| `WidgetEmptyState`       | Empty state inside widget         | `title`, `description`, `icon`                  | Installed | 6     |
-| `EmptyState`             | Empty condition                   | `title`, `description`, `action`                | Installed | 3     |
-| `ErrorState`             | Error condition                   | `title`, `description`, `retry`, `headingLevel` | Installed | 3     |
-| `LoadingState`           | Loading state                     | `variant`, `rows`                               | Installed | 3     |
+| Component                | Responsibility                   | Key props                                                                           | Status    | Phase |
+| ------------------------ | -------------------------------- | ----------------------------------------------------------------------------------- | --------- | ----- |
+| `DataTable`              | Server-side table primitive      | `columns`, `data`, `rowCount`, `pagination`, `sorting`, `rowSelection`, `mobileRow` | Installed | 7     |
+| `DataTableToolbar`       | Search/filter slot milik halaman | `toolbar`                                                                           | Installed | 7     |
+| `DataTablePagination`    | Pagination control               | `pageIndex`, `pageSize`, `rowCount`, `pageCount`                                    | Installed | 7     |
+| `DataTableColumnHeader`  | Sortable column header           | `title`, `canSort`, `isSorted`, `onSort`                                            | Installed | 7     |
+| `DataTableBulkBar`       | Selected row actions             | `count`, `children`                                                                 | Installed | 7     |
+| `DataTableFacetedFilter` | Multi-filter                     | `column`, `options`                                                                 | Planned   | 9     |
+| `MetricCard`             | KPI metric                       | `label`, `value`, `change`, `trend`                                                 | Installed | 6     |
+| `ChartCard`              | Chart container                  | `title`, `description`, `summary`, `children`                                       | Installed | 6     |
+| `ActivityFeed`           | Activity list                    | `items`                                                                             | Installed | 6     |
+| `RecordList`             | Preset-aware record list         | `columns`, `rows`, `caption`                                                        | Installed | 6     |
+| `ProgressList`           | Progress list                    | `items`                                                                             | Installed | 6     |
+| `WidgetEmptyState`       | Empty state inside widget        | `title`, `description`, `icon`                                                      | Installed | 6     |
+| `EmptyState`             | Empty condition                  | `title`, `description`, `action`                                                    | Installed | 3     |
+| `ErrorState`             | Error condition                  | `title`, `description`, `retry`, `headingLevel`                                     | Installed | 3     |
+| `LoadingState`           | Loading state                    | `variant`, `rows`                                                                   | Installed | 3     |
 
 DataTable requirements:
 
-- Client-side dan server-side mode.
-- Sorting, filtering, pagination.
-- Column visibility, resizing, reordering.
+Phase 7 (installed):
+
+- Server-side manual pagination, sorting, filtering.
 - Row selection dan bulk action.
+- Loading, empty, no-result, error state.
+- Mobile card list melalui `mobileRow`.
+- Typed columns dengan TanStack Table v9.
+
+Phase 9:
+
+- Client-side mode.
+- Column visibility, resizing, reordering.
+- Faceted filter.
 - CSV export.
-- Loading, empty, error, no-result state.
-- Mobile strategy.
-- Typed columns; no `any`.
+- Confirmable bulk delete.
 
 ---
 
 ## 7. Form Components
 
-| Component       | Responsibility       | Key props                          | Status                                 | Phase |
-| --------------- | -------------------- | ---------------------------------- | -------------------------------------- | ----- |
-| `Form`          | Form provider        | `form`, `schema`, `onSubmit`       | Planned                                | 4     |
-| `FormField`     | Field context        | `control`, `name`                  | Planned                                | 4     |
-| `FormItem`      | Field layout         | `children`                         | Planned                                | 4     |
-| `FormLabel`     | Accessible label     | `children`                         | Planned                                | 4     |
-| `FormControl`   | Input wrapper        | `children`                         | Planned                                | 4     |
-| `FormMessage`   | Error/helper message | `children`                         | Planned                                | 4     |
-| `DatePicker`    | Date selection       | `value`, `onChange`                | Planned                                | 9     |
-| `Combobox`      | Searchable select    | `value`, `onChange`, `options`     | Planned                                | 9     |
-| `PasswordInput` | Password field       | `value`, `onChange`, `showToggle`  | Deferred; auth memakai `PasswordField` | 5     |
-| `SearchInput`   | Search field         | `value`, `onChange`, `placeholder` | Planned                                | 3     |
+| Component           | Responsibility       | Key props                          | Status                                 | Phase |
+| ------------------- | -------------------- | ---------------------------------- | -------------------------------------- | ----- |
+| `Form`              | Form provider        | `form`                             | Installed                              | 7     |
+| `FormField`         | Field context        | `control`, `name`                  | Installed                              | 7     |
+| `FormItem`          | Field layout         | `children`                         | Installed                              | 7     |
+| `FormLabel`         | Accessible label     | `children`                         | Installed                              | 7     |
+| `FormControl`       | Input wrapper        | `children`                         | Installed                              | 7     |
+| `FormDescription`   | Helper text          | `children`                         | Installed                              | 7     |
+| `FormMessage`       | Error/helper message | `children`                         | Installed                              | 7     |
+| `FormSelectTrigger` | Select field trigger | `children`                         | Installed                              | 7     |
+| `DatePicker`        | Date selection       | `value`, `onChange`                | Planned                                | 9     |
+| `Combobox`          | Searchable select    | `value`, `onChange`, `options`     | Planned                                | 9     |
+| `PasswordInput`     | Password field       | `value`, `onChange`, `showToggle`  | Deferred; auth memakai `PasswordField` | 5     |
+| `SearchInput`       | Search field         | `value`, `onChange`, `placeholder` | Planned                                | 3     |
 
 Rules:
 
@@ -363,9 +372,9 @@ Rules:
 | `AccentColorPicker`      | Accent color custom HEX               | `value`, `onChange`, `error` | Installed | 2     |
 | `DensitySelector`        | Density option                        | `value`, `onChange`          | Installed | 2     |
 | `RadiusSelector`         | Radius option                         | `value`, `onChange`          | Installed | 2     |
-| `AppearanceForm`         | Settings appearance form              | `defaultValues`              | Planned   | 7     |
-| `SidebarVariantSelector` | Sidebar option                        | `value`, `onChange`          | Planned   | 7     |
-| `ChartPaletteSelector`   | Chart palette                         | `value`, `onChange`          | Planned   | 7     |
+| `AppearanceSettings`     | Settings appearance page              | none                         | Installed | 7     |
+| `SidebarVariantSelector` | Sidebar option                        | `value`, `onChange`          | Installed | 3     |
+| `ChartPaletteSelector`   | Chart palette                         | `value`, `onChange`          | Planned   | 9     |
 
 Rules:
 
@@ -403,11 +412,11 @@ Komponen domain berada di `features/<domain>/components/`. Tidak diekspor sebaga
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ----- |
 | `auth`          | `AuthLayout`, `AuthField`, `PasswordField`, `DemoAccountList`, `AuthStatePanel`, `AuthFormError`, `LoginForm`, `RegisterForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `VerifyEmailForm`, `TwoFactorForm`, `SessionExpiredView`, `UnauthorizedView`, `AccessDeniedView`                                                                                                                        | Installed | 5     |
 | `dashboard`     | `DashboardOverview`, `DashboardHeader`, `DashboardWidgetGrid`, `DashboardWidget`, `PresetSelector`, `DateRangeControl`, `DashboardSkeleton`, `DashboardStatePanel`, `MetricOverviewWidget`, `LineTrendWidget`, `AreaTrendWidget`, `BarComparisonWidget`, `DonutDistributionWidget`, `ActivityFeedWidget`, `RecentRecordsWidget`, `ProgressListWidget`, `QuickActionsWidget`, `DeadlineListWidget` | Installed | 6     |
-| `users`         | `UserManagement`, `UserTable`, `UserForm`, `UserDetail`, `UserStatusBadge`                                                                                                                                                                                                                                                                                                                        | Planned   | 7     |
-| `roles`         | `RoleManagement`, `RoleTable`, `RoleForm`, `PermissionMatrix`, `RolePermissionBadge`                                                                                                                                                                                                                                                                                                              | Planned   | 7     |
-| `profile`       | `ProfileForm`, `AvatarUploader`, `ActiveSessions`, `ConnectedAccounts`, `ChangePasswordForm`                                                                                                                                                                                                                                                                                                      | Planned   | 7     |
-| `settings`      | `GeneralSettingsForm`, `AppearanceSettingsForm`, `SecuritySettingsForm`, `NotificationSettingsForm`, `SettingsNav`                                                                                                                                                                                                                                                                                | Planned   | 7     |
-| `notifications` | `NotificationList`, `NotificationItem`, `NotificationPreferences`                                                                                                                                                                                                                                                                                                                                 | Planned   | 7     |
+| `users`         | `UserManagement`, `UserTable`, `UserToolbar`, `UserBulkActions`, `UserForm`, `UserDetail`, `UserStatusBadge`, `UserStatusActions`, `UserDeleteDialog`, `UserRowActions`, `UserAvatar`                                                                                                                                                                                                             | Installed | 7     |
+| `roles`         | `RoleManagement`, `RoleTable`, `RoleToolbar`, `RoleForm`, `RoleDetail`, `PermissionMatrix`, `RolePermissionBadge`, `RoleDeleteDialog`, `RoleRowActions`                                                                                                                                                                                                                                           | Installed | 7     |
+| `profile`       | `ProfileSettings`, `ProfileForm`, `ProfileAvatar`, `ActiveSessions`, `ConnectedAccounts`, `TwoFactorStatus`, `ChangePasswordForm`, `AccountInformation`                                                                                                                                                                                                                                           | Installed | 7     |
+| `settings`      | `SettingsLayout`, `SettingsNav`, `GeneralSettingsForm`, `AppearanceSettings`, `SecuritySettingsForm`, `WorkspaceNotificationSettingsForm`                                                                                                                                                                                                                                                         | Installed | 7     |
+| `notifications` | `NotificationCenter`, `NotificationToolbar`, `NotificationPreferences`, `NotificationRowActions`                                                                                                                                                                                                                                                                                                  | Installed | 7     |
 | `analytics`     | `AnalyticsOverview`, `AnalyticsFilters`, `AnalyticsCharts`                                                                                                                                                                                                                                                                                                                                        | Planned   | 8     |
 | `reports`       | `ReportList`, `ReportDetail`, `ReportExportMenu`                                                                                                                                                                                                                                                                                                                                                  | Planned   | 8     |
 | `files`         | `FileManager`, `FileGrid`, `FileList`, `FileUploader`, `FilePreview`, `FileDetails`                                                                                                                                                                                                                                                                                                               | Planned   | 8     |

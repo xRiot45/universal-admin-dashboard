@@ -9,7 +9,7 @@ import {
   SettingsIcon,
 } from "lucide-react"
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import {
@@ -62,6 +62,7 @@ export function UserMenu() {
         }
       >
         <Avatar size="sm" className="size-7">
+          {user.avatar ? <AvatarImage src={user.avatar} alt="" /> : null}
           <AvatarFallback className="bg-primary/10 text-[10px] font-semibold text-primary">
             {initials}
           </AvatarFallback>
@@ -84,6 +85,7 @@ export function UserMenu() {
           <DropdownMenuLabel className="p-2">
             <span className="flex items-center gap-2.5">
               <Avatar size="default">
+                {user.avatar ? <AvatarImage src={user.avatar} alt="" /> : null}
                 <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
                   {initials}
                 </AvatarFallback>

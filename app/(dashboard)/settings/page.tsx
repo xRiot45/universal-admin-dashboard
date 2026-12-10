@@ -1,11 +1,5 @@
-import type { Metadata } from "next"
-
-import { ModulePlaceholder } from "@/components/layout/module-placeholder"
-
-export const metadata: Metadata = {
-  title: "Settings | Universal Admin Dashboard",
-}
+import { redirect } from "next/navigation"
 
 export default function SettingsPage() {
-  return <ModulePlaceholder moduleId="settings" />
+  redirect("/settings/general")
 }

@@ -44,7 +44,7 @@ export function ErrorState({
         {description}
       </p>
       {onRetry ? (
-        <Button className="mt-5" variant="outline" onClick={onRetry}>
+        <Button className="mt-5 h-11" variant="outline" onClick={onRetry}>
           Try again
         </Button>
       ) : null}

@@ -10,7 +10,7 @@
 | Versi produk        | 0.0.1                                                                                                                                                    |
 | Status              | Living Document                                                                                                                                          |
 | Bahasa              | Indonesia                                                                                                                                                |
-| Terakhir diperbarui | 2026-12-08                                                                                                                                               |
+| Terakhir diperbarui | 2026-12-10                                                                                                                                               |
 | Dokumen terkait     | [PRD.md](./PRD.md), [DESIGN.md](./DESIGN.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [DEVELOPMENT.md](./DEVELOPMENT.md), [COMPONENTS.md](./COMPONENTS.md) |
 
 Dokumen ini adalah satu-satunya sumber untuk phase, task, dependency, prioritas, status, dan acceptance implementasi.
@@ -47,11 +47,11 @@ Jangan menyalin daftar phase ke dokumen lain. Dokumen lain merujuk ke sini.
 | Design system preview `/` | Moved to `/design-system`            |
 | App shell                 | Installed                            |
 | Shell routes              | Installed — dashboard + placeholders |
-| Feature modules           | Dashboard installed; others planned  |
+| Feature modules           | Dashboard + Core Modules installed   |
 | Data layer                | Installed - mock foundation          |
 | Mock data                 | Installed - 4 core domains           |
 | Mock auth                 | Installed - 5 demo accounts          |
-| Tests                     | Installed - 161 unit/integration     |
+| Tests                     | Installed - 221 unit/integration     |
 | `.env.example`            | Installed                            |
 | `packageManager` field    | Installed                            |
 | README                    | Installed — rewritten                |
@@ -81,13 +81,14 @@ Installed:
 - `zustand`, `sonner`, `cmdk`.
 - `zod`, `server-only`.
 - `recharts`, `react-is`.
+- `react-hook-form`, `@hookform/resolvers`.
+- `@tanstack/react-table`.
 - `eslint`, `eslint-config-next`, `prettier`, `prettier-plugin-tailwindcss`.
 - `vitest`.
 
 Planned:
 
-- `react-hook-form`, `@hookform/resolvers`.
-- `@tanstack/react-table`, `motion`.
+- `motion`.
 - `@testing-library/*`, `jsdom`, `@playwright/test`.
 
 Optional future:
@@ -363,7 +364,7 @@ Tasks:
 
 **Dependency:** Phase 4, Phase 5.
 
-**Verification:** 161 unit/integration test, format, lint, typecheck, production build, browser QA 6 preset, 4 range, 5 akun, light/dark, empty/error, responsive 320-1440, no console error.
+**Verification:** 165 unit/integration test, format, lint, typecheck, production build, browser QA 6 preset, 4 range, 5 akun, light/dark, empty/error, responsive 320-1440, no console error.
 
 **Acceptance:**
 
@@ -378,28 +379,30 @@ Tasks:
 
 ### Phase 7 — Core Modules
 
-**Status:** Planned
+**Status:** Done
 
 **Goal:** Modul administrasi inti.
 
+**Spec:** [phase-7-core-modules.md](./specifications/phase-7-core-modules.md)
+
 Tasks:
 
-- [ ] `features/users`.
-- [ ] User table, form, detail, status.
-- [ ] Search, filter, bulk action.
-- [ ] `features/roles`.
-- [ ] Role table, form, permission matrix.
-- [ ] User-role assignment.
-- [ ] `features/profile`.
-- [ ] Profile form, avatar, active sessions, connected accounts, change password.
-- [ ] `features/settings`.
-- [ ] General, appearance, security, notifications settings.
-- [ ] `features/notifications`.
-- [ ] Notification list, read/unread, preferences.
-- [ ] Routes core modules.
-- [ ] Registry integration.
-- [ ] Loading/empty/error state.
-- [ ] Permission-aware action.
+- [x] `features/users`.
+- [x] User table, form, detail, status.
+- [x] Search, filter, bulk action.
+- [x] `features/roles`.
+- [x] Role table, form, permission matrix.
+- [x] User-role assignment.
+- [x] `features/profile`.
+- [x] Profile form, avatar, active sessions, connected accounts, change password.
+- [x] `features/settings`.
+- [x] General, appearance, security, notifications settings.
+- [x] `features/notifications`.
+- [x] Notification list, read/unread, preferences.
+- [x] Routes core modules.
+- [x] Registry integration.
+- [x] Loading/empty/error state.
+- [x] Permission-aware action.
 
 **Deliverable:** Modul inti tersedia.
 
@@ -407,12 +410,14 @@ Tasks:
 
 **Acceptance:**
 
-- [ ] CRUD users dengan mock repository.
-- [ ] Role dan permission matrix berfungsi.
-- [ ] Settings tersimpan sesuai batasan mock.
-- [ ] Notifikasi read/unread.
-- [ ] Permission UI konsisten.
-- [ ] Semua route terhubung.
+- [x] CRUD users dengan mock repository.
+- [x] Role dan permission matrix berfungsi.
+- [x] Settings tersimpan sesuai batasan mock.
+- [x] Notifikasi read/unread.
+- [x] Permission UI konsisten.
+- [x] Semua route terhubung.
+
+**Verification:** 221 unit/integration test, format, lint, typecheck, production build, browser QA 5 akun, CRUD users/roles, bulk status, profile session sync, settings persistence, notification read/all/delete, permission read-only, 320-1440, light/dark, no console error.
 
 ---
 
@@ -641,14 +646,15 @@ Prioritas rendah:
 
 ## 7. Change Log
 
-| Tanggal    | Perubahan                                                                                                                                                                                                                                                                                                                         |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-08 | Dokumen dibuat. Sinkronisasi 6 dokumen + README. Stack disesuaikan ke Bun, Next.js 16, Tailwind 4, shadcn 4/Base UI, root-level. Route dan auth diselaraskan. Phase kanonik 11 ditetapkan.                                                                                                                                        |
-| 2026-12-08 | Phase 1 selesai. `packageManager` Bun ditambahkan, folder skeleton dibuat, clean install diverifikasi. Task hapus placeholder dipindah ke Phase 3 karena bergantung pada app shell.                                                                                                                                               |
-| 2026-12-08 | Phase 2 selesai. Token status/radius/density/surface, 6 preset, 21 primitive, theme provider/context, custom accent validation, ThemeSwitcher, ThemeCustomizer, preview `/`, dan Vitest logic.                                                                                                                                    |
-| 2026-12-08 | Design system refinement. Border dekoratif dibuat soft, control surface diberi fill lembut, overlay memakai border + shadow, Sheet diberi padding 20-24px, preview diberi page wash dan sticky header.                                                                                                                            |
-| 2026-12-08 | Phase 3 selesai. AppShell, 4 mode sidebar, topbar, breadcrumb, mobile drawer, command palette, global search, user/notification menu, feedback states, Sonner, Zustand, navigation registry, `updateAppearance`, 11 placeholder route, redirect `/`, dan preview `/design-system`. Quality gate dan responsive QA 320-1920 lulus. |
-| 2026-12-08 | Review Phase 3. Perbaiki posisi tombol close Sheet, reset query command palette setelah `Ctrl/Cmd+K`, lebar NotificationMenu di 320px, dan focus ring input command palette.                                                                                                                                                      |
-| 2026-12-09 | Phase 4 selesai. Shared data contracts, `AppError`, query helpers, env server/client, permission catalog, 4 domain feature contracts, central mock database, deterministic fixtures, repository/service layer, persistence adapter memory/localStorage, reset, composition provider, dan 99 unit/integration test.                |
-| 2026-12-09 | Phase 5 selesai. Mock auth 5 akun, session 8 jam, 9 auth route, permission helpers, auth/module guards, safe next, session-aware navigation dan UserMenu, `Role.key`, 23 permission, module/navigation/widget registry, 6 preset, AppConfig, dan 136 unit/integration test.                                                       |
-| 2026-12-10 | Phase 6 selesai. Dashboard read model deterministik 180 hari, 6 preset, 10 widget, KPI primary/secondary, Recharts line/area/bar/donut, preset preview localStorage, date range 7/14/30/90, comparison period, quick actions permission-aware, chart palette per theme, QA empty/error, dan 161 unit/integration test.            |
+| Tanggal    | Perubahan                                                                                                                                                                                                                                                                                                                                 |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-08 | Dokumen dibuat. Sinkronisasi 6 dokumen + README. Stack disesuaikan ke Bun, Next.js 16, Tailwind 4, shadcn 4/Base UI, root-level. Route dan auth diselaraskan. Phase kanonik 11 ditetapkan.                                                                                                                                                |
+| 2026-12-08 | Phase 1 selesai. `packageManager` Bun ditambahkan, folder skeleton dibuat, clean install diverifikasi. Task hapus placeholder dipindah ke Phase 3 karena bergantung pada app shell.                                                                                                                                                       |
+| 2026-12-08 | Phase 2 selesai. Token status/radius/density/surface, 6 preset, 21 primitive, theme provider/context, custom accent validation, ThemeSwitcher, ThemeCustomizer, preview `/`, dan Vitest logic.                                                                                                                                            |
+| 2026-12-08 | Design system refinement. Border dekoratif dibuat soft, control surface diberi fill lembut, overlay memakai border + shadow, Sheet diberi padding 20-24px, preview diberi page wash dan sticky header.                                                                                                                                    |
+| 2026-12-08 | Phase 3 selesai. AppShell, 4 mode sidebar, topbar, breadcrumb, mobile drawer, command palette, global search, user/notification menu, feedback states, Sonner, Zustand, navigation registry, `updateAppearance`, 11 placeholder route, redirect `/`, dan preview `/design-system`. Quality gate dan responsive QA 320-1920 lulus.         |
+| 2026-12-08 | Review Phase 3. Perbaiki posisi tombol close Sheet, reset query command palette setelah `Ctrl/Cmd+K`, lebar NotificationMenu di 320px, dan focus ring input command palette.                                                                                                                                                              |
+| 2026-12-09 | Phase 4 selesai. Shared data contracts, `AppError`, query helpers, env server/client, permission catalog, 4 domain feature contracts, central mock database, deterministic fixtures, repository/service layer, persistence adapter memory/localStorage, reset, composition provider, dan 99 unit/integration test.                        |
+| 2026-12-09 | Phase 5 selesai. Mock auth 5 akun, session 8 jam, 9 auth route, permission helpers, auth/module guards, safe next, session-aware navigation dan UserMenu, `Role.key`, 23 permission, module/navigation/widget registry, 6 preset, AppConfig, dan 136 unit/integration test.                                                               |
+| 2026-12-10 | Phase 6 selesai. Dashboard read model deterministik 180 hari, 6 preset, 10 widget, KPI primary/secondary, Recharts line/area/bar/donut, preset preview localStorage, date range 7/14/30/90, comparison period, quick actions permission-aware, chart palette per theme, QA empty/error, dan 165 unit/integration test.                    |
+| 2026-12-10 | Phase 7 selesai. DataTable TanStack Table 9 server-side dan form RHF/Zod, CRUD users + bulk status, custom role key `custom_<slug>`, permission matrix, profile dan session sync, settings localStorage, notification center/preferences/menu, audit + actor receipt notification, permission route guard, dan 221 unit/integration test. |

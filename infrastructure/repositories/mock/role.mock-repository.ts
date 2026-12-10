@@ -36,7 +36,10 @@ export class MockRoleRepository implements RoleRepository {
       .getSnapshot()
       .roles.filter(
         (role) =>
-          matchesSearch([role.name, role.description], filters.search) &&
+          matchesSearch(
+            [role.name, role.description, role.key],
+            filters.search
+          ) &&
           (!filters.permission || role.permissions.includes(filters.permission))
       )
 

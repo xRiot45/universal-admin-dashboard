@@ -18,6 +18,43 @@ const ITEM_BY_ID = new Map(
   NAVIGATION_ITEMS.map((item) => [item.id, item] as const)
 )
 
+const SETTINGS_SECTION_LABELS: Record<string, string> = {
+  general: "General",
+  appearance: "Appearance",
+  security: "Security",
+  notifications: "Notifications",
+  profile: "Profile",
+}
+
+function getSubpageLabel(
+  item: NavigationItem,
+  pathname: string
+): string | null {
+  const relative = normalizePathname(pathname)
+    .slice(item.href.length)
+    .replace(/^\/+/, "")
+
+  if (!relative) {
+    return null
+  }
+
+  const [first] = relative.split("/")
+
+  if (item.id === "settings") {
+    return SETTINGS_SECTION_LABELS[first ?? ""] ?? null
+  }
+
+  if (item.id === "users") {
+    return first === "new" ? "Create user" : "User details"
+  }
+
+  if (item.id === "roles") {
+    return first === "new" ? "Create role" : "Role details"
+  }
+
+  return null
+}
+
 function normalizePathname(pathname: string): string {
   if (pathname.length > 1 && pathname.endsWith("/")) {
     return pathname.replace(/\/+$/, "")
@@ -73,10 +110,12 @@ export function getBreadcrumbs(
   }
 
   const groupLabel = GROUP_LABELS.get(item.group)
-
-  return groupLabel
+  const base = groupLabel
     ? [{ label: groupLabel }, { label: item.label }]
     : [{ label: item.label }]
+  const subpage = getSubpageLabel(item, pathname)
+
+  return subpage ? [...base, { label: subpage }] : base
 }
 
 export function filterNavigationItems(

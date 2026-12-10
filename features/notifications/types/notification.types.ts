@@ -19,3 +19,11 @@ export interface NotificationFilters {
   category?: NotificationCategory
   read?: boolean
 }
+
+export interface CreateNotificationInput {
+  userId: string
+  category: NotificationCategory
+  title: string
+  message: string
+  href?: string
+}

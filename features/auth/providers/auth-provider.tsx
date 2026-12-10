@@ -7,6 +7,7 @@ import { AUTH_SESSION_STORAGE_KEY } from "@/infrastructure/auth/local-storage-au
 import type {
   AuthSession,
   AuthStatus,
+  AuthUser,
   LoginCredentials,
 } from "@/features/auth/types/auth.types"
 import type { AuthRestoreResult } from "@/features/auth/types/auth.types"
@@ -19,6 +20,7 @@ interface AuthContextValue {
   login: (credentials: LoginCredentials) => Promise<AuthSession>
   logout: () => void
   refresh: () => void
+  updateUser: (user: AuthUser) => void
 }
 
 const AuthContext = React.createContext<AuthContextValue | null>(null)
@@ -82,6 +84,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setState({ status: "anonymous", session: null })
   }, [service])
 
+  const updateUser = React.useCallback(
+    (user: AuthUser) => {
+      const session = service.updateSessionUser(user)
+      setState({ status: "authenticated", session })
+    },
+    [service]
+  )
+
   const value = React.useMemo<AuthContextValue>(
     () => ({
       user: state.session?.user ?? null,
@@ -91,8 +101,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       login,
       logout,
       refresh,
+      updateUser,
     }),
-    [state, login, logout, refresh]
+    [state, login, logout, refresh, updateUser]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

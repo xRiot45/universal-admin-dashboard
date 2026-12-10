@@ -2,16 +2,16 @@
 
 **Universal Admin Dashboard — Software Architecture**
 
-| Metadata            | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dokumen             | Software Architecture Specification                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| Produk              | Universal Admin Dashboard                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| Versi dokumen       | 1.0.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| Versi produk        | 0.0.1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| Status              | Target Specification                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| Bahasa              | Indonesia                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| Terakhir diperbarui | 2026-12-08                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| Dokumen terkait     | [PRD.md](./PRD.md), [DESIGN.md](./DESIGN.md), [DEVELOPMENT.md](./DEVELOPMENT.md), [COMPONENTS.md](./COMPONENTS.md), [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md), [phase-2-design-system.md](./specifications/phase-2-design-system.md), [phase-3-application-shell.md](./specifications/phase-3-application-shell.md), [phase-4-core-infrastructure.md](./specifications/phase-4-core-infrastructure.md), [phase-5-mock-auth-configuration.md](./specifications/phase-5-mock-auth-configuration.md), [phase-6-dashboard-system.md](./specifications/phase-6-dashboard-system.md) |
+| Metadata            | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Dokumen             | Software Architecture Specification                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Produk              | Universal Admin Dashboard                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Versi dokumen       | 1.0.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Versi produk        | 0.0.1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Status              | Target Specification                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Bahasa              | Indonesia                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Terakhir diperbarui | 2026-12-10                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Dokumen terkait     | [PRD.md](./PRD.md), [DESIGN.md](./DESIGN.md), [DEVELOPMENT.md](./DEVELOPMENT.md), [COMPONENTS.md](./COMPONENTS.md), [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md), [phase-2-design-system.md](./specifications/phase-2-design-system.md), [phase-3-application-shell.md](./specifications/phase-3-application-shell.md), [phase-4-core-infrastructure.md](./specifications/phase-4-core-infrastructure.md), [phase-5-mock-auth-configuration.md](./specifications/phase-5-mock-auth-configuration.md), [phase-6-dashboard-system.md](./specifications/phase-6-dashboard-system.md), [phase-7-core-modules.md](./specifications/phase-7-core-modules.md) |
 
 Dokumen ini adalah sumber kebenaran untuk keputusan teknis: stack, struktur folder, layer, route, data, state, autentikasi, registry, theme, keamanan, testing, dan environment.
 
@@ -73,7 +73,7 @@ Seluruh implementasi harus mengikuti batas arsitektur di sini. Jika implementasi
 | Global UI state       | Zustand (installed)                      |
 | Local component state | React state                              |
 | Server data state     | Repository + service                     |
-| Forms                 | React Hook Form + Zod (planned)          |
+| Forms                 | React Hook Form + Zod (installed)        |
 | Authentication        | Mock authentication                      |
 | Authorization         | Mock role & permission                   |
 | Module registration   | Configuration-driven registry            |
@@ -211,6 +211,9 @@ Status dependency adalah bagian dari arsitektur. Jangan mengklaim library belum 
 | `tw-animate-css`              | ^1.4.0  | Animasi dasar shadcn                  |
 | `recharts`                    | ^3.11.3 | Dashboard chart                       |
 | `react-is`                    | 19.3.1  | Recharts React 19 peer dependency     |
+| `react-hook-form`             | 7.93.0  | Form state                            |
+| `@hookform/resolvers`         | 7.0.13  | Integrasi RHF + Zod 4                 |
+| `@tanstack/react-table`       | 9.3.1   | Headless data table                   |
 | `eslint`                      | ^10     | Linting                               |
 | `eslint-config-next`          | 16.4.6  | Aturan Next.js                        |
 | `prettier`                    | ^3.10.1 | Formatting                            |
@@ -221,17 +224,14 @@ Status dependency adalah bagian dari arsitektur. Jangan mengklaim library belum 
 
 Library berikut adalah target arsitektur. Pasang saat phase yang membutuhkan, lalu perbarui tabel ini.
 
-| Package                       | Peran               | Phase |
-| ----------------------------- | ------------------- | ----- |
-| `react-hook-form`             | Form state          | 4     |
-| `@hookform/resolvers`         | Integrasi RHF + Zod | 4     |
-| `@tanstack/react-table`       | Advanced data table | 9     |
-| `motion`                      | Animasi kompleks    | 10    |
-| `@testing-library/react`      | Component test      | 11    |
-| `@testing-library/user-event` | Interaction test    | 11    |
-| `@testing-library/jest-dom`   | DOM assertion       | 11    |
-| `jsdom`                       | DOM environment     | 11    |
-| `@playwright/test`            | E2E test            | 11    |
+| Package                       | Peran            | Phase |
+| ----------------------------- | ---------------- | ----- |
+| `motion`                      | Animasi kompleks | 10    |
+| `@testing-library/react`      | Component test   | 11    |
+| `@testing-library/user-event` | Interaction test | 11    |
+| `@testing-library/jest-dom`   | DOM assertion    | 11    |
+| `jsdom`                       | DOM environment  | 11    |
+| `@playwright/test`            | E2E test         | 11    |
 
 ### 3.3. Optional / Future
 
@@ -429,7 +429,8 @@ universal-admin-dashboard/
 │       ├── phase-3-application-shell.md
 │       ├── phase-4-core-infrastructure.md
 │       ├── phase-5-mock-auth-configuration.md
-│       └── phase-6-dashboard-system.md
+│       ├── phase-6-dashboard-system.md
+│       └── phase-7-core-modules.md
 │
 ├── .env.example
 ├── .gitignore
@@ -448,8 +449,8 @@ Catatan:
 
 - `app/page.tsx` mengarahkan `/` ke `/dashboard`.
 - Preview design system berada di `/design-system` dan tidak memakai app shell.
-- Phase 3 hanya membuat top-level placeholder; detail route dan settings subpages dibuat pada Phase 7/8.
-- `app/(dashboard)/settings/page.tsx` masih placeholder; redirect ke `/settings/general` ditunda sampai Phase 7.
+- Phase 3 membuat top-level placeholder; Phase 7 mengganti route core users, roles, notifications, dan settings.
+- `app/(dashboard)/settings/page.tsx` mengarahkan ke `/settings/general`.
 - `components/theme/theme-provider.tsx` sudah berada di lokasi final.
 - Folder yang belum dibutuhkan tidak perlu dibuat kosong.
 
@@ -624,6 +625,7 @@ Route group tidak mengubah URL.
 | `/users/new`              | Create user                     | Dashboard |
 | `/users/[id]`             | User detail/edit                | Dashboard |
 | `/roles`                  | Role listing                    | Dashboard |
+| `/roles/new`              | Create custom role              | Dashboard |
 | `/roles/[id]`             | Role detail/permission matrix   | Dashboard |
 | `/reports`                | Report listing                  | Dashboard |
 | `/reports/[id]`           | Report detail                   | Dashboard |
@@ -642,8 +644,9 @@ Route group tidak mengubah URL.
 
 Keputusan route:
 
-- Phase 3 mengimplementasikan top-level route dan placeholder; detail route belum ada.
+- Phase 3 mengimplementasikan top-level route dan placeholder; Phase 7 mengisi route core.
 - Phase 5 mengaktifkan auth guard dan module permission guard pada route dashboard.
+- Phase 7 menambahkan `/roles/new` dan `PermissionRouteGuard` untuk aksi create.
 - Modul memakai top-level route, bukan `/dashboard/users`.
 - Tidak ada `/subscriptions`; subscription menjadi tab di `/billing`.
 - Tidak ada `/permissions`; permission menjadi bagian modul `roles`.
@@ -924,6 +927,14 @@ Service tidak boleh:
 - Bergantung pada komponen UI.
 - Mengakses browser API langsung.
 - Mengelola visual state.
+
+Phase 7 menambahkan mutation context dan side effect best-effort:
+
+- `UserService` dan `RoleService` menerima `{ actorId }` opsional.
+- Mutation utama sukses lebih dulu, lalu audit log dan actor receipt notification ditulis best-effort.
+- Tanpa `actorId`, tidak ada side effect agar test Phase 4 tetap deterministik.
+- `ProfileService` memakai `UserService.update` tanpa actor; profile bukan audit CRUD user.
+- `SettingsService` menulis audit `settings.updated` tanpa notification.
 
 ### 7.6. Error Handling
 
@@ -1226,6 +1237,16 @@ export interface AuthSessionStore {
 ```
 
 `AuthSessionLoadResult` membedakan `valid`, `empty`, dan `invalid` agar sesi rusak dapat diarahkan ke `/unauthorized`.
+
+Phase 7 menambahkan:
+
+```ts
+class AuthService {
+  updateSessionUser(user: AuthUser): AuthSession
+}
+```
+
+`AuthProvider.updateUser` memanggil method ini setelah profile edit. Session baru mempertahankan `issuedAt` dan `expiresAt`, mengganti user, lalu menyimpan session. Tanpa session aktif, method melempar `UNAUTHORIZED`.
 
 Implementasi mock memakai akun demo. Jangan memakai credential produksi.
 

@@ -24,4 +24,6 @@ export interface CreateUserInput {
   status?: UserStatus
 }
 
-export type UpdateUserInput = Partial<CreateUserInput>
+export type UpdateUserInput = Partial<CreateUserInput> & {
+  avatar?: string | null
+}

@@ -5,11 +5,19 @@ import type {
 } from "@/lib/types/data"
 import { AppError } from "@/lib/types/errors"
 
-import type { AuditLog, AuditLogFilters } from "../types/audit-log.types"
+import type {
+  AuditLog,
+  AuditLogFilters,
+  CreateAuditLogInput,
+} from "../types/audit-log.types"
 import type { AuditLogRepository } from "../repositories/audit-log.repository"
 
 export class AuditLogService {
   constructor(private readonly auditLogs: AuditLogRepository) {}
+
+  async record(input: CreateAuditLogInput): Promise<AuditLog> {
+    return this.auditLogs.create(input)
+  }
 
   async list(
     filters: AuditLogFilters,

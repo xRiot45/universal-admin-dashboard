@@ -86,6 +86,21 @@ describe("navigation registry", () => {
       { label: "Manage" },
       { label: "Users" },
     ])
+    expect(getBreadcrumbs("/users/new")).toEqual([
+      { label: "Manage" },
+      { label: "Users" },
+      { label: "Create user" },
+    ])
+    expect(getBreadcrumbs("/roles/new")).toEqual([
+      { label: "Manage" },
+      { label: "Roles" },
+      { label: "Create role" },
+    ])
+    expect(getBreadcrumbs("/settings/general")).toEqual([
+      { label: "System" },
+      { label: "Settings" },
+      { label: "General" },
+    ])
     expect(getBreadcrumbs("/missing")).toEqual([])
   })
 

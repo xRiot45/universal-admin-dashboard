@@ -1,11 +1,11 @@
 import type { Metadata } from "next"
 
-import { ModulePlaceholder } from "@/components/layout/module-placeholder"
+import { UserManagement } from "@/features/users/components/user-management"
 
 export const metadata: Metadata = {
   title: "Users | Universal Admin Dashboard",
 }
 
 export default function UsersPage() {
-  return <ModulePlaceholder moduleId="users" />
+  return <UserManagement />
 }

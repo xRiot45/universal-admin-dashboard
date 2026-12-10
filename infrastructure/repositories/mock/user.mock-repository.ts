@@ -101,13 +101,22 @@ export class MockUserRepository implements UserRepository {
       }
 
       const existing = draft.users[index]!
-      updated = {
+      const { avatar, ...fields } = input
+      const next: User = {
         ...existing,
-        ...input,
+        ...fields,
         email: input.email?.toLowerCase() ?? existing.email,
         updatedAt: now,
       }
-      draft.users[index] = updated
+
+      if (avatar === null) {
+        delete next.avatar
+      } else if (avatar) {
+        next.avatar = avatar
+      }
+
+      updated = next
+      draft.users[index] = next
     })
 
     if (!updated) {

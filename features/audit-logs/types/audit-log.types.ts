@@ -17,3 +17,12 @@ export interface AuditLogFilters {
   from?: string
   to?: string
 }
+
+export interface CreateAuditLogInput {
+  actorId: string
+  action: string
+  entityType: string
+  entityId: string
+  summary: string
+  metadata?: Record<string, unknown>
+}

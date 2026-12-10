@@ -1572,4 +1572,6 @@ Phase 6 mengubah preset contract yang diperkenalkan Phase 5:
 
 Phase 5 auth, session, permission, guard, dan navigation tidak berubah.
 
+**Catatan Phase 7:** `RoleKey` mendukung custom key `custom_<slug>`, `authUserSchema` memakai `roleKeySchema`, dan `AuthService.updateSessionUser` menyinkronkan name/email/avatar ke session aktif. Login demo tetap memakai fixture 5 akun; custom role tidak memiliki akun login.
+
 **Status spec:** Implemented - Verified.
