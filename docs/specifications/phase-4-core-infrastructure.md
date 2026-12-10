@@ -43,6 +43,7 @@ Dokumen ini adalah spesifikasi teknis Phase 4. Implementasi tidak boleh menyimpa
 23. Verification & Acceptance
 24. Documentation Updates
 25. Risks & Trade-offs
+26. Phase 5 Integration Note
 
 ---
 
@@ -1580,4 +1581,12 @@ Tidak ada RTL, Playwright, atau browser QA baru di Phase 4.
 
 ---
 
-**Status spec:** Implemented - Verified. Implementasi mengikuti kontrak ini. Verifikasi: format, lint, typecheck, 99 unit/integration test, production build, smoke test shell production, provider terpasang tanpa console error, dan memory persistence default tidak menulis localStorage.
+## 26. Phase 5 Integration Note
+
+Phase 5 menambahkan `Role.key`, permission `settings.read` (total 23), dan `RoleKey` typed. Perubahan ini memperbarui role types, schema, fixture, dan service uniqueness.
+
+Snapshot mock versi 1 yang tersimpan sebelum Phase 5 tidak memiliki `Role.key`. Saat dimuat, `storedMockSnapshotSchema` menolaknya, `LocalStoragePersistenceAdapter` menghapus snapshot lama, dan aplikasi kembali ke fixture. Ini disengaja: data mock lama tidak dimigrasikan, tidak ada crash, dan tidak ada data produksi yang terpengaruh.
+
+---
+
+**Status spec:** Implemented - Verified. Implementasi mengikuti kontrak ini. Verifikasi: format, lint, typecheck, 99 unit/integration test, production build, smoke test shell production, provider terpasang tanpa console error, dan memory persistence default tidak menulis localStorage. Phase 5 integration note ditambahkan setelah mock auth selesai.

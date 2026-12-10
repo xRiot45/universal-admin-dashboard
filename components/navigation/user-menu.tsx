@@ -1,7 +1,13 @@
 "use client"
 
 import Link from "next/link"
-import { ChevronDownIcon, LogOutIcon, SettingsIcon } from "lucide-react"
+import { useRouter } from "next/navigation"
+import {
+  ArrowLeftRightIcon,
+  ChevronDownIcon,
+  LogOutIcon,
+  SettingsIcon,
+} from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -13,23 +19,38 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useAuth } from "@/features/auth/hooks/use-auth"
 import { cn } from "@/lib/utils"
 
-export const SHELL_USER = {
-  name: "Alex Super Admin",
-  email: "alex@example.com",
-  initials: "AS",
-  label: "Demo account",
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/)
+  const first = parts[0]?.[0] ?? ""
+  const last = parts.length > 1 ? parts[parts.length - 1]?.[0] : ""
+
+  return `${first}${last}`.toUpperCase()
 }
 
 export function UserMenu() {
+  const { user, isLoading, logout } = useAuth()
+  const router = useRouter()
+
+  if (isLoading || !user) {
+    return null
+  }
+
+  const initials = getInitials(user.name)
+
+  function handleSignOut() {
+    logout()
+    router.replace("/login")
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label="Open user menu"
+        aria-label={`Open user menu for ${user.name}`}
         render={
           <button
             type="button"
@@ -42,15 +63,15 @@ export function UserMenu() {
       >
         <Avatar size="sm" className="size-7">
           <AvatarFallback className="bg-primary/10 text-[10px] font-semibold text-primary">
-            {SHELL_USER.initials}
+            {initials}
           </AvatarFallback>
         </Avatar>
         <span className="hidden min-w-0 flex-col lg:flex">
           <span className="truncate text-xs leading-3.5 font-medium">
-            {SHELL_USER.name}
+            {user.name}
           </span>
           <span className="truncate text-[10px] leading-3.5 text-muted-foreground">
-            {SHELL_USER.label}
+            {user.roleLabel}
           </span>
         </span>
         <ChevronDownIcon
@@ -64,25 +85,31 @@ export function UserMenu() {
             <span className="flex items-center gap-2.5">
               <Avatar size="default">
                 <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
-                  {SHELL_USER.initials}
+                  {initials}
                 </AvatarFallback>
               </Avatar>
               <span className="min-w-0">
                 <span className="block truncate text-sm font-medium text-foreground">
-                  {SHELL_USER.name}
+                  {user.name}
                 </span>
                 <span className="block truncate text-xs font-normal text-muted-foreground">
-                  {SHELL_USER.email}
+                  {user.email}
                 </span>
               </span>
             </span>
           </DropdownMenuLabel>
-          <div className="px-2 pb-2">
+          <div className="flex flex-wrap items-center gap-1.5 px-2 pb-2">
             <Badge
               variant="secondary"
               className="h-5 rounded-md px-1.5 text-[10px] font-normal"
             >
-              {SHELL_USER.label}
+              {user.roleLabel}
+            </Badge>
+            <Badge
+              variant="outline"
+              className="h-5 rounded-md px-1.5 text-[10px] font-normal text-muted-foreground"
+            >
+              Demo account
             </Badge>
           </div>
         </DropdownMenuGroup>
@@ -95,14 +122,20 @@ export function UserMenu() {
             <SettingsIcon aria-hidden="true" className="size-4" />
             Account settings
           </DropdownMenuItem>
+          <DropdownMenuItem onClick={handleSignOut} className="min-h-10">
+            <ArrowLeftRightIcon aria-hidden="true" className="size-4" />
+            Switch demo account
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
           <DropdownMenuItem
-            disabled
-            className="min-h-10 text-muted-foreground"
-            aria-label="Sign out is available in Phase 5"
+            variant="destructive"
+            onClick={handleSignOut}
+            className="min-h-10"
           >
             <LogOutIcon aria-hidden="true" className="size-4" />
             Sign out
-            <DropdownMenuShortcut>Phase 5</DropdownMenuShortcut>
           </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>

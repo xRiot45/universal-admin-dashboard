@@ -15,6 +15,7 @@ import {
   getSidebarContentOffset,
   getToggledSidebarVariant,
 } from "@/lib/utils/sidebar"
+import { useAuthorizedNavigation } from "@/features/auth/hooks/use-authorized-navigation"
 import { useCommandPaletteStore } from "@/stores/command-palette.store"
 import { cn } from "@/lib/utils"
 
@@ -34,10 +35,11 @@ function isTypingTarget(target: EventTarget | null): boolean {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const { config, updateAppearance } = useAppearance()
+  const navigation = useAuthorizedNavigation()
   const togglePalette = useCommandPaletteStore((state) => state.toggle)
 
-  const activeItem = getActiveNavigationItem(pathname)
-  const breadcrumbs = getBreadcrumbs(pathname)
+  const activeItem = getActiveNavigationItem(pathname, navigation.items)
+  const breadcrumbs = getBreadcrumbs(pathname, navigation.items)
   const variant = config.sidebar.variant
   const contentOffset = getSidebarContentOffset(variant)
 
@@ -87,7 +89,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </a>
 
       <div className="min-h-svh bg-muted/20">
-        <AppSidebar activeId={activeItem?.id} variant={variant} />
+        <AppSidebar
+          activeId={activeItem?.id}
+          groups={navigation.groups}
+          variant={variant}
+        />
 
         <div
           data-shell-content
@@ -104,8 +110,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </main>
         </div>
 
-        <MobileNav activeId={activeItem?.id} />
-        <CommandPalette />
+        <MobileNav activeId={activeItem?.id} groups={navigation.groups} />
+        <CommandPalette items={navigation.items} />
       </div>
     </TooltipProvider>
   )

@@ -20,13 +20,26 @@ export const PERMISSIONS = [
   "notifications.read",
   "notifications.update",
   "notifications.delete",
+  "settings.read",
   "settings.update",
 ] as const
 
 export type Permission = (typeof PERMISSIONS)[number]
 
+export const ROLE_KEYS = [
+  "super_admin",
+  "admin",
+  "manager",
+  "staff",
+  "viewer",
+  "auditor",
+] as const
+
+export type RoleKey = (typeof ROLE_KEYS)[number]
+
 export interface Role {
   id: string
+  key: RoleKey
   name: string
   description: string
   permissions: Permission[]
@@ -40,6 +53,7 @@ export interface RoleFilters {
 }
 
 export interface CreateRoleInput {
+  key: RoleKey
   name: string
   description?: string
   permissions: Permission[]

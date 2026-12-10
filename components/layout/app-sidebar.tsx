@@ -2,6 +2,7 @@ import Link from "next/link"
 
 import { BrandMark } from "@/components/navigation/brand-mark"
 import type { NavigationItemId } from "@/composition/registries/navigation.registry"
+import type { AuthorizedNavigationGroup } from "@/features/auth/utils/authorized-navigation"
 import type { SidebarVariant } from "@/lib/types/theme"
 import { cn } from "@/lib/utils"
 import { isCompactSidebarVariant } from "@/lib/utils/sidebar"
@@ -11,10 +12,11 @@ import { SidebarNav } from "./sidebar-nav"
 
 interface AppSidebarProps {
   activeId?: NavigationItemId
+  groups: AuthorizedNavigationGroup[]
   variant: SidebarVariant
 }
 
-export function AppSidebar({ activeId, variant }: AppSidebarProps) {
+export function AppSidebar({ activeId, groups, variant }: AppSidebarProps) {
   const compact = isCompactSidebarVariant(variant)
   const floating = variant === "floating"
 
@@ -62,7 +64,7 @@ export function AppSidebar({ activeId, variant }: AppSidebarProps) {
       </div>
 
       <div className="sidebar-scroll min-h-0 flex-1 overflow-y-auto px-2 py-3">
-        <SidebarNav activeId={activeId} variant={variant} />
+        <SidebarNav activeId={activeId} groups={groups} variant={variant} />
       </div>
 
       <div

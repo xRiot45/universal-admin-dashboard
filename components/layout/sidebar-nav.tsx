@@ -1,10 +1,6 @@
 import Link from "next/link"
 
-import {
-  NAVIGATION_GROUPS,
-  getNavigationItemsByGroup,
-  type NavigationItemId,
-} from "@/composition/registries/navigation.registry"
+import type { NavigationItemId } from "@/composition/registries/navigation.registry"
 import { NavIcon } from "@/components/navigation/nav-icon"
 import { Separator } from "@/components/ui/separator"
 import {
@@ -12,6 +8,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import type { AuthorizedNavigationGroup } from "@/features/auth/utils/authorized-navigation"
 import { cn } from "@/lib/utils"
 
 type SidebarNavVariant =
@@ -19,12 +16,14 @@ type SidebarNavVariant =
 
 interface SidebarNavProps {
   activeId?: NavigationItemId
+  groups: AuthorizedNavigationGroup[]
   onNavigate?: () => void
   variant?: SidebarNavVariant
 }
 
 export function SidebarNav({
   activeId,
+  groups,
   onNavigate,
   variant = "expanded",
 }: SidebarNavProps) {
@@ -41,9 +40,7 @@ export function SidebarNav({
           variant === "mobile" && "space-y-3.5"
         )}
       >
-        {NAVIGATION_GROUPS.map((group, groupIndex) => {
-          const items = getNavigationItemsByGroup(group.id)
-
+        {groups.map(({ group, items }, groupIndex) => {
           if (items.length === 0) {
             return null
           }

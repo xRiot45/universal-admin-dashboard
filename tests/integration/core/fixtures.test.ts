@@ -38,6 +38,31 @@ describe("fixtures", () => {
     ).not.toThrow()
   })
 
+  it("maps stable role keys and grants all roles settings access", () => {
+    expect(snapshot.roles.map((role) => role.key)).toEqual([
+      "super_admin",
+      "admin",
+      "manager",
+      "staff",
+      "viewer",
+      "auditor",
+    ])
+
+    for (const role of snapshot.roles) {
+      expect(role.permissions).toContain("settings.read")
+    }
+
+    expect(
+      snapshot.roles.find((role) => role.key === "auditor")?.permissions
+    ).toEqual([
+      "dashboard.read",
+      "users.read",
+      "reports.read",
+      "audit_logs.read",
+      "settings.read",
+    ])
+  })
+
   it("passes referential integrity", () => {
     expect(() => assertReferentialIntegrity(snapshot)).not.toThrow()
   })

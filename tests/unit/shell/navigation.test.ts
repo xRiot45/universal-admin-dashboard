@@ -58,6 +58,9 @@ describe("navigation registry", () => {
         icon: "users",
         group: "manage",
         description: "All users",
+        requiredPermissions: ["users.read"],
+        enabled: true,
+        phase: 7,
       },
       {
         id: "roles",
@@ -66,6 +69,9 @@ describe("navigation registry", () => {
         icon: "shield-check",
         group: "manage",
         description: "Roles",
+        requiredPermissions: ["roles.read"],
+        enabled: true,
+        phase: 7,
       },
     ]
 

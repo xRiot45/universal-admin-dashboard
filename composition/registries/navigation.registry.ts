@@ -1,31 +1,14 @@
-export type NavigationGroupId =
-  "overview" | "manage" | "analyze" | "operate" | "system"
+import type { Permission } from "@/features/roles"
+import {
+  MODULE_REGISTRY,
+  type ModuleGroupId,
+  type ModuleIconName,
+  type ModuleId,
+} from "./module.registry"
 
-export type NavigationItemId =
-  | "dashboard"
-  | "users"
-  | "roles"
-  | "analytics"
-  | "reports"
-  | "files"
-  | "billing"
-  | "audit-logs"
-  | "support"
-  | "notifications"
-  | "settings"
-
-export type NavigationIconName =
-  | "layout-dashboard"
-  | "users"
-  | "shield-check"
-  | "chart-line"
-  | "file-text"
-  | "folder-closed"
-  | "credit-card"
-  | "scroll-text"
-  | "life-buoy"
-  | "bell"
-  | "settings"
+export type NavigationGroupId = ModuleGroupId
+export type NavigationItemId = ModuleId
+export type NavigationIconName = ModuleIconName
 
 export interface NavigationGroup {
   id: NavigationGroupId
@@ -39,6 +22,9 @@ export interface NavigationItem {
   icon: NavigationIconName
   group: NavigationGroupId
   description: string
+  requiredPermissions: Permission[]
+  enabled: boolean
+  phase: 6 | 7 | 8
 }
 
 export const NAVIGATION_GROUPS: NavigationGroup[] = [
@@ -49,96 +35,19 @@ export const NAVIGATION_GROUPS: NavigationGroup[] = [
   { id: "system", label: "System" },
 ]
 
-export const NAVIGATION_ITEMS: NavigationItem[] = [
-  {
-    id: "dashboard",
-    label: "Dashboard",
-    href: "/dashboard",
-    icon: "layout-dashboard",
-    group: "overview",
-    description: "Workspace overview and key activity.",
-  },
-  {
-    id: "users",
-    label: "Users",
-    href: "/users",
-    icon: "users",
-    group: "manage",
-    description: "People, access, and account status.",
-  },
-  {
-    id: "roles",
-    label: "Roles",
-    href: "/roles",
-    icon: "shield-check",
-    group: "manage",
-    description: "Permissions and role assignments.",
-  },
-  {
-    id: "analytics",
-    label: "Analytics",
-    href: "/analytics",
-    icon: "chart-line",
-    group: "analyze",
-    description: "Trends, funnels, and performance.",
-  },
-  {
-    id: "reports",
-    label: "Reports",
-    href: "/reports",
-    icon: "file-text",
-    group: "analyze",
-    description: "Saved reports and scheduled exports.",
-  },
-  {
-    id: "files",
-    label: "Files",
-    href: "/files",
-    icon: "folder-closed",
-    group: "operate",
-    description: "Documents, uploads, and storage.",
-  },
-  {
-    id: "billing",
-    label: "Billing",
-    href: "/billing",
-    icon: "credit-card",
-    group: "operate",
-    description: "Plans, invoices, and payment history.",
-  },
-  {
-    id: "audit-logs",
-    label: "Audit Logs",
-    href: "/audit-logs",
-    icon: "scroll-text",
-    group: "operate",
-    description: "A record of workspace changes.",
-  },
-  {
-    id: "support",
-    label: "Support",
-    href: "/support",
-    icon: "life-buoy",
-    group: "operate",
-    description: "Tickets and help requests.",
-  },
-  {
-    id: "notifications",
-    label: "Notifications",
-    href: "/notifications",
-    icon: "bell",
-    group: "system",
-    description: "Workspace alerts and delivery settings.",
-  },
-  {
-    id: "settings",
-    label: "Settings",
-    href: "/settings",
-    icon: "settings",
-    group: "system",
-    description: "Workspace, appearance, and preferences.",
-  },
-]
+export const NAVIGATION_ITEMS: NavigationItem[] = MODULE_REGISTRY.map(
+  (module) => ({
+    id: module.id,
+    label: module.label,
+    href: module.route,
+    icon: module.icon,
+    group: module.group,
+    description: module.description,
+    requiredPermissions: module.requiredPermissions,
+    enabled: module.enabled,
+    phase: module.phase,
+  })
+)
 
 export function getNavigationItemsByGroup(
   group: NavigationGroupId

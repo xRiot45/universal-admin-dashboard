@@ -46,6 +46,7 @@ export class RoleService {
   async create(input: CreateRoleInput): Promise<Role> {
     const parsed = parseWithSchema(createRoleSchema, input)
     await this.assertNameAvailable(parsed.name)
+    await this.assertKeyAvailable(parsed.key)
 
     return this.roles.create(parsed)
   }
@@ -56,6 +57,10 @@ export class RoleService {
 
     if (parsed.name) {
       await this.assertNameAvailable(parsed.name, id)
+    }
+
+    if (parsed.key) {
+      await this.assertKeyAvailable(parsed.key, id)
     }
 
     return this.roles.update(id, parsed)
@@ -99,6 +104,25 @@ export class RoleService {
         code: "CONFLICT",
         message: "A role with this name already exists.",
         details: { name },
+      })
+    }
+  }
+
+  private async assertKeyAvailable(
+    key: Role["key"],
+    excludeId?: string
+  ): Promise<void> {
+    const matches = await this.roles.findAll({}, { page: 1, pageSize: 100 })
+
+    const conflict = matches.data.some(
+      (role) => role.key === key && role.id !== excludeId
+    )
+
+    if (conflict) {
+      throw new AppError({
+        code: "CONFLICT",
+        message: "A role with this key already exists.",
+        details: { key },
       })
     }
   }

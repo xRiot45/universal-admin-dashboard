@@ -28,7 +28,7 @@ function groupNavigationItems(items: NavigationItem[]) {
   })).filter((entry) => entry.items.length > 0)
 }
 
-export function CommandPalette() {
+export function CommandPalette({ items }: { items: NavigationItem[] }) {
   const open = useCommandPaletteStore((state) => state.open)
   const setOpen = useCommandPaletteStore((state) => state.setOpen)
 
@@ -42,19 +42,26 @@ export function CommandPalette() {
     >
       <CommandPaletteContent
         key={open ? "open" : "closed"}
+        items={items}
         onClose={() => setOpen(false)}
       />
     </CommandDialog>
   )
 }
 
-function CommandPaletteContent({ onClose }: { onClose: () => void }) {
+function CommandPaletteContent({
+  items,
+  onClose,
+}: {
+  items: NavigationItem[]
+  onClose: () => void
+}) {
   const router = useRouter()
   const [query, setQuery] = React.useState("")
 
   const groups = React.useMemo(
-    () => groupNavigationItems(filterNavigationItems(query)),
-    [query]
+    () => groupNavigationItems(filterNavigationItems(query, items)),
+    [items, query]
   )
 
   function handleSelect(href: string) {

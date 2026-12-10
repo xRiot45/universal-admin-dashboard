@@ -33,28 +33,28 @@ Jangan menyalin daftar phase ke dokumen lain. Dokumen lain merujuk ke sini.
 
 ### 1.1. Repository
 
-| Item                      | Status                          |
-| ------------------------- | ------------------------------- |
-| Next.js 16.4.6            | Installed                       |
-| React 19.3.1              | Installed                       |
-| TypeScript strict         | Installed                       |
-| Tailwind CSS 4            | Installed                       |
-| shadcn 4 + Base UI        | Installed                       |
-| Bun + `bun.lock`          | Installed                       |
-| Root-level structure      | Installed                       |
-| Button component          | Installed                       |
-| ThemeProvider             | Installed                       |
-| Design system preview `/` | Moved to `/design-system`       |
-| App shell                 | Installed                       |
-| Shell routes              | Installed — placeholder pages   |
-| Feature modules           | Planned                         |
-| Data layer                | Installed - mock foundation     |
-| Mock data                 | Installed - 4 core domains      |
-| Mock auth                 | Planned                         |
-| Tests                     | Installed - 99 unit/integration |
-| `.env.example`            | Installed                       |
-| `packageManager` field    | Installed                       |
-| README                    | Installed — rewritten           |
+| Item                      | Status                           |
+| ------------------------- | -------------------------------- |
+| Next.js 16.4.6            | Installed                        |
+| React 19.3.1              | Installed                        |
+| TypeScript strict         | Installed                        |
+| Tailwind CSS 4            | Installed                        |
+| shadcn 4 + Base UI        | Installed                        |
+| Bun + `bun.lock`          | Installed                        |
+| Root-level structure      | Installed                        |
+| Button component          | Installed                        |
+| ThemeProvider             | Installed                        |
+| Design system preview `/` | Moved to `/design-system`        |
+| App shell                 | Installed                        |
+| Shell routes              | Installed — placeholder pages    |
+| Feature modules           | Planned                          |
+| Data layer                | Installed - mock foundation      |
+| Mock data                 | Installed - 4 core domains       |
+| Mock auth                 | Installed - 5 demo accounts      |
+| Tests                     | Installed - 136 unit/integration |
+| `.env.example`            | Installed                        |
+| `packageManager` field    | Installed                        |
+| README                    | Installed — rewritten            |
 
 ### 1.2. Documentation
 
@@ -106,7 +106,7 @@ Detail ada di [ARCHITECTURE.md](./ARCHITECTURE.md) §3.
 | Prettier check   | Available |
 | Unit test        | Available |
 | Component test   | Planned   |
-| Integration test | Planned   |
+| Integration test | Available |
 | E2E              | Planned   |
 
 ---
@@ -289,42 +289,46 @@ Tasks:
 
 ### Phase 5 — Mock Auth & Configuration
 
-**Status:** Planned
+**Status:** Implemented — Verified
 
 **Goal:** Mock authentication, permission, registry, dan preset configuration.
 
+**Spec:** [phase-5-mock-auth-configuration.md](./specifications/phase-5-mock-auth-configuration.md)
+
 Tasks:
 
-- [ ] `features/auth` types, schema, repository, service.
-- [ ] 9 halaman auth.
-- [ ] 5 demo account.
-- [ ] Mock session.
-- [ ] Login/logout.
-- [ ] Route guard client-side.
-- [ ] Permission helper `can`, `hasRole`, `hasAnyRole`, `hasAllPermissions`.
-- [ ] Permission-aware navigation.
-- [ ] `ModuleConfig` registry.
-- [ ] `NavigationItem` registry.
-- [ ] `DashboardPreset` registry.
-- [ ] `WidgetDefinition` registry.
-- [ ] `AppConfig`.
-- [ ] `ThemeConfig`.
-- [ ] Disabled module filtering.
-- [ ] Permission filtering.
+- [x] `features/auth` types, schema, repository, service.
+- [x] 9 halaman auth.
+- [x] 5 demo account.
+- [x] Mock session.
+- [x] Login/logout.
+- [x] Route guard client-side.
+- [x] Permission helper `can`, `hasRole`, `hasAnyRole`, `hasAllPermissions`.
+- [x] Permission-aware navigation.
+- [x] `ModuleConfig` registry.
+- [x] `NavigationItem` registry.
+- [x] `DashboardPreset` registry.
+- [x] `WidgetDefinition` registry.
+- [x] `AppConfig`.
+- [x] `ThemeConfig`.
+- [x] Disabled module filtering.
+- [x] Permission filtering.
 
 **Deliverable:** Auth demo dan konfigurasi aplikasi siap.
 
 **Dependency:** Phase 3, Phase 4.
 
+**Verification:** 136 unit/integration test, format, lint, typecheck, production build, browser QA 5 akun, 9 auth route, session expiry/invalid, safe next, navigation filtering, access denied, 320/1440, light/dark, no console error.
+
 **Acceptance:**
 
-- [ ] Login/logout berfungsi.
-- [ ] 5 role dapat dipreview.
-- [ ] Navigation mengikuti permission.
-- [ ] Action UI mengikuti permission.
-- [ ] Mock auth tidak diklaim production security.
-- [ ] Registry typed dan tervalidasi.
-- [ ] Disabled module tidak muncul.
+- [x] Login/logout berfungsi.
+- [x] 5 role dapat dipreview.
+- [x] Navigation mengikuti permission.
+- [x] Action UI mengikuti permission.
+- [x] Mock auth tidak diklaim production security.
+- [x] Registry typed dan tervalidasi.
+- [x] Disabled module tidak muncul.
 
 ---
 
@@ -555,7 +559,7 @@ Tasks:
 
 | Module              | Route                       | Status      | Phase |
 | ------------------- | --------------------------- | ----------- | ----- |
-| Auth                | `/login`, `/register`, dst. | Planned     | 5     |
+| Auth                | `/login`, `/register`, dst. | Installed   | 5     |
 | Dashboard           | `/dashboard`                | Placeholder | 6     |
 | Analytics           | `/analytics`                | Placeholder | 8     |
 | Users               | `/users`                    | Placeholder | 7     |
@@ -641,3 +645,4 @@ Prioritas rendah:
 | 2026-12-08 | Phase 3 selesai. AppShell, 4 mode sidebar, topbar, breadcrumb, mobile drawer, command palette, global search, user/notification menu, feedback states, Sonner, Zustand, navigation registry, `updateAppearance`, 11 placeholder route, redirect `/`, dan preview `/design-system`. Quality gate dan responsive QA 320-1920 lulus. |
 | 2026-12-08 | Review Phase 3. Perbaiki posisi tombol close Sheet, reset query command palette setelah `Ctrl/Cmd+K`, lebar NotificationMenu di 320px, dan focus ring input command palette.                                                                                                                                                      |
 | 2026-12-09 | Phase 4 selesai. Shared data contracts, `AppError`, query helpers, env server/client, permission catalog, 4 domain feature contracts, central mock database, deterministic fixtures, repository/service layer, persistence adapter memory/localStorage, reset, composition provider, dan 99 unit/integration test.                |
+| 2026-12-09 | Phase 5 selesai. Mock auth 5 akun, session 8 jam, 9 auth route, permission helpers, auth/module guards, safe next, session-aware navigation dan UserMenu, `Role.key`, 23 permission, module/navigation/widget registry, 6 preset, AppConfig, dan 136 unit/integration test.                                                       |

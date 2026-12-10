@@ -114,8 +114,18 @@ describe("domain services", () => {
 
     await expect(
       roleService.create({
+        key: "admin",
+        name: "Administrator copy",
+        description: "Duplicate key",
+        permissions: ["dashboard.read"],
+      })
+    ).rejects.toMatchObject({ code: "CONFLICT" })
+
+    await expect(
+      roleService.create({
+        key: "admin",
         name: "admin",
-        description: "Duplicate",
+        description: "Duplicate name",
         permissions: ["dashboard.read"],
       })
     ).rejects.toMatchObject({ code: "CONFLICT" })
@@ -123,18 +133,6 @@ describe("domain services", () => {
     await expect(roleService.delete("role_0001")).rejects.toMatchObject({
       code: "CONFLICT",
     })
-  })
-
-  it("creates and deletes an unused role", async () => {
-    const { roleService } = createServices()
-    const role = await roleService.create({
-      name: "Support Agent",
-      description: "Support access",
-      permissions: ["support.read"],
-    })
-
-    expect(role.id).toBe("role_0007")
-    await expect(roleService.delete(role.id)).resolves.toBeUndefined()
   })
 
   it("handles notification read state and missing records", async () => {

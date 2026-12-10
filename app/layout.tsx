@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme"
 import { Toaster } from "@/components/ui/sonner"
+import { AuthProvider } from "@/features/auth/providers/auth-provider"
 import { buildAppearanceInitScript } from "@/lib/utils/theme-script"
 import { cn } from "@/lib/utils"
 
@@ -43,8 +44,10 @@ export default function RootLayout({
       </head>
       <body>
         <ThemeProvider>
-          <Toaster position="bottom-right" closeButton />
-          {children}
+          <AuthProvider>
+            <Toaster position="bottom-right" closeButton />
+            {children}
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

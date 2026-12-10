@@ -735,8 +735,42 @@ Implementasi Phase 3:
 - Global search membuka command palette yang sama.
 - Command palette Phase 3 hanya mencari halaman/modul; actions menyusul Phase 10.
 - Quick Actions belum ditampilkan karena belum ada module action nyata.
-- Shell publik tanpa auth guard sampai Phase 5.
+- Phase 5 menambahkan auth guard, module permission guard, dan navigation filtering tanpa mengubah visual shell lain.
 - `/` redirect ke `/dashboard`; preview design system di `/design-system`.
+
+### 7.7. Auth Layout
+
+Auth memakai split-screen editorial, bukan card bertumpuk.
+
+```text
+Desktop
+┌──────────────────────────┬──────────────────────────┐
+│ Brand panel              │ Form panel               │
+│ - Brand mark             │ - Satu h1                │
+│ - Statement besar        │ - Deskripsi               │
+│ - 5 demo role rows       │ - Form                    │
+│ - Demo note              │ - Secondary action        │
+└──────────────────────────┴──────────────────────────┘
+
+Mobile
+┌──────────────────────────┐
+│ Compact brand header     │
+├──────────────────────────┤
+│ Form panel               │
+└──────────────────────────┘
+```
+
+Aturan:
+
+- Brand panel `bg-muted/30`, form panel `bg-background`, divider vertikal tipis.
+- Statement memakai type display `clamp()` dengan tracking negatif. Tidak memakai eyebrow badge atau label dekoratif di atas judul.
+- Demo account rows memakai nomor urut, nama, role, dan deskripsi singkat. Row interaktif hanya pada login.
+- Form width maksimal `max-w-md`, input dan tombol utama minimal 44px.
+- Mobile menampilkan compact brand header dan demo account grid di form login.
+- State panel memakai satu surface dengan semantic heading, bukan card bertumpuk.
+- Tidak memakai gradient dekoratif, blob, foto stok, atau ilustrasi generik.
+- Focus ring terlihat. Error `role="alert"`. Password memiliki tombol show/hide berlabel.
+- Motion hanya entrance satu kali dan press feedback. Reduced motion dihormati.
 
 ---
 

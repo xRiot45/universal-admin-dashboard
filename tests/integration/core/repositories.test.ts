@@ -75,6 +75,7 @@ describe("mock repositories", () => {
     const repository = new MockRoleRepository(createDatabase())
 
     const created = await repository.create({
+      key: "viewer",
       name: "Support Agent",
       description: "Support access",
       permissions: ["support.read", "notifications.read"],

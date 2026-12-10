@@ -206,12 +206,12 @@ Catatan:
 | Component        | Responsibility                       | Key props                          | Status    | Phase |
 | ---------------- | ------------------------------------ | ---------------------------------- | --------- | ----- |
 | `AppShell`       | Dashboard shell: sidebar + main area | `children`                         | Installed | 3     |
-| `AppSidebar`     | Sidebar navigation + layout menu     | `activeId`, `variant`              | Installed | 3     |
+| `AppSidebar`     | Sidebar navigation + layout menu     | `activeId`, `groups`, `variant`    | Installed | 3     |
 | `AppHeader`      | Topbar                               | `breadcrumbs`, `variant`           | Installed | 3     |
-| `MobileNav`      | Mobile drawer navigation             | `activeId`                         | Installed | 3     |
+| `MobileNav`      | Mobile drawer navigation             | `activeId`, `groups`               | Installed | 3     |
 | `PageHeader`     | Title, description, actions          | `title`, `description`, `actions`  | Installed | 3     |
 | `SettingsLayout` | Settings navigation + content        | `children`                         | Planned   | 7     |
-| `AuthLayout`     | Auth page shell                      | `children`, `title`, `description` | Planned   | 5     |
+| `AuthLayout`     | Split-screen auth page shell         | `title`, `description`, `children` | Installed | 5     |
 
 Rules:
 
@@ -280,18 +280,18 @@ DataTable requirements:
 
 ## 7. Form Components
 
-| Component       | Responsibility       | Key props                          | Status  | Phase |
-| --------------- | -------------------- | ---------------------------------- | ------- | ----- |
-| `Form`          | Form provider        | `form`, `schema`, `onSubmit`       | Planned | 4     |
-| `FormField`     | Field context        | `control`, `name`                  | Planned | 4     |
-| `FormItem`      | Field layout         | `children`                         | Planned | 4     |
-| `FormLabel`     | Accessible label     | `children`                         | Planned | 4     |
-| `FormControl`   | Input wrapper        | `children`                         | Planned | 4     |
-| `FormMessage`   | Error/helper message | `children`                         | Planned | 4     |
-| `DatePicker`    | Date selection       | `value`, `onChange`                | Planned | 9     |
-| `Combobox`      | Searchable select    | `value`, `onChange`, `options`     | Planned | 9     |
-| `PasswordInput` | Password field       | `value`, `onChange`, `showToggle`  | Planned | 5     |
-| `SearchInput`   | Search field         | `value`, `onChange`, `placeholder` | Planned | 3     |
+| Component       | Responsibility       | Key props                          | Status                                 | Phase |
+| --------------- | -------------------- | ---------------------------------- | -------------------------------------- | ----- |
+| `Form`          | Form provider        | `form`, `schema`, `onSubmit`       | Planned                                | 4     |
+| `FormField`     | Field context        | `control`, `name`                  | Planned                                | 4     |
+| `FormItem`      | Field layout         | `children`                         | Planned                                | 4     |
+| `FormLabel`     | Accessible label     | `children`                         | Planned                                | 4     |
+| `FormControl`   | Input wrapper        | `children`                         | Planned                                | 4     |
+| `FormMessage`   | Error/helper message | `children`                         | Planned                                | 4     |
+| `DatePicker`    | Date selection       | `value`, `onChange`                | Planned                                | 9     |
+| `Combobox`      | Searchable select    | `value`, `onChange`, `options`     | Planned                                | 9     |
+| `PasswordInput` | Password field       | `value`, `onChange`, `showToggle`  | Deferred; auth memakai `PasswordField` | 5     |
+| `SearchInput`   | Search field         | `value`, `onChange`, `placeholder` | Planned                                | 3     |
 
 Rules:
 
@@ -398,21 +398,33 @@ Rules:
 
 Komponen domain berada di `features/<domain>/components/`. Tidak diekspor sebagai shared component.
 
-| Feature         | Components                                                                                                                                                                   | Status  | Phase |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----- |
-| `auth`          | `LoginForm`, `RegisterForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `VerifyEmailPanel`, `TwoFactorForm`, `SessionExpiredPanel`, `UnauthorizedPanel`, `AccessDeniedPanel` | Planned | 5     |
-| `dashboard`     | `DashboardOverview`, `DashboardWidgetGrid`, `DateRangePicker`, `PresetPreview`                                                                                               | Planned | 6     |
-| `users`         | `UserManagement`, `UserTable`, `UserForm`, `UserDetail`, `UserStatusBadge`                                                                                                   | Planned | 7     |
-| `roles`         | `RoleManagement`, `RoleTable`, `RoleForm`, `PermissionMatrix`, `RolePermissionBadge`                                                                                         | Planned | 7     |
-| `profile`       | `ProfileForm`, `AvatarUploader`, `ActiveSessions`, `ConnectedAccounts`, `ChangePasswordForm`                                                                                 | Planned | 7     |
-| `settings`      | `GeneralSettingsForm`, `AppearanceSettingsForm`, `SecuritySettingsForm`, `NotificationSettingsForm`, `SettingsNav`                                                           | Planned | 7     |
-| `notifications` | `NotificationList`, `NotificationItem`, `NotificationPreferences`                                                                                                            | Planned | 7     |
-| `analytics`     | `AnalyticsOverview`, `AnalyticsFilters`, `AnalyticsCharts`                                                                                                                   | Planned | 8     |
-| `reports`       | `ReportList`, `ReportDetail`, `ReportExportMenu`                                                                                                                             | Planned | 8     |
-| `files`         | `FileManager`, `FileGrid`, `FileList`, `FileUploader`, `FilePreview`, `FileDetails`                                                                                          | Planned | 8     |
-| `billing`       | `BillingOverview`, `PlanCard`, `InvoiceTable`, `PaymentMethodPanel`, `UsageMeter`, `SubscriptionStatus`                                                                      | Planned | 8     |
-| `audit-logs`    | `AuditLogTable`, `AuditLogDetail`, `AuditLogFilters`                                                                                                                         | Planned | 8     |
-| `support`       | `SupportCenter`, `FaqList`, `TicketTable`, `TicketDetail`, `TicketForm`, `FeedbackForm`                                                                                      | Planned | 8     |
+| Feature         | Components                                                                                                                                                                                                                                                                 | Status    | Phase |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ----- |
+| `auth`          | `AuthLayout`, `AuthField`, `PasswordField`, `DemoAccountList`, `AuthStatePanel`, `AuthFormError`, `LoginForm`, `RegisterForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `VerifyEmailForm`, `TwoFactorForm`, `SessionExpiredView`, `UnauthorizedView`, `AccessDeniedView` | Installed | 5     |
+| `dashboard`     | `DashboardOverview`, `DashboardWidgetGrid`, `DateRangePicker`, `PresetPreview`                                                                                                                                                                                             | Planned   | 6     |
+| `users`         | `UserManagement`, `UserTable`, `UserForm`, `UserDetail`, `UserStatusBadge`                                                                                                                                                                                                 | Planned   | 7     |
+| `roles`         | `RoleManagement`, `RoleTable`, `RoleForm`, `PermissionMatrix`, `RolePermissionBadge`                                                                                                                                                                                       | Planned   | 7     |
+| `profile`       | `ProfileForm`, `AvatarUploader`, `ActiveSessions`, `ConnectedAccounts`, `ChangePasswordForm`                                                                                                                                                                               | Planned   | 7     |
+| `settings`      | `GeneralSettingsForm`, `AppearanceSettingsForm`, `SecuritySettingsForm`, `NotificationSettingsForm`, `SettingsNav`                                                                                                                                                         | Planned   | 7     |
+| `notifications` | `NotificationList`, `NotificationItem`, `NotificationPreferences`                                                                                                                                                                                                          | Planned   | 7     |
+| `analytics`     | `AnalyticsOverview`, `AnalyticsFilters`, `AnalyticsCharts`                                                                                                                                                                                                                 | Planned   | 8     |
+| `reports`       | `ReportList`, `ReportDetail`, `ReportExportMenu`                                                                                                                                                                                                                           | Planned   | 8     |
+| `files`         | `FileManager`, `FileGrid`, `FileList`, `FileUploader`, `FilePreview`, `FileDetails`                                                                                                                                                                                        | Planned   | 8     |
+| `billing`       | `BillingOverview`, `PlanCard`, `InvoiceTable`, `PaymentMethodPanel`, `UsageMeter`, `SubscriptionStatus`                                                                                                                                                                    | Planned   | 8     |
+| `audit-logs`    | `AuditLogTable`, `AuditLogDetail`, `AuditLogFilters`                                                                                                                                                                                                                       | Planned   | 8     |
+| `support`       | `SupportCenter`, `FaqList`, `TicketTable`, `TicketDetail`, `TicketForm`, `FeedbackForm`                                                                                                                                                                                    | Planned   | 8     |
+
+Auth runtime components:
+
+| Component           | Responsibility                             | Status    | Phase |
+| ------------------- | ------------------------------------------ | --------- | ----- |
+| `AuthProvider`      | Session state dan auth actions             | Installed | 5     |
+| `AuthGuard`         | Proteksi route dashboard                   | Installed | 5     |
+| `ModuleAccessGuard` | Cek module enabled dan permission          | Installed | 5     |
+| `AuthPageGuard`     | Redirect user authenticated dari form auth | Installed | 5     |
+| `PermissionGate`    | Render children berdasarkan permission     | Installed | 5     |
+| `AuthLoader`        | Blocking session loader                    | Installed | 5     |
+| `UserMenu`          | Session user, switch account, sign out     | Installed | 3, 5  |
 
 Feature component rules:
 

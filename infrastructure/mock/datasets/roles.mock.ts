@@ -16,6 +16,7 @@ export function createRolesFixture(): Role[] {
   return [
     {
       id: fixtureId("role", 1),
+      key: "super_admin",
       name: "Super Admin",
       description: "Full access to every workspace module.",
       permissions: ALL,
@@ -24,6 +25,7 @@ export function createRolesFixture(): Role[] {
     },
     {
       id: fixtureId("role", 2),
+      key: "admin",
       name: "Admin",
       description: "Day-to-day administration without role deletion.",
       permissions: without("roles.delete"),
@@ -32,6 +34,7 @@ export function createRolesFixture(): Role[] {
     },
     {
       id: fixtureId("role", 3),
+      key: "manager",
       name: "Manager",
       description: "Team, reporting, and operational oversight.",
       permissions: [
@@ -46,12 +49,14 @@ export function createRolesFixture(): Role[] {
         "notifications.read",
         "notifications.update",
         "support.read",
+        "settings.read",
       ],
       createdAt: fixtureTimestamp(-60 * 24 * 70),
       updatedAt: fixtureTimestamp(-60 * 24 * 5),
     },
     {
       id: fixtureId("role", 4),
+      key: "staff",
       name: "Staff",
       description: "Operational access to files and support.",
       permissions: [
@@ -62,12 +67,14 @@ export function createRolesFixture(): Role[] {
         "notifications.read",
         "notifications.update",
         "support.read",
+        "settings.read",
       ],
       createdAt: fixtureTimestamp(-60 * 24 * 60),
       updatedAt: fixtureTimestamp(-60 * 24 * 6),
     },
     {
       id: fixtureId("role", 5),
+      key: "viewer",
       name: "Viewer",
       description: "Read-only access across the workspace.",
       permissions: [
@@ -80,15 +87,23 @@ export function createRolesFixture(): Role[] {
         "audit_logs.read",
         "support.read",
         "notifications.read",
+        "settings.read",
       ],
       createdAt: fixtureTimestamp(-60 * 24 * 50),
       updatedAt: fixtureTimestamp(-60 * 24 * 7),
     },
     {
       id: fixtureId("role", 6),
+      key: "auditor",
       name: "Auditor",
       description: "Read-only access for audit and compliance review.",
-      permissions: ["users.read", "reports.read", "audit_logs.read"],
+      permissions: [
+        "dashboard.read",
+        "users.read",
+        "reports.read",
+        "audit_logs.read",
+        "settings.read",
+      ],
       createdAt: fixtureTimestamp(-60 * 24 * 40),
       updatedAt: fixtureTimestamp(-60 * 24 * 8),
     },

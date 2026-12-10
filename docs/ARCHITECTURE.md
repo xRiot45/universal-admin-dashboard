@@ -2,16 +2,16 @@
 
 **Universal Admin Dashboard — Software Architecture**
 
-| Metadata            | Detail                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dokumen             | Software Architecture Specification                                                                                                                                                                                                                                                                                                                                                                             |
-| Produk              | Universal Admin Dashboard                                                                                                                                                                                                                                                                                                                                                                                       |
-| Versi dokumen       | 1.0.0                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Versi produk        | 0.0.1                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Status              | Target Specification                                                                                                                                                                                                                                                                                                                                                                                            |
-| Bahasa              | Indonesia                                                                                                                                                                                                                                                                                                                                                                                                       |
-| Terakhir diperbarui | 2026-12-08                                                                                                                                                                                                                                                                                                                                                                                                      |
-| Dokumen terkait     | [PRD.md](./PRD.md), [DESIGN.md](./DESIGN.md), [DEVELOPMENT.md](./DEVELOPMENT.md), [COMPONENTS.md](./COMPONENTS.md), [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md), [phase-2-design-system.md](./specifications/phase-2-design-system.md), [phase-3-application-shell.md](./specifications/phase-3-application-shell.md), [phase-4-core-infrastructure.md](./specifications/phase-4-core-infrastructure.md) |
+| Metadata            | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dokumen             | Software Architecture Specification                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Produk              | Universal Admin Dashboard                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Versi dokumen       | 1.0.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Versi produk        | 0.0.1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Status              | Target Specification                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Bahasa              | Indonesia                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Terakhir diperbarui | 2026-12-08                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Dokumen terkait     | [PRD.md](./PRD.md), [DESIGN.md](./DESIGN.md), [DEVELOPMENT.md](./DEVELOPMENT.md), [COMPONENTS.md](./COMPONENTS.md), [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md), [phase-2-design-system.md](./specifications/phase-2-design-system.md), [phase-3-application-shell.md](./specifications/phase-3-application-shell.md), [phase-4-core-infrastructure.md](./specifications/phase-4-core-infrastructure.md), [phase-5-mock-auth-configuration.md](./specifications/phase-5-mock-auth-configuration.md) |
 
 Dokumen ini adalah sumber kebenaran untuk keputusan teknis: stack, struktur folder, layer, route, data, state, autentikasi, registry, theme, keamanan, testing, dan environment.
 
@@ -381,6 +381,8 @@ universal-admin-dashboard/
 │   ├── repositories/
 │   │   ├── mock/
 │   │   └── api/
+│   ├── auth/
+│   │   └── local-storage-auth-session.ts
 │   ├── mock/
 │   │   ├── accounts/
 │   │   ├── datasets/
@@ -391,9 +393,14 @@ universal-admin-dashboard/
 │   └── storage/
 │
 ├── composition/
+│   ├── app.config.ts
+│   ├── auth.ts
 │   ├── container.ts
 │   ├── providers.tsx
 │   ├── registries/
+│   │   ├── module.registry.ts
+│   │   ├── navigation.registry.ts
+│   │   └── widget.registry.ts
 │   └── presets/
 │
 ├── public/
@@ -418,7 +425,8 @@ universal-admin-dashboard/
 │   └── specifications/
 │       ├── phase-2-design-system.md
 │       ├── phase-3-application-shell.md
-│       └── phase-4-core-infrastructure.md
+│       ├── phase-4-core-infrastructure.md
+│       └── phase-5-mock-auth-configuration.md
 │
 ├── .env.example
 ├── .gitignore
@@ -632,7 +640,7 @@ Route group tidak mengubah URL.
 Keputusan route:
 
 - Phase 3 mengimplementasikan top-level route dan placeholder; detail route belum ada.
-- Shell Phase 3 bersifat publik. Auth guard baru aktif pada Phase 5.
+- Phase 5 mengaktifkan auth guard dan module permission guard pada route dashboard.
 - Modul memakai top-level route, bukan `/dashboard/users`.
 - Tidak ada `/subscriptions`; subscription menjadi tab di `/billing`.
 - Tidak ada `/permissions`; permission menjadi bagian modul `roles`.
@@ -681,9 +689,10 @@ Registry tidak menggantikan file-based routing Next.js. Registry hanya mengatur 
 Untuk mock authentication:
 
 - Route dashboard memerlukan mock authenticated state.
-- Route auth mengarahkan pengguna yang sudah login ke `/dashboard`.
-- `/unauthorized` dan `/access-denied` tersedia untuk simulasi.
-- Redirect behavior harus diuji.
+- Session authenticated yang membuka halaman form auth diarahkan ke safe `next` atau `/dashboard`.
+- Route dashboard dengan permission kurang diarahkan ke `/access-denied`.
+- `/session-expired` dan `/unauthorized` menangani session expired dan invalid.
+- Redirect behavior diuji melalui unit test dan browser QA.
 
 Penting:
 
@@ -1158,88 +1167,102 @@ Mock authentication bukan sistem keamanan produksi.
 features/auth/
 ├── components/
 ├── hooks/
+├── providers/
+│   └── auth-provider.tsx
+├── repositories/
+│   ├── auth.repository.ts
+│   └── auth-session.store.ts
+├── schemas/
+│   ├── auth.schema.ts
+│   └── auth-session.schema.ts
 ├── services/
 │   └── auth.service.ts
-├── repositories/
-│   └── auth.repository.ts
-├── schemas/
-│   └── auth.schema.ts
-└── types/
-    └── auth.types.ts
+├── types/
+│   └── auth.types.ts
+└── utils/
+    ├── authorized-navigation.ts
+    ├── guard-decisions.ts
+    ├── permissions.ts
+    └── safe-next.ts
 ```
+
+Runtime memakai `AuthProvider` di root layout. `AuthService` dibuat oleh `composition/auth.ts` dan tidak masuk `AppContainer`.
 
 ### 10.3. Auth Contract
 
 ```ts
+export type AuthStatus =
+  "loading" | "authenticated" | "anonymous" | "expired" | "invalid"
+
 export interface AuthUser {
   id: string
   name: string
   email: string
   avatar?: string
-  roles: string[]
-  permissions: string[]
+  roles: RoleKey[]
+  roleLabel: string
+  permissions: Permission[]
+}
+
+export interface AuthSession {
+  version: 1
+  user: AuthUser
+  issuedAt: string
+  expiresAt: string
 }
 
 export interface AuthRepository {
   login(email: string, password: string): Promise<AuthUser>
+}
 
-  logout(): Promise<void>
-
-  getCurrentUser(): Promise<AuthUser | null>
+export interface AuthSessionStore {
+  load(): AuthSessionLoadResult
+  save(session: AuthSession): void
+  clear(): void
 }
 ```
+
+`AuthSessionLoadResult` membedakan `valid`, `empty`, dan `invalid` agar sesi rusak dapat diarahkan ke `/unauthorized`.
 
 Implementasi mock memakai akun demo. Jangan memakai credential produksi.
 
 ### 10.4. Mock Session
 
-Mock session dapat disimpan di client-side untuk preview.
+Ketentuan implementasi:
 
-Ketentuan:
-
-- Simulasi login.
-- Simulasi logout.
-- Simulasi current user.
-- Simulasi session expiration.
-- Beberapa akun dengan role berbeda.
-- Jangan menyimpan password asli.
-- Jangan menyimpan token produksi.
-- Local storage bukan tempat credential aman.
+- Key localStorage `uad-auth-session-v1`.
+- Umur session 8 jam fixed, tanpa refresh token.
+- Payload divalidasi Zod strict saat restore.
+- Session invalid dihapus lalu menghasilkan status `invalid`.
+- Session expired dihapus lalu menghasilkan status `expired`.
+- Restore berjalan saat mount dan saat event `storage` diterima.
+- Session lintas tab disinkronkan lewat event `storage`.
+- Password tidak masuk `AuthUser`, `AuthSession`, atau localStorage.
+- Save failure menghasilkan `AppError` `STORAGE_ERROR`.
+- Local storage bukan tempat credential aman. Mock session hanya untuk demo.
 
 ### 10.5. Roles & Permissions
 
 Gunakan permission-based authorization.
 
-```ts
-export type Permission =
-  | "dashboard.read"
-  | "users.read"
-  | "users.create"
-  | "users.update"
-  | "users.delete"
-  | "roles.read"
-  | "roles.create"
-  | "roles.update"
-  | "roles.delete"
-  | "analytics.read"
-  | "reports.read"
-  | "reports.export"
-  | "files.read"
-  | "files.upload"
-  | "files.delete"
-  | "billing.read"
-  | "audit_logs.read"
-  | "support.read"
-  | "notifications.read"
-  | "notifications.update"
-  | "notifications.delete"
-  | "settings.update"
+Katalog berisi 23 permission. `settings.read` mengatur akses halaman Settings, `settings.update` mengatur aksi perubahan.
 
-export type Role =
+```ts
+export type RoleKey =
   "super_admin" | "admin" | "manager" | "staff" | "viewer" | "auditor"
+
+export interface Role {
+  id: string
+  key: RoleKey
+  name: string
+  description: string
+  permissions: Permission[]
+  createdAt: string
+  updatedAt: string
+}
 ```
 
-Role memiliki beberapa permission.
+Semua role memiliki `settings.read`. Role memiliki beberapa permission.
 
 ```text
 Role
@@ -1254,11 +1277,13 @@ UI visibility
 ### 10.6. Permission Helpers
 
 ```ts
-can(permission)
-hasRole(role)
-hasAnyRole(roles)
-hasAllPermissions(permissions)
+can(user, permission)
+hasRole(user, role)
+hasAnyRole(user, roles)
+hasAllPermissions(user, permissions)
 ```
+
+`usePermissions()` membungkus helper dengan user aktif. `PermissionGate` memakai helper yang sama.
 
 Dipakai untuk:
 
@@ -1271,23 +1296,32 @@ Permission check di frontend hanya mengatur tampilan. Backend tetap harus melaku
 
 ### 10.7. Demo Accounts
 
-| User             | Role          | Tujuan                        |
-| ---------------- | ------------- | ----------------------------- |
-| Alex Super Admin | `super_admin` | Preview seluruh modul         |
-| Adam Admin       | `admin`       | Preview administrasi umum     |
-| Sarah Manager    | `manager`     | Preview dashboard dan laporan |
-| John Staff       | `staff`       | Preview akses operasional     |
-| Guest Viewer     | `viewer`      | Preview read-only             |
+| User             | Email               | Role          | User fixture |
+| ---------------- | ------------------- | ------------- | ------------ |
+| Alex Super Admin | `alex@example.com`  | `super_admin` | `usr_0001`   |
+| Adam Admin       | `adam@example.com`  | `admin`       | `usr_0002`   |
+| Sarah Manager    | `sarah@example.com` | `manager`     | `usr_0003`   |
+| John Staff       | `john@example.com`  | `staff`       | `usr_0004`   |
+| Guest Viewer     | `guest@example.com` | `viewer`      | `usr_0005`   |
 
-Credential demo fiktif. Permission tiap akun ditentukan di mock configuration.
+Password demo bersama: `demo1234`. Credential fiktif. Permission tiap akun berasal dari role fixture. Auditor memiliki role tetapi tidak memiliki akun login.
 
 ### 10.8. Route Guard
 
-- Guard client-side membaca mock session.
-- Belum login → `/login`.
-- Sudah login membuka route auth → `/dashboard`.
-- Tidak punya permission → `/access-denied`.
-- Sesi tidak valid → `/unauthorized` atau `/session-expired`.
+Urutan guard dashboard:
+
+```text
+AuthGuard -> ModuleAccessGuard -> CompositionProvider -> AppShell
+```
+
+- Belum login → `/login?next=...`.
+- Session expired → `/session-expired?next=...`.
+- Session invalid → `/unauthorized`.
+- Module disabled → `/access-denied?reason=disabled&from=...`.
+- Permission tidak cukup → `/access-denied?from=...`.
+- Route tidak dikenal dibiarkan agar Next.js menangani 404.
+- `AuthPageGuard` mengalihkan user authenticated dari halaman form auth ke safe `next` atau `/dashboard`.
+- `getSafeNextPath` hanya menerima path internal, menolak `//`, backslash, protocol, dan path auth.
 
 Guard ini hanya simulasi. Jangan mengklaim sebagai security boundary.
 
@@ -1303,124 +1337,111 @@ Gunakan centralized registry di `composition/`.
 
 ### 11.2. AppConfig
 
+File: `composition/app.config.ts`.
+
 ```ts
 export interface AppConfig {
   name: string
   description: string
   logo?: string
   modules: ModuleConfig[]
-  dashboardPreset: string
-  appearance: ThemeConfig
+  dashboardPreset: DashboardPresetId
+  appearance: AppearanceConfig
 }
 ```
 
-`dashboardPreset` adalah satu preset aktif. Tidak ada route per preset.
+`APP_CONFIG` static. `dashboardPreset` default `general-business`. `appearance` memakai `DEFAULT_APPEARANCE`; theme mode runtime tetap dikelola `next-themes`. Validasi Zod memeriksa module ID unik, route unik, permission valid, preset valid, dan widget preset terdaftar. Tidak ada route per preset.
 
 ### 11.3. ModuleConfig
 
+File: `composition/registries/module.registry.ts`.
+
 ```ts
 export interface ModuleConfig {
-  id: string
+  id: ModuleId
   label: string
-  description?: string
+  description: string
   route: string
-  icon: string
+  icon: ModuleIconName
+  group: ModuleGroupId
+  phase: 6 | 7 | 8
   enabled: boolean
-  navigationGroup?: string
-  requiredPermissions?: string[]
+  requiredPermissions: Permission[]
 }
 ```
 
-Contoh:
+`MODULE_REGISTRY` adalah sumber label, route, icon, group, permission, phase, dan enabled. Semua module enabled pada AppConfig default. Helper: `getModuleById`, `getModuleByPath`, `getActiveModule`.
 
-```ts
-export const moduleRegistry: ModuleConfig[] = [
-  {
-    id: "dashboard",
-    label: "Dashboard",
-    route: "/dashboard",
-    icon: "layout-dashboard",
-    enabled: true,
-  },
-  {
-    id: "users",
-    label: "Users",
-    route: "/users",
-    icon: "users",
-    enabled: true,
-    requiredPermissions: ["users.read"],
-  },
-]
-```
-
-Icon identifier harus divalidasi melalui mapping icon terkontrol. Jangan melakukan dynamic import icon dari string arbitrer.
+Icon identifier divalidasi melalui union type dan mapping icon terkontrol. Jangan melakukan dynamic import icon dari string arbitrer.
 
 ### 11.4. NavigationItem
 
+File: `composition/registries/navigation.registry.ts`.
+
 ```ts
 export interface NavigationItem {
-  id: string
+  id: NavigationItemId
   label: string
   href: string
-  icon: string
-  requiredPermissions?: string[]
-  disabled?: boolean
-  children?: NavigationItem[]
+  icon: NavigationIconName
+  group: NavigationGroupId
+  description: string
+  requiredPermissions: Permission[]
+  enabled: boolean
+  phase: 6 | 7 | 8
 }
 ```
 
-Navigation harus mendukung:
-
-- Group.
-- Nested item.
-- Active route.
-- Permission filtering.
-- Disabled item.
-- Visibility configuration.
+`NAVIGATION_ITEMS` diturunkan dari `MODULE_REGISTRY`. `useAuthorizedNavigation()` memfilter module disabled dan permission, lalu mengelompokkan hasilnya untuk sidebar, drawer, breadcrumb, dan command palette. Direct URL tetap diperiksa `ModuleAccessGuard`.
 
 ### 11.5. DashboardPreset
 
+File: `composition/presets/`.
+
 ```ts
 export interface DashboardWidgetConfig {
-  id: string
-  type: string
+  widgetId: WidgetId
   title: string
   size: "small" | "medium" | "large"
+  order: number
   visible: boolean
-  order?: number
-  gridSpan?: number
 }
 
 export interface DashboardPreset {
-  id: string
+  id: DashboardPresetId
   name: string
   description: string
-  defaultDateRange?: string
+  defaultDateRange: string
   widgets: DashboardWidgetConfig[]
 }
 ```
 
-Preset awal:
+Preset terdaftar:
 
-- General Business.
-- SaaS.
-- E-commerce.
-- Finance.
-- Project Management.
-- CRM.
+- `general-business`, default.
+- `saas`.
+- `ecommerce`.
+- `finance`.
+- `project-management`.
+- `crm`.
+
+Phase 5 hanya menyediakan definitions. Renderer dashboard menyusul Phase 6.
 
 ### 11.6. WidgetDefinition
 
+File: `composition/registries/widget.registry.ts`.
+
 ```ts
 export interface WidgetDefinition {
-  id: string
+  id: WidgetId
   name: string
+  kind: WidgetKind
   defaultSize: "small" | "medium" | "large"
-  requiredPermissions?: string[]
+  requiredPermissions?: Permission[]
 }
 ```
 
-Konfigurasi widget dan implementasi widget dipisahkan. Renderer memakai mapping type terkontrol. Jangan merender komponen dari string yang tidak tervalidasi.
+10 widget generik terdaftar: metric, line, area, bar, donut, activity, table, progress, actions, deadline. Konfigurasi widget dan implementasi widget dipisahkan. Renderer memakai mapping kind terkontrol. Jangan merender komponen dari string yang tidak tervalidasi.
 
 ### 11.7. Registry Rules
 

@@ -2,7 +2,7 @@
 
 Reusable, modular, backend-agnostic admin dashboard foundation built with Next.js 16, React 19, TypeScript, Tailwind CSS 4, and shadcn/ui 4 on Base UI.
 
-> **Status:** Phase 4 Core Infrastructure selesai. Dokumentasi di `docs/` adalah spesifikasi target. Status implementasi ada di [IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md). Repo berisi theme system, 25 primitive/utility UI, app shell dengan 4 mode sidebar, command palette, 11 top-level placeholder route, preview design system di `/design-system`, dan mock data foundation untuk users, roles, notifications, dan audit logs. Modul fitur, auth, dan API backend belum diimplementasikan.
+> **Status:** Phase 5 Mock Auth & Configuration selesai. Dokumentasi di `docs/` adalah spesifikasi target. Status implementasi ada di [IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md). Repo berisi theme system, 25 primitive/utility UI, app shell dengan 4 mode sidebar, command palette, mock auth 5 akun, 9 auth route, permission-aware navigation, mock data foundation, module/navigation/widget registry, 6 dashboard preset, dan AppConfig. Modul fitur dashboard, user, role, settings, analytics, reports, files, billing, audit, support, notifications, dan API backend belum diimplementasikan.
 
 ## Overview
 
@@ -46,18 +46,21 @@ bun install
 bun run dev
 ```
 
-Buka `http://localhost:3000`. `/` redirect ke `/dashboard`.
+Buka `http://localhost:3000`. `/` redirect ke `/dashboard`, lalu auth guard mengarahkan ke `/login` bila belum ada session. Gunakan salah satu akun demo dengan password `demo1234`.
 
 ## Current Routes
 
-| Route                                                                     | Isi                              |
-| ------------------------------------------------------------------------- | -------------------------------- |
-| `/dashboard`                                                              | Placeholder Phase 6              |
-| `/users`, `/roles`, `/notifications`, `/settings`                         | Placeholder Phase 7              |
-| `/analytics`, `/reports`, `/files`, `/billing`, `/audit-logs`, `/support` | Placeholder Phase 8              |
-| `/design-system`                                                          | Preview Phase 2, tanpa app shell |
+| Route                                                                     | Isi                                         |
+| ------------------------------------------------------------------------- | ------------------------------------------- |
+| `/login`, `/register`, `/forgot-password`, `/reset-password`              | Auth page                                   |
+| `/verify-email`, `/two-factor`                                            | Auth simulation                             |
+| `/session-expired`, `/unauthorized`, `/access-denied`                     | Auth state page                             |
+| `/dashboard`                                                              | Placeholder Phase 6, butuh `dashboard.read` |
+| `/users`, `/roles`, `/notifications`, `/settings`                         | Placeholder Phase 7                         |
+| `/analytics`, `/reports`, `/files`, `/billing`, `/audit-logs`, `/support` | Placeholder Phase 8                         |
+| `/design-system`                                                          | Preview Phase 2, tanpa auth guard           |
 
-Shell Phase 3 publik, tanpa auth guard. Detail route, settings subpages, data layer, dan auth belum tersedia.
+Route dashboard memakai `AuthGuard` dan `ModuleAccessGuard`. Item sidebar dan command palette difilter berdasarkan module enabled dan permission. Hanya login/logout yang nyata; delapan auth page lain mensimulasikan flow tanpa email, akun baru, atau perubahan password.
 
 ## Commands
 
@@ -101,17 +104,18 @@ Struktur lengkap: [ARCHITECTURE.md](./docs/ARCHITECTURE.md) §4.
 
 ## Documentation
 
-| Dokumen                                                                                | Isi                                        |
-| -------------------------------------------------------------------------------------- | ------------------------------------------ |
-| [PRD.md](./docs/PRD.md)                                                                | Product requirements, scope, acceptance    |
-| [DESIGN.md](./docs/DESIGN.md)                                                          | Design system, token, layout, a11y         |
-| [ARCHITECTURE.md](./docs/ARCHITECTURE.md)                                              | Stack, struktur, route, data, auth, config |
-| [DEVELOPMENT.md](./docs/DEVELOPMENT.md)                                                | Setup, workflow, testing, deployment       |
-| [COMPONENTS.md](./docs/COMPONENTS.md)                                                  | Katalog komponen dan API                   |
-| [IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md)                                | Phase, task, status                        |
-| [phase-2-design-system.md](./docs/specifications/phase-2-design-system.md)             | Spesifikasi teknis Phase 2                 |
-| [phase-3-application-shell.md](./docs/specifications/phase-3-application-shell.md)     | Spesifikasi teknis Phase 3                 |
-| [phase-4-core-infrastructure.md](./docs/specifications/phase-4-core-infrastructure.md) | Spesifikasi teknis Phase 4                 |
+| Dokumen                                                                                        | Isi                                        |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| [PRD.md](./docs/PRD.md)                                                                        | Product requirements, scope, acceptance    |
+| [DESIGN.md](./docs/DESIGN.md)                                                                  | Design system, token, layout, a11y         |
+| [ARCHITECTURE.md](./docs/ARCHITECTURE.md)                                                      | Stack, struktur, route, data, auth, config |
+| [DEVELOPMENT.md](./docs/DEVELOPMENT.md)                                                        | Setup, workflow, testing, deployment       |
+| [COMPONENTS.md](./docs/COMPONENTS.md)                                                          | Katalog komponen dan API                   |
+| [IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md)                                        | Phase, task, status                        |
+| [phase-2-design-system.md](./docs/specifications/phase-2-design-system.md)                     | Spesifikasi teknis Phase 2                 |
+| [phase-3-application-shell.md](./docs/specifications/phase-3-application-shell.md)             | Spesifikasi teknis Phase 3                 |
+| [phase-4-core-infrastructure.md](./docs/specifications/phase-4-core-infrastructure.md)         | Spesifikasi teknis Phase 4                 |
+| [phase-5-mock-auth-configuration.md](./docs/specifications/phase-5-mock-auth-configuration.md) | Spesifikasi teknis Phase 5                 |
 
 ## Configuration
 
@@ -131,7 +135,19 @@ API_TIMEOUT="10000"
 
 ## Mock Authentication
 
-Authentication adalah simulasi UI. Mock authentication bukan sistem keamanan produksi. Jangan memakai credential asli. Authorization nyata harus dilakukan di backend.
+Semua akun demo memakai password `demo1234`.
+
+| Akun             | Email               | Role          |
+| ---------------- | ------------------- | ------------- |
+| Alex Super Admin | `alex@example.com`  | `super_admin` |
+| Adam Admin       | `adam@example.com`  | `admin`       |
+| Sarah Manager    | `sarah@example.com` | `manager`     |
+| John Staff       | `john@example.com`  | `staff`       |
+| Guest Viewer     | `guest@example.com` | `viewer`      |
+
+Session disimpan di localStorage `uad-auth-session-v1` selama 8 jam dan disinkronkan lintas tab. Login dan logout nyata di UI. Register, forgot/reset password, verify email, dan two-factor adalah simulasi yang tidak mengirim email dan tidak mengubah password.
+
+Authentication adalah simulasi UI. Mock authentication bukan sistem keamanan produksi. Password demo berada di bundle. Jangan memakai credential asli. Authorization nyata harus dilakukan di backend.
 
 ## Adding Components
 
@@ -145,11 +161,13 @@ Komponen masuk ke `components/ui`. Proyek memakai Base UI, bukan Radix. Ikuti AP
 
 - 25 primitive/utility UI, ThemeProvider, ThemeSwitcher, ThemeCustomizer, app shell, dan preview `/design-system` tersedia.
 - Mock data foundation tersedia untuk users, roles, notifications, dan audit logs.
-- Modul fitur dan mock auth belum ada.
-- Shell publik tanpa auth guard sampai Phase 5.
+- Mock auth, 9 auth route, session, permission helpers, route guards, dan permission-aware navigation tersedia.
+- Module/navigation/widget registry, 6 preset definition, dan AppConfig tersedia tanpa dashboard renderer.
+- Dashboard dan modul fitur masih placeholder sampai Phase 6-8.
 - API repository, HTTP client, dan analytics/reports/files/billing/support contracts belum ada.
+- Register, reset password, verify email, dan two-factor belum mengirim email atau mengubah data.
 - Vitest tersedia; RTL dan E2E belum.
-- `/` redirect ke `/dashboard`. Phase 3 hanya membuat placeholder top-level.
+- `/` redirect ke `/dashboard`; `/design-system` tetap dapat dibuka tanpa login.
 - Chart, advanced table, RHF, dan Motion masih planned.
 
 Detail: [IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md) §4.

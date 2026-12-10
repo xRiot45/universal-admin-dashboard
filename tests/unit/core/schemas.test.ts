@@ -20,8 +20,9 @@ const USER = {
 }
 
 describe("domain schemas", () => {
-  it("has a unique permission catalog", () => {
-    expect(PERMISSIONS).toHaveLength(22)
+  it("has a unique permission catalog with settings read access", () => {
+    expect(PERMISSIONS).toHaveLength(23)
+    expect(PERMISSIONS).toContain("settings.read")
     expect(new Set(PERMISSIONS).size).toBe(PERMISSIONS.length)
   })
 
@@ -47,9 +48,10 @@ describe("domain schemas", () => {
     )
   })
 
-  it("validates roles and rejects duplicate or unknown permissions", () => {
+  it("validates roles, stable keys, and duplicate or unknown permissions", () => {
     const role = {
       id: "role_0001",
+      key: "super_admin",
       name: "Super Admin",
       description: "All permissions",
       permissions: ["users.read", "audit_logs.read"],
@@ -70,6 +72,10 @@ describe("domain schemas", () => {
         permissions: ["users.unknown"],
       }).success
     ).toBe(false)
+    expect(roleSchema.safeParse({ ...role, key: "owner" }).success).toBe(false)
+    expect(roleSchema.safeParse({ ...role, key: undefined }).success).toBe(
+      false
+    )
   })
 
   it("validates notification hrefs and timestamps", () => {

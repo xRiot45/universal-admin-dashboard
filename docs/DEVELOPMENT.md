@@ -819,18 +819,26 @@ Jangan menganggap in-memory server terisolasi per user atau bertahan antar-reque
 
 ### 10.6. Mock Authentication
 
-Simulasikan:
+Implementasi:
 
-- Login.
-- Logout.
-- Session state.
-- Current user.
-- Role.
-- Permission.
-- Protected navigation.
-- Unauthorized state.
+- Login nyata terhadap 5 akun demo dan password `demo1234`.
+- Session localStorage `uad-auth-session-v1`, umur 8 jam fixed.
+- Restore, expiry, invalid payload, logout, dan sinkronisasi lintas tab.
+- `AuthProvider` di root layout; `AuthService` dibuat oleh `composition/auth.ts`.
+- `AuthGuard`, `ModuleAccessGuard`, dan `AuthPageGuard` memakai resolver murni di `features/auth/utils/guard-decisions.ts`.
+- Permission helper murni dan `PermissionGate`.
+- Navigation difilter oleh `useAuthorizedNavigation()` berdasarkan module enabled dan permission.
+- Direct URL dicek `ModuleAccessGuard`, bukan hanya sidebar.
+- Safe `next` hanya menerima path internal dan menolak path auth.
 
-**Batasan keamanan:** Mock authentication bukan sistem produksi. Pemeriksaan role/permission di UI hanya simulasi tampilan.
+Workflow menambah akun demo:
+
+1. Pastikan user fixture tersedia.
+2. Pastikan role fixture memiliki key yang sesuai.
+3. Tambahkan entry `DEMO_ACCOUNTS`.
+4. Tambahkan test mapping dan authorized navigation.
+
+**Batasan keamanan:** Mock authentication bukan sistem produksi. Password demo berada di bundle. Pemeriksaan role/permission di UI hanya simulasi tampilan.
 
 Jangan mengklaim aplikasi aman karena menu disembunyikan berdasarkan role.
 
@@ -1256,15 +1264,16 @@ E2E memverifikasi perilaku, bukan hanya rendering.
 
 ### 19.1. Current Checks
 
-| Check                      | Requirement      | Status    |
-| -------------------------- | ---------------- | --------- |
-| ESLint                     | Tanpa lint error | Available |
-| TypeScript                 | Tanpa type error | Available |
-| Production build           | Build berhasil   | Available |
-| Format check               | Prettier         | Available |
-| Unit test                  | Logic test       | Available |
-| Component/Integration test | Test terkait     | Planned   |
-| E2E                        | Alur utama       | Planned   |
+| Check            | Requirement      | Status    |
+| ---------------- | ---------------- | --------- |
+| ESLint           | Tanpa lint error | Available |
+| TypeScript       | Tanpa type error | Available |
+| Production build | Build berhasil   | Available |
+| Format check     | Prettier         | Available |
+| Unit test        | Logic test       | Available |
+| Integration test | Service + mock   | Available |
+| Component test   | RTL              | Planned   |
+| E2E              | Alur utama       | Planned   |
 
 ### 19.2. Commands
 

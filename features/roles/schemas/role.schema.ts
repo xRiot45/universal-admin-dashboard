@@ -1,10 +1,11 @@
 import { z } from "zod"
 
-import { PERMISSIONS } from "../types/role.types"
+import { PERMISSIONS, ROLE_KEYS } from "../types/role.types"
 
 const nameSchema = z.string().trim().min(2).max(60)
 const descriptionSchema = z.string().trim().max(240)
 const permissionSchema = z.enum(PERMISSIONS)
+const roleKeySchema = z.enum(ROLE_KEYS)
 
 const permissionsSchema = z
   .array(permissionSchema)
@@ -16,6 +17,7 @@ const permissionsSchema = z
 
 export const roleSchema = z.strictObject({
   id: z.string().min(1),
+  key: roleKeySchema,
   name: nameSchema,
   description: descriptionSchema,
   permissions: permissionsSchema,
@@ -24,6 +26,7 @@ export const roleSchema = z.strictObject({
 })
 
 export const createRoleSchema = z.strictObject({
+  key: roleKeySchema,
   name: nameSchema,
   description: descriptionSchema.default(""),
   permissions: permissionsSchema,
@@ -31,6 +34,7 @@ export const createRoleSchema = z.strictObject({
 
 export const updateRoleSchema = z
   .strictObject({
+    key: roleKeySchema.optional(),
     name: nameSchema.optional(),
     description: descriptionSchema.optional(),
     permissions: permissionsSchema.optional(),
