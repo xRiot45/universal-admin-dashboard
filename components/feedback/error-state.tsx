@@ -10,6 +10,7 @@ interface ErrorStateProps {
   description?: string
   onRetry?: () => void
   className?: string
+  headingLevel?: "h1" | "h2"
 }
 
 export function ErrorState({
@@ -17,7 +18,10 @@ export function ErrorState({
   description = "This view could not load. Try again, or return to the dashboard.",
   onRetry,
   className,
+  headingLevel = "h1",
 }: ErrorStateProps) {
+  const Heading = headingLevel
+
   return (
     <div
       role="alert"
@@ -33,9 +37,9 @@ export function ErrorState({
           strokeWidth={1.8}
         />
       </div>
-      <h1 className="mt-4 text-base font-semibold tracking-[-0.01em] text-foreground">
+      <Heading className="mt-4 text-base font-semibold tracking-[-0.01em] text-foreground">
         {title}
-      </h1>
+      </Heading>
       <p className="mt-1.5 max-w-md text-sm leading-6 text-muted-foreground">
         {description}
       </p>

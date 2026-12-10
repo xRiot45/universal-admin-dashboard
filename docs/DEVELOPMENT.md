@@ -241,6 +241,8 @@ Sudah terpasang:
 - cmdk.
 - Zod.
 - server-only.
+- Recharts 3.11.3.
+- react-is 19.3.1.
 - ESLint.
 - Prettier.
 - Vitest.
@@ -251,7 +253,7 @@ Pasang library berikut saat phase membutuhkan:
 
 ```bash
 bun add react-hook-form @hookform/resolvers
-bun add @tanstack/react-table recharts motion
+bun add @tanstack/react-table motion
 bun add -d @testing-library/react @testing-library/user-event \
     @testing-library/jest-dom jsdom @playwright/test
 ```
@@ -517,9 +519,38 @@ Preset:
 - Project Management.
 - CRM.
 
-Satu preset aktif dari `AppConfig.dashboardPreset`. Tidak ada route per preset. Settings hanya preview.
+Default preset berasal dari `AppConfig.dashboardPreset`. Dashboard menyediakan preview selector yang disimpan di localStorage `uad-dashboard-preset-v1`. Tidak ada route per preset.
 
 Jangan menaruh business logic dashboard di page component.
+
+### 8.4. Dashboard Runtime
+
+Alur:
+
+```text
+DashboardPreset
+  -> DashboardService
+  -> DashboardRepository
+  -> DashboardFixture
+  -> DashboardSnapshot
+  -> DashboardWidgetView
+```
+
+Ketentuan:
+
+- Dashboard data berada di `features/dashboard`.
+- Fixture deterministik 180 hari berada di `infrastructure/mock/datasets/dashboard.mock.ts`.
+- Fixture tidak masuk MockDatabase dan tidak disimpan ke localStorage.
+- Date range `7/14/30/90` adalah state React, bukan persistence.
+- Preset switch mereset range ke `defaultRange` preset.
+- Summary chart dan KPI memakai perbandingan periode sebelumnya.
+- Chart memakai Recharts 3 dan `ResponsiveContainer`.
+- Palette chart mengikuti theme preset melalui token `--chart-*`.
+- Quick actions memakai module registry dan permission user.
+- QA state: `/dashboard?state=empty` dan `/dashboard?state=error`.
+- `?state` bukan fitur end user.
+
+Jangan mengimpor `dashboard.mock.ts` langsung dari component.
 
 ---
 

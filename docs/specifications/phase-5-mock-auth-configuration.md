@@ -43,6 +43,7 @@ Dokumen ini adalah spesifikasi teknis Phase 5. Implementasi tidak boleh menyimpa
 23. Documentation Updates
 24. Risks & Trade-offs
 25. Implementation Notes
+26. Phase 6 Integration Note
 
 ---
 
@@ -1555,5 +1556,20 @@ Implementasi Phase 5 selesai dan diverifikasi.
 - Browser QA mencakup 5 akun, 9 auth route, session expiry, invalid session, safe next, direct access denied, 320/390/768/1024/1440, light/dark, dan console error check.
 
 **Verifikasi:** format, lint, typecheck, 136 unit/integration test, production build, dan browser QA lulus.
+
+---
+
+## 26. Phase 6 Integration Note
+
+Phase 6 mengubah preset contract yang diperkenalkan Phase 5:
+
+- `defaultDateRange: string` diganti `defaultRange: 7 | 14 | 30 | 90`.
+- `DashboardWidgetConfig` mendapat `description?`.
+- `DashboardPreset` mendapat `metrics`, `charts`, `recordView?`, dan `quickActions?`.
+- General Business mendapat widget keenam `quick-actions`.
+- Preset preview memakai localStorage `uad-dashboard-preset-v1`.
+- Recharts 3.11.3 dan `react-is` 19.3.1 ditambahkan.
+
+Phase 5 auth, session, permission, guard, dan navigation tidak berubah.
 
 **Status spec:** Implemented - Verified.

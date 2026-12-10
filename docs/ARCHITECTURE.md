@@ -2,16 +2,16 @@
 
 **Universal Admin Dashboard — Software Architecture**
 
-| Metadata            | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dokumen             | Software Architecture Specification                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| Produk              | Universal Admin Dashboard                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| Versi dokumen       | 1.0.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| Versi produk        | 0.0.1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| Status              | Target Specification                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| Bahasa              | Indonesia                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| Terakhir diperbarui | 2026-12-08                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Dokumen terkait     | [PRD.md](./PRD.md), [DESIGN.md](./DESIGN.md), [DEVELOPMENT.md](./DEVELOPMENT.md), [COMPONENTS.md](./COMPONENTS.md), [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md), [phase-2-design-system.md](./specifications/phase-2-design-system.md), [phase-3-application-shell.md](./specifications/phase-3-application-shell.md), [phase-4-core-infrastructure.md](./specifications/phase-4-core-infrastructure.md), [phase-5-mock-auth-configuration.md](./specifications/phase-5-mock-auth-configuration.md) |
+| Metadata            | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dokumen             | Software Architecture Specification                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Produk              | Universal Admin Dashboard                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Versi dokumen       | 1.0.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Versi produk        | 0.0.1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Status              | Target Specification                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Bahasa              | Indonesia                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Terakhir diperbarui | 2026-12-08                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Dokumen terkait     | [PRD.md](./PRD.md), [DESIGN.md](./DESIGN.md), [DEVELOPMENT.md](./DEVELOPMENT.md), [COMPONENTS.md](./COMPONENTS.md), [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md), [phase-2-design-system.md](./specifications/phase-2-design-system.md), [phase-3-application-shell.md](./specifications/phase-3-application-shell.md), [phase-4-core-infrastructure.md](./specifications/phase-4-core-infrastructure.md), [phase-5-mock-auth-configuration.md](./specifications/phase-5-mock-auth-configuration.md), [phase-6-dashboard-system.md](./specifications/phase-6-dashboard-system.md) |
 
 Dokumen ini adalah sumber kebenaran untuk keputusan teknis: stack, struktur folder, layer, route, data, state, autentikasi, registry, theme, keamanan, testing, dan environment.
 
@@ -77,7 +77,7 @@ Seluruh implementasi harus mengikuti batas arsitektur di sini. Jika implementasi
 | Authentication        | Mock authentication                      |
 | Authorization         | Mock role & permission                   |
 | Module registration   | Configuration-driven registry            |
-| Dashboard presets     | Configuration-driven, satu preset aktif  |
+| Dashboard presets     | Configuration-driven, preview selector   |
 | Testing               | Vitest installed; RTL/Playwright planned |
 
 ### 1.3. Prinsip
@@ -209,6 +209,8 @@ Status dependency adalah bagian dari arsitektur. Jangan mengklaim library belum 
 | `zod`                         | ^4.6.7  | Runtime validation dan schema         |
 | `server-only`                 | ^0.0.1  | Guard module server-only              |
 | `tw-animate-css`              | ^1.4.0  | Animasi dasar shadcn                  |
+| `recharts`                    | ^3.11.3 | Dashboard chart                       |
+| `react-is`                    | 19.3.1  | Recharts React 19 peer dependency     |
 | `eslint`                      | ^10     | Linting                               |
 | `eslint-config-next`          | 16.4.6  | Aturan Next.js                        |
 | `prettier`                    | ^3.10.1 | Formatting                            |
@@ -224,7 +226,6 @@ Library berikut adalah target arsitektur. Pasang saat phase yang membutuhkan, la
 | `react-hook-form`             | Form state          | 4     |
 | `@hookform/resolvers`         | Integrasi RHF + Zod | 4     |
 | `@tanstack/react-table`       | Advanced data table | 9     |
-| `recharts`                    | Chart               | 6     |
 | `motion`                      | Animasi kompleks    | 10    |
 | `@testing-library/react`      | Component test      | 11    |
 | `@testing-library/user-event` | Interaction test    | 11    |
@@ -395,6 +396,7 @@ universal-admin-dashboard/
 ├── composition/
 │   ├── app.config.ts
 │   ├── auth.ts
+│   ├── dashboard.ts
 │   ├── container.ts
 │   ├── providers.tsx
 │   ├── registries/
@@ -426,7 +428,8 @@ universal-admin-dashboard/
 │       ├── phase-2-design-system.md
 │       ├── phase-3-application-shell.md
 │       ├── phase-4-core-infrastructure.md
-│       └── phase-5-mock-auth-configuration.md
+│       ├── phase-5-mock-auth-configuration.md
+│       └── phase-6-dashboard-system.md
 │
 ├── .env.example
 ├── .gitignore
@@ -1402,6 +1405,7 @@ File: `composition/presets/`.
 export interface DashboardWidgetConfig {
   widgetId: WidgetId
   title: string
+  description?: string
   size: "small" | "medium" | "large"
   order: number
   visible: boolean
@@ -1411,8 +1415,12 @@ export interface DashboardPreset {
   id: DashboardPresetId
   name: string
   description: string
-  defaultDateRange: string
+  defaultRange: 7 | 14 | 30 | 90
   widgets: DashboardWidgetConfig[]
+  metrics: DashboardMetricConfig[]
+  charts: DashboardPresetCharts
+  recordView?: DashboardRecordViewConfig
+  quickActions?: ModuleId[]
 }
 ```
 
@@ -1425,7 +1433,7 @@ Preset terdaftar:
 - `project-management`.
 - `crm`.
 
-Phase 5 hanya menyediakan definitions. Renderer dashboard menyusul Phase 6.
+Phase 5 menyediakan definitions. Phase 6 menambahkan renderer, data, preset selector, dan date range.
 
 ### 11.6. WidgetDefinition
 
@@ -1443,7 +1451,30 @@ export interface WidgetDefinition {
 
 10 widget generik terdaftar: metric, line, area, bar, donut, activity, table, progress, actions, deadline. Konfigurasi widget dan implementasi widget dipisahkan. Renderer memakai mapping kind terkontrol. Jangan merender komponen dari string yang tidak tervalidasi.
 
-### 11.7. Registry Rules
+### 11.7. Dashboard Runtime
+
+```text
+DashboardPreset
+  -> DashboardService
+  -> DashboardRepository
+  -> DashboardFixture
+  -> DashboardSnapshot
+  -> DashboardWidgetView[]
+```
+
+Ketentuan:
+
+- Data dashboard memakai read model mandiri di `features/dashboard`.
+- Fixture deterministik 180 hari berada di `infrastructure/mock/datasets/dashboard.mock.ts`.
+- Fixture tidak masuk `MockDatabase` dan tidak dipersistensikan.
+- Preset selector menyimpan preview ID di localStorage `uad-dashboard-preset-v1`.
+- `APP_CONFIG.dashboardPreset` tetap menjadi default deployment.
+- Date range `7/14/30/90` disimpan sebagai state, bukan localStorage.
+- Perbandingan memakai periode sebelumnya dengan panjang sama.
+- Chart memakai Recharts dan palette CSS mengikuti theme preset.
+- Query `?state=empty` dan `?state=error` hanya untuk QA.
+
+### 11.8. Registry Rules
 
 - Gunakan typed configuration.
 - Validasi konfigurasi.

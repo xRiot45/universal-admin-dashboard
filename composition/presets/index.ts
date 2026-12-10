@@ -7,8 +7,11 @@ import { projectManagementPreset } from "./project-management.preset"
 import { saasPreset } from "./saas.preset"
 
 export type {
+  DashboardChartMetricConfig,
   DashboardPreset,
+  DashboardPresetCharts,
   DashboardPresetId,
+  DashboardRecordViewConfig,
   DashboardWidgetConfig,
 } from "./preset.types"
 export { createDashboardPreset } from "./create-preset"

@@ -33,28 +33,28 @@ Jangan menyalin daftar phase ke dokumen lain. Dokumen lain merujuk ke sini.
 
 ### 1.1. Repository
 
-| Item                      | Status                           |
-| ------------------------- | -------------------------------- |
-| Next.js 16.4.6            | Installed                        |
-| React 19.3.1              | Installed                        |
-| TypeScript strict         | Installed                        |
-| Tailwind CSS 4            | Installed                        |
-| shadcn 4 + Base UI        | Installed                        |
-| Bun + `bun.lock`          | Installed                        |
-| Root-level structure      | Installed                        |
-| Button component          | Installed                        |
-| ThemeProvider             | Installed                        |
-| Design system preview `/` | Moved to `/design-system`        |
-| App shell                 | Installed                        |
-| Shell routes              | Installed — placeholder pages    |
-| Feature modules           | Planned                          |
-| Data layer                | Installed - mock foundation      |
-| Mock data                 | Installed - 4 core domains       |
-| Mock auth                 | Installed - 5 demo accounts      |
-| Tests                     | Installed - 136 unit/integration |
-| `.env.example`            | Installed                        |
-| `packageManager` field    | Installed                        |
-| README                    | Installed — rewritten            |
+| Item                      | Status                               |
+| ------------------------- | ------------------------------------ |
+| Next.js 16.4.6            | Installed                            |
+| React 19.3.1              | Installed                            |
+| TypeScript strict         | Installed                            |
+| Tailwind CSS 4            | Installed                            |
+| shadcn 4 + Base UI        | Installed                            |
+| Bun + `bun.lock`          | Installed                            |
+| Root-level structure      | Installed                            |
+| Button component          | Installed                            |
+| ThemeProvider             | Installed                            |
+| Design system preview `/` | Moved to `/design-system`            |
+| App shell                 | Installed                            |
+| Shell routes              | Installed — dashboard + placeholders |
+| Feature modules           | Dashboard installed; others planned  |
+| Data layer                | Installed - mock foundation          |
+| Mock data                 | Installed - 4 core domains           |
+| Mock auth                 | Installed - 5 demo accounts          |
+| Tests                     | Installed - 161 unit/integration     |
+| `.env.example`            | Installed                            |
+| `packageManager` field    | Installed                            |
+| README                    | Installed — rewritten                |
 
 ### 1.2. Documentation
 
@@ -80,13 +80,14 @@ Installed:
 - `lucide-react`, `next-themes`, `tw-animate-css`.
 - `zustand`, `sonner`, `cmdk`.
 - `zod`, `server-only`.
+- `recharts`, `react-is`.
 - `eslint`, `eslint-config-next`, `prettier`, `prettier-plugin-tailwindcss`.
 - `vitest`.
 
 Planned:
 
 - `react-hook-form`, `@hookform/resolvers`.
-- `@tanstack/react-table`, `recharts`, `motion`.
+- `@tanstack/react-table`, `motion`.
 - `@testing-library/*`, `jsdom`, `@playwright/test`.
 
 Optional future:
@@ -334,40 +335,44 @@ Tasks:
 
 ### Phase 6 — Dashboard System
 
-**Status:** Planned
+**Status:** Implemented — Verified
 
 **Goal:** Widget, chart, preset, dan date range.
 
+**Spec:** [phase-6-dashboard-system.md](./specifications/phase-6-dashboard-system.md)
+
 Tasks:
 
-- [ ] Dashboard overview.
-- [ ] Widget grid.
-- [ ] KPI card.
-- [ ] Chart card.
-- [ ] Line/area/bar/donut chart.
-- [ ] Activity feed.
-- [ ] Recent transactions.
-- [ ] Progress widget.
-- [ ] Quick action widget.
-- [ ] Date range filter.
-- [ ] Comparison period.
-- [ ] 6 preset configuration.
-- [ ] Preset preview.
-- [ ] Mock analytics data.
-- [ ] Loading/empty/error state.
+- [x] Dashboard overview.
+- [x] Widget grid.
+- [x] KPI card.
+- [x] Chart card.
+- [x] Line/area/bar/donut chart.
+- [x] Activity feed.
+- [x] Recent transactions.
+- [x] Progress widget.
+- [x] Quick action widget.
+- [x] Date range filter.
+- [x] Comparison period.
+- [x] 6 preset configuration.
+- [x] Preset preview.
+- [x] Mock analytics data.
+- [x] Loading/empty/error state.
 
 **Deliverable:** Dashboard configurable.
 
 **Dependency:** Phase 4, Phase 5.
 
+**Verification:** 161 unit/integration test, format, lint, typecheck, production build, browser QA 6 preset, 4 range, 5 akun, light/dark, empty/error, responsive 320-1440, no console error.
+
 **Acceptance:**
 
-- [ ] Preset aktif dari konfigurasi.
-- [ ] Widget memakai mock data.
-- [ ] Chart responsive.
-- [ ] Date filter berfungsi.
-- [ ] Empty/error state tersedia.
-- [ ] Tidak ada route per preset.
+- [x] Preset aktif dari konfigurasi.
+- [x] Widget memakai mock data.
+- [x] Chart responsive.
+- [x] Date filter berfungsi.
+- [x] Empty/error state tersedia.
+- [x] Tidak ada route per preset.
 
 ---
 
@@ -560,7 +565,7 @@ Tasks:
 | Module              | Route                       | Status      | Phase |
 | ------------------- | --------------------------- | ----------- | ----- |
 | Auth                | `/login`, `/register`, dst. | Installed   | 5     |
-| Dashboard           | `/dashboard`                | Placeholder | 6     |
+| Dashboard           | `/dashboard`                | Installed   | 6     |
 | Analytics           | `/analytics`                | Placeholder | 8     |
 | Users               | `/users`                    | Placeholder | 7     |
 | Roles & Permissions | `/roles`                    | Placeholder | 7     |
@@ -584,12 +589,12 @@ Prioritas tinggi:
 - [ ] Modul fitur masih placeholder.
 - [x] Data layer mock untuk 4 domain inti sudah ada.
 - [x] Mock data deterministic sudah ada.
-- [ ] Auth mock belum ada.
+- [x] Auth mock sudah ada.
 - [x] Registry navigasi sudah ada.
 
 Prioritas menengah:
 
-- [ ] Chart palette preset.
+- [x] Chart palette preset.
 - [ ] Surface/sidebar/typography selectors.
 - [x] Error page dan loading state shell.
 - [ ] Not-found page.
@@ -646,3 +651,4 @@ Prioritas rendah:
 | 2026-12-08 | Review Phase 3. Perbaiki posisi tombol close Sheet, reset query command palette setelah `Ctrl/Cmd+K`, lebar NotificationMenu di 320px, dan focus ring input command palette.                                                                                                                                                      |
 | 2026-12-09 | Phase 4 selesai. Shared data contracts, `AppError`, query helpers, env server/client, permission catalog, 4 domain feature contracts, central mock database, deterministic fixtures, repository/service layer, persistence adapter memory/localStorage, reset, composition provider, dan 99 unit/integration test.                |
 | 2026-12-09 | Phase 5 selesai. Mock auth 5 akun, session 8 jam, 9 auth route, permission helpers, auth/module guards, safe next, session-aware navigation dan UserMenu, `Role.key`, 23 permission, module/navigation/widget registry, 6 preset, AppConfig, dan 136 unit/integration test.                                                       |
+| 2026-12-10 | Phase 6 selesai. Dashboard read model deterministik 180 hari, 6 preset, 10 widget, KPI primary/secondary, Recharts line/area/bar/donut, preset preview localStorage, date range 7/14/30/90, comparison period, quick actions permission-aware, chart palette per theme, QA empty/error, dan 161 unit/integration test.            |

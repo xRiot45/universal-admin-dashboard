@@ -833,7 +833,26 @@ Dashboard preset menentukan:
 - Size.
 - Default date range.
 
-Preset aktif dipilih melalui konfigurasi, bukan route. Perubahan layout pengguna, jika diimplementasikan, dikelola melalui dashboard configuration, bukan hardcoded per halaman.
+Default preset berasal dari `AppConfig.dashboardPreset`. Dashboard menyediakan preview selector yang disimpan di localStorage `uad-dashboard-preset-v1`. Tidak ada route per preset dan tidak ada editor urutan atau visibility pada Phase 6.
+
+Perubahan layout pengguna, jika diimplementasikan, dikelola melalui dashboard configuration, bukan hardcoded per halaman.
+
+### 8.5. Phase 6 Dashboard Direction
+
+Arah visual: **executive operations**.
+
+- Data-first, bukan landing page.
+- Satu focal point: primary metric surface lebar berisi 1 KPI utama dan 3 KPI pendukung.
+- Grid 12 kolom desktop, 2 kolom tablet, 1 kolom mobile.
+- Tinggi widget bervariasi, tetapi surface dalam satu baris tetap sejajar.
+- Surface memakai border tipis, radius token, shadow minimal.
+- Chart memakai Recharts dan palette yang mengikuti theme preset.
+- Quick actions berupa control panel ringkas, bukan card grid landing page.
+- Tidak memakai gradient dekoratif, blob, glassmorphism, glow, atau ilustrasi generik.
+- `Demo data` badge adalah label fungsional.
+- Warna accent hanya pada primary metric, chart 1, link aktif, dan focus.
+- Dark mode tetap terbaca.
+- Chart animation dimatikan. Motion hanya hover, press, dan focus.
 
 ---
 
@@ -886,7 +905,18 @@ Lima token:
 }
 ```
 
-Saat ini token terpasang dengan nilai neutral. Palette preset dan custom palette direncanakan.
+Phase 6 memasang palette per theme preset:
+
+| Theme            | Chart 1             | Chart 2 | Chart 3 | Chart 4 | Chart 5 |
+| ---------------- | ------------------- | ------- | ------- | ------- | ------- |
+| default          | primary ink         | slate   | amber   | teal    | rose    |
+| modern-blue      | primary blue        | cyan    | amber   | emerald | rose    |
+| violet-saas      | primary violet      | indigo  | pink    | teal    | amber   |
+| emerald-business | primary emerald     | teal    | amber   | sky     | rose    |
+| neutral-minimal  | primary charcoal    | slate   | olive   | clay    | sand    |
+| high-contrast    | primary black/white | red     | blue    | green   | purple  |
+
+Chart 1 mengikuti `var(--primary)`. Chart 2 sampai 5 memakai token `--chart-2..5` dengan varian light/dark. Custom chart palette selector belum tersedia sampai Phase 7.
 
 Palette harus dapat dibedakan di light dan dark theme.
 

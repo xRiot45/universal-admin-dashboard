@@ -2,7 +2,7 @@
 
 Reusable, modular, backend-agnostic admin dashboard foundation built with Next.js 16, React 19, TypeScript, Tailwind CSS 4, and shadcn/ui 4 on Base UI.
 
-> **Status:** Phase 5 Mock Auth & Configuration selesai. Dokumentasi di `docs/` adalah spesifikasi target. Status implementasi ada di [IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md). Repo berisi theme system, 25 primitive/utility UI, app shell dengan 4 mode sidebar, command palette, mock auth 5 akun, 9 auth route, permission-aware navigation, mock data foundation, module/navigation/widget registry, 6 dashboard preset, dan AppConfig. Modul fitur dashboard, user, role, settings, analytics, reports, files, billing, audit, support, notifications, dan API backend belum diimplementasikan.
+> **Status:** Phase 6 Dashboard System selesai. Dokumentasi di `docs/` adalah spesifikasi target. Status implementasi ada di [IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md). Repo berisi theme system, 25 primitive/utility UI, app shell dengan 4 mode sidebar, command palette, mock auth 5 akun, 9 auth route, permission-aware navigation, dashboard 6 preset dengan Recharts, mock data foundation, module/navigation/widget registry, dan AppConfig. Modul user, role, settings, analytics, reports, files, billing, audit, support, notifications, dan API backend belum diimplementasikan.
 
 ## Overview
 
@@ -27,7 +27,8 @@ Tujuan utama: **Build Once, Reuse Everywhere.**
 | Validation      | Zod                                                 |
 | Server guard    | server-only                                         |
 | Package manager | Bun 1.4.0                                           |
-| Planned data/UI | React Hook Form, TanStack Table, Recharts, Motion   |
+| Charts          | Recharts 3.11.3 + `react-is` 19.3.1                 |
+| Planned data/UI | React Hook Form, TanStack Table, Motion             |
 | Testing         | Vitest unit/integration; RTL dan Playwright planned |
 
 Detail status dependency: [ARCHITECTURE.md](./docs/ARCHITECTURE.md) §3.
@@ -50,15 +51,15 @@ Buka `http://localhost:3000`. `/` redirect ke `/dashboard`, lalu auth guard meng
 
 ## Current Routes
 
-| Route                                                                     | Isi                                         |
-| ------------------------------------------------------------------------- | ------------------------------------------- |
-| `/login`, `/register`, `/forgot-password`, `/reset-password`              | Auth page                                   |
-| `/verify-email`, `/two-factor`                                            | Auth simulation                             |
-| `/session-expired`, `/unauthorized`, `/access-denied`                     | Auth state page                             |
-| `/dashboard`                                                              | Placeholder Phase 6, butuh `dashboard.read` |
-| `/users`, `/roles`, `/notifications`, `/settings`                         | Placeholder Phase 7                         |
-| `/analytics`, `/reports`, `/files`, `/billing`, `/audit-logs`, `/support` | Placeholder Phase 8                         |
-| `/design-system`                                                          | Preview Phase 2, tanpa auth guard           |
+| Route                                                                     | Isi                                        |
+| ------------------------------------------------------------------------- | ------------------------------------------ |
+| `/login`, `/register`, `/forgot-password`, `/reset-password`              | Auth page                                  |
+| `/verify-email`, `/two-factor`                                            | Auth simulation                            |
+| `/session-expired`, `/unauthorized`, `/access-denied`                     | Auth state page                            |
+| `/dashboard`                                                              | Dashboard 6 preset, butuh `dashboard.read` |
+| `/users`, `/roles`, `/notifications`, `/settings`                         | Placeholder Phase 7                        |
+| `/analytics`, `/reports`, `/files`, `/billing`, `/audit-logs`, `/support` | Placeholder Phase 8                        |
+| `/design-system`                                                          | Preview Phase 2, tanpa auth guard          |
 
 Route dashboard memakai `AuthGuard` dan `ModuleAccessGuard`. Item sidebar dan command palette difilter berdasarkan module enabled dan permission. Hanya login/logout yang nyata; delapan auth page lain mensimulasikan flow tanpa email, akun baru, atau perubahan password.
 
@@ -116,6 +117,7 @@ Struktur lengkap: [ARCHITECTURE.md](./docs/ARCHITECTURE.md) §4.
 | [phase-3-application-shell.md](./docs/specifications/phase-3-application-shell.md)             | Spesifikasi teknis Phase 3                 |
 | [phase-4-core-infrastructure.md](./docs/specifications/phase-4-core-infrastructure.md)         | Spesifikasi teknis Phase 4                 |
 | [phase-5-mock-auth-configuration.md](./docs/specifications/phase-5-mock-auth-configuration.md) | Spesifikasi teknis Phase 5                 |
+| [phase-6-dashboard-system.md](./docs/specifications/phase-6-dashboard-system.md)               | Spesifikasi teknis Phase 6                 |
 
 ## Configuration
 
@@ -163,11 +165,11 @@ Komponen masuk ke `components/ui`. Proyek memakai Base UI, bukan Radix. Ikuti AP
 - Mock data foundation tersedia untuk users, roles, notifications, dan audit logs.
 - Mock auth, 9 auth route, session, permission helpers, route guards, dan permission-aware navigation tersedia.
 - Module/navigation/widget registry, 6 preset definition, dan AppConfig tersedia tanpa dashboard renderer.
-- Dashboard dan modul fitur masih placeholder sampai Phase 6-8.
+- Dashboard sudah berjalan. Modul users, roles, settings, notifications, analytics, reports, files, billing, audit logs, dan support masih placeholder sampai Phase 7-8.
 - API repository, HTTP client, dan analytics/reports/files/billing/support contracts belum ada.
 - Register, reset password, verify email, dan two-factor belum mengirim email atau mengubah data.
 - Vitest tersedia; RTL dan E2E belum.
 - `/` redirect ke `/dashboard`; `/design-system` tetap dapat dibuka tanpa login.
-- Chart, advanced table, RHF, dan Motion masih planned.
+- Advanced table, RHF, dan Motion masih planned. Chart memakai Recharts.
 
 Detail: [IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md) §4.
