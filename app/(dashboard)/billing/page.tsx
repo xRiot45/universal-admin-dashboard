@@ -1,11 +1,11 @@
 import type { Metadata } from "next"
 
-import { ModulePlaceholder } from "@/components/layout/module-placeholder"
+import { BillingPage } from "@/features/billing"
 
 export const metadata: Metadata = {
   title: "Billing | Universal Admin Dashboard",
 }
 
-export default function BillingPage() {
-  return <ModulePlaceholder moduleId="billing" />
+export default function BillingRoutePage() {
+  return <BillingPage />
 }

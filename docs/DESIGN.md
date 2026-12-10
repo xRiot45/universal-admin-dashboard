@@ -1124,6 +1124,17 @@ Jenis:
 
 Toast bukan satu-satunya tempat untuk informasi penting yang harus tetap tersedia.
 
+### 10.10. Phase 8 Advanced Modules
+
+- Analytics memakai KPI grid, chart card, dan breakdown table. Preset aktif terpisah dari Dashboard.
+- Reports memakai DataTable untuk list dan tabel dinamis di detail. CSV adalah aksi utama; PDF ditampilkan disabled.
+- Files memakai folder tree desktop dan Sheet mobile, grid 2 kolom di 320/390, list DataTable, serta detail Sheet.
+- Billing memakai tab link dengan query `?tab=`, current plan card, usage meters, invoice detail dialog, dan plan comparison dialog.
+- Audit Logs memakai DataTable padat dan detail Sheet. IP selalu diberi label mock.
+- Support memakai ticket queue, timeline pesan, status control, FAQ `<details>`, dan feedback dialog.
+- Status, priority, dan category selalu memakai teks + badge; warna bukan satu-satunya sinyal.
+- File upload dan plan/payment dialogs menjelaskan batas demo secara eksplisit.
+
 ---
 
 ## 11. Interaction & Motion

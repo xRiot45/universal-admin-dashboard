@@ -33,28 +33,28 @@ Jangan menyalin daftar phase ke dokumen lain. Dokumen lain merujuk ke sini.
 
 ### 1.1. Repository
 
-| Item                      | Status                               |
-| ------------------------- | ------------------------------------ |
-| Next.js 16.4.6            | Installed                            |
-| React 19.3.1              | Installed                            |
-| TypeScript strict         | Installed                            |
-| Tailwind CSS 4            | Installed                            |
-| shadcn 4 + Base UI        | Installed                            |
-| Bun + `bun.lock`          | Installed                            |
-| Root-level structure      | Installed                            |
-| Button component          | Installed                            |
-| ThemeProvider             | Installed                            |
-| Design system preview `/` | Moved to `/design-system`            |
-| App shell                 | Installed                            |
-| Shell routes              | Installed — dashboard + placeholders |
-| Feature modules           | Dashboard + Core Modules installed   |
-| Data layer                | Installed - mock foundation          |
-| Mock data                 | Installed - 4 core domains           |
-| Mock auth                 | Installed - 5 demo accounts          |
-| Tests                     | Installed - 221 unit/integration     |
-| `.env.example`            | Installed                            |
-| `packageManager` field    | Installed                            |
-| README                    | Installed — rewritten                |
+| Item                      | Status                                    |
+| ------------------------- | ----------------------------------------- |
+| Next.js 16.4.6            | Installed                                 |
+| React 19.3.1              | Installed                                 |
+| TypeScript strict         | Installed                                 |
+| Tailwind CSS 4            | Installed                                 |
+| shadcn 4 + Base UI        | Installed                                 |
+| Bun + `bun.lock`          | Installed                                 |
+| Root-level structure      | Installed                                 |
+| Button component          | Installed                                 |
+| ThemeProvider             | Installed                                 |
+| Design system preview `/` | Moved to `/design-system`                 |
+| App shell                 | Installed                                 |
+| Shell routes              | Installed — dashboard + placeholders      |
+| Feature modules           | All dashboard and module routes installed |
+| Data layer                | Installed - mock foundation               |
+| Mock data                 | Installed - 4 core domains                |
+| Mock auth                 | Installed - 5 demo accounts               |
+| Tests                     | Installed - 262 unit/integration          |
+| `.env.example`            | Installed                                 |
+| `packageManager` field    | Installed                                 |
+| README                    | Installed — rewritten                     |
 
 ### 1.2. Documentation
 
@@ -423,23 +423,25 @@ Tasks:
 
 ### Phase 8 — Advanced Modules
 
-**Status:** Planned
+**Status:** Done
 
 **Goal:** Modul administrasi lanjutan.
 
+**Spec:** [phase-8-advanced-modules.md](./specifications/phase-8-advanced-modules.md)
+
 Tasks:
 
-- [ ] `features/analytics`.
-- [ ] `features/reports`.
-- [ ] Report list/detail/export UI.
-- [ ] `features/files`.
-- [ ] File grid/list/upload/preview/detail.
-- [ ] `features/billing`.
-- [ ] Billing tabs: overview, plans, invoices, payment methods.
-- [ ] `features/audit-logs`.
-- [ ] `features/support`.
-- [ ] Registry integration.
-- [ ] Loading/empty/error state.
+- [x] `features/analytics`.
+- [x] `features/reports`.
+- [x] Report list/detail/export UI.
+- [x] `features/files`.
+- [x] File grid/list/upload/preview/detail.
+- [x] `features/billing`.
+- [x] Billing tabs: overview, plans, invoices, payment methods.
+- [x] `features/audit-logs`.
+- [x] `features/support`.
+- [x] Registry integration.
+- [x] Loading/empty/error state.
 
 **Deliverable:** Modul lanjutan tersedia.
 
@@ -447,37 +449,39 @@ Tasks:
 
 **Acceptance:**
 
-- [ ] Semua route modul berfungsi.
-- [ ] Mock data konsisten.
-- [ ] Export CSV UI berfungsi.
-- [ ] File upload/preview simulasi.
-- [ ] Billing tanpa payment nyata.
-- [ ] Audit log filter.
-- [ ] Support ticket detail.
+- [x] Semua route modul berfungsi.
+- [x] Mock data konsisten.
+- [x] Export CSV UI berfungsi.
+- [x] File upload/preview simulasi.
+- [x] Billing tanpa payment nyata.
+- [x] Audit log filter.
+- [x] Support ticket detail.
+
+**Verification:** 262 unit/integration test, format, lint, typecheck, production build, browser QA 5 akun, analytics preset/range, reports CSV, files upload/preview/delete, billing tabs/dialogs, audit filters/IP/detail, support create/reply/status/feedback, responsive 320-1440, light/dark, no console error.
 
 ---
 
 ### Phase 9 — Data Experience
 
-**Status:** Planned
+**Status:** Partial
 
 **Goal:** Advanced table, filter, form, dan data interaction reusable.
 
 Tasks:
 
-- [ ] Install TanStack Table.
-- [ ] `DataTable` reusable.
+- [x] Install TanStack Table.
+- [x] `DataTable` reusable.
 - [ ] Client-side mode.
-- [ ] Server-side mode.
+- [x] Server-side mode.
 - [ ] Sorting multi-column.
 - [ ] Column visibility/resizing/reordering.
-- [ ] Row selection.
-- [ ] Bulk action bar.
+- [x] Row selection.
+- [x] Bulk action bar.
 - [ ] Faceted filter.
-- [ ] Pagination.
-- [ ] CSV export.
-- [ ] Mobile strategy.
-- [ ] Form primitives RHF + Zod.
+- [x] Pagination.
+- [x] CSV export.
+- [x] Mobile strategy.
+- [x] Form primitives RHF + Zod.
 - [ ] Import UI.
 - [ ] Table state documentation.
 
@@ -567,21 +571,21 @@ Tasks:
 
 ## 3. Module Status Matrix
 
-| Module              | Route                       | Status      | Phase |
-| ------------------- | --------------------------- | ----------- | ----- |
-| Auth                | `/login`, `/register`, dst. | Installed   | 5     |
-| Dashboard           | `/dashboard`                | Installed   | 6     |
-| Analytics           | `/analytics`                | Placeholder | 8     |
-| Users               | `/users`                    | Placeholder | 7     |
-| Roles & Permissions | `/roles`                    | Placeholder | 7     |
-| Profile             | `/settings/profile`         | Planned     | 7     |
-| Settings            | `/settings/*`               | Placeholder | 7     |
-| Notifications       | `/notifications`            | Placeholder | 7     |
-| Reports             | `/reports`                  | Placeholder | 8     |
-| Files               | `/files`                    | Placeholder | 8     |
-| Billing             | `/billing`                  | Placeholder | 8     |
-| Audit Logs          | `/audit-logs`               | Placeholder | 8     |
-| Support             | `/support`                  | Placeholder | 8     |
+| Module              | Route                       | Status    | Phase |
+| ------------------- | --------------------------- | --------- | ----- |
+| Auth                | `/login`, `/register`, dst. | Installed | 5     |
+| Dashboard           | `/dashboard`                | Installed | 6     |
+| Analytics           | `/analytics`                | Installed | 8     |
+| Users               | `/users`                    | Installed | 7     |
+| Roles & Permissions | `/roles`                    | Installed | 7     |
+| Profile             | `/settings/profile`         | Installed | 7     |
+| Settings            | `/settings/*`               | Installed | 7     |
+| Notifications       | `/notifications`            | Installed | 7     |
+| Reports             | `/reports`                  | Installed | 8     |
+| Files               | `/files`                    | Installed | 8     |
+| Billing             | `/billing`                  | Installed | 8     |
+| Audit Logs          | `/audit-logs`               | Installed | 8     |
+| Support             | `/support`                  | Installed | 8     |
 
 ---
 
@@ -591,8 +595,8 @@ Prioritas tinggi:
 
 - [x] App shell sudah ada.
 - [x] Route top-level sudah ada.
-- [ ] Modul fitur masih placeholder.
-- [x] Data layer mock untuk 4 domain inti sudah ada.
+- [x] Modul fitur sudah terisi.
+- [x] Data layer mock untuk 4 domain inti dan advanced modules sudah ada.
 - [x] Mock data deterministic sudah ada.
 - [x] Auth mock sudah ada.
 - [x] Registry navigasi sudah ada.
@@ -658,3 +662,4 @@ Prioritas rendah:
 | 2026-12-09 | Phase 5 selesai. Mock auth 5 akun, session 8 jam, 9 auth route, permission helpers, auth/module guards, safe next, session-aware navigation dan UserMenu, `Role.key`, 23 permission, module/navigation/widget registry, 6 preset, AppConfig, dan 136 unit/integration test.                                                               |
 | 2026-12-10 | Phase 6 selesai. Dashboard read model deterministik 180 hari, 6 preset, 10 widget, KPI primary/secondary, Recharts line/area/bar/donut, preset preview localStorage, date range 7/14/30/90, comparison period, quick actions permission-aware, chart palette per theme, QA empty/error, dan 165 unit/integration test.                    |
 | 2026-12-10 | Phase 7 selesai. DataTable TanStack Table 9 server-side dan form RHF/Zod, CRUD users + bulk status, custom role key `custom_<slug>`, permission matrix, profile dan session sync, settings localStorage, notification center/preferences/menu, audit + actor receipt notification, permission route guard, dan 221 unit/integration test. |
+| 2026-12-10 | Phase 8 selesai. Analytics preset-aware, reports + CSV/PDF interface, files nested folders + metadata upload/preview, billing tabs + simulation dialogs, audit filters/IP/detail, support ticket create/reply/status/feedback, support permissions, files/support MockDatabase contracts, dan 262 unit/integration test.                  |

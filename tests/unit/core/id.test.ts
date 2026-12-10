@@ -9,11 +9,17 @@ function createSnapshot(): MockDatabaseSnapshot {
     roles: [],
     notifications: [],
     auditLogs: [],
+    files: [],
+    supportTickets: [],
+    supportMessages: [],
     sequences: {
       users: 0,
       roles: 0,
       notifications: 0,
       auditLogs: 0,
+      files: 0,
+      supportTickets: 0,
+      supportMessages: 0,
     },
   }
 }

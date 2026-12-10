@@ -10,6 +10,12 @@ import { NotificationPreferenceService } from "@/features/notifications/services
 import { AuditLogService } from "@/features/audit-logs/services/audit-log.service"
 import { ProfileService } from "@/features/profile/services/profile.service"
 import { SettingsService } from "@/features/settings/services/settings.service"
+import { AnalyticsService } from "@/features/analytics/services/analytics.service"
+import { ReportService } from "@/features/reports/services/report.service"
+import { FileService } from "@/features/files/services/file.service"
+import { BillingService } from "@/features/billing/services/billing.service"
+import { SupportService } from "@/features/support/services/support.service"
+import { createDashboardService } from "@/composition/dashboard"
 import { createSettingsService } from "@/composition/settings"
 import { LocalStorageNotificationPreferences } from "@/infrastructure/notifications/local-storage-notification-preferences"
 
@@ -22,6 +28,10 @@ import { MockUserRepository } from "@/infrastructure/repositories/mock/user.mock
 import { MockRoleRepository } from "@/infrastructure/repositories/mock/role.mock-repository"
 import { MockNotificationRepository } from "@/infrastructure/repositories/mock/notification.mock-repository"
 import { MockAuditLogRepository } from "@/infrastructure/repositories/mock/audit-log.mock-repository"
+import { MockFileRepository } from "@/infrastructure/repositories/mock/file.mock-repository"
+import { MockReportRepository } from "@/infrastructure/repositories/mock/report.mock-repository"
+import { MockBillingRepository } from "@/infrastructure/repositories/mock/billing.mock-repository"
+import { MockSupportRepository } from "@/infrastructure/repositories/mock/support.mock-repository"
 
 export interface CreateAppContainerOptions {
   dataSource: DataSource
@@ -37,6 +47,11 @@ export interface AppServices {
   auditLogs: AuditLogService
   profile: ProfileService
   settings: SettingsService
+  analytics: AnalyticsService
+  reports: ReportService
+  files: FileService
+  billing: BillingService
+  support: SupportService
 }
 
 export interface AppContainer {
@@ -72,6 +87,8 @@ export function createAppContainer({
   const roleRepository = new MockRoleRepository(database)
   const notificationRepository = new MockNotificationRepository(database)
   const auditLogRepository = new MockAuditLogRepository(database)
+  const fileRepository = new MockFileRepository(database)
+  const supportRepository = new MockSupportRepository(database)
 
   const userService = new UserService(
     userRepository,
@@ -96,6 +113,15 @@ export function createAppContainer({
     auditLogs: new AuditLogService(auditLogRepository),
     profile: new ProfileService(userService, roleService),
     settings: createSettingsService(auditLogRepository),
+    analytics: new AnalyticsService(createDashboardService()),
+    reports: new ReportService(new MockReportRepository()),
+    files: new FileService(fileRepository, auditLogRepository),
+    billing: new BillingService(new MockBillingRepository()),
+    support: new SupportService(
+      supportRepository,
+      userRepository,
+      auditLogRepository
+    ),
   }
 
   return {

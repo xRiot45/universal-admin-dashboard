@@ -22,5 +22,6 @@ export const auditLogSchema = z.strictObject({
   entityId: z.string().min(1),
   summary: z.string().trim().min(1).max(240),
   metadata: z.record(z.string(), jsonValueSchema).optional(),
+  ipAddress: z.ipv4().optional(),
   createdAt: z.iso.datetime(),
 })

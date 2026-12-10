@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest"
 
 import { auditLogSchema } from "@/features/audit-logs/schemas/audit-log.schema"
+import { fileSchema } from "@/features/files/schemas/file.schema"
 import { notificationSchema } from "@/features/notifications/schemas/notification.schema"
 import { roleSchema } from "@/features/roles/schemas/role.schema"
+import {
+  supportMessageSchema,
+  supportTicketSchema,
+} from "@/features/support/schemas/support.schema"
 import { userSchema } from "@/features/users/schemas/user.schema"
 import { createInitialMockSnapshot } from "@/infrastructure/mock/fixtures"
 import { assertReferentialIntegrity } from "@/infrastructure/mock/store/referential-integrity"
@@ -15,11 +20,17 @@ describe("fixtures", () => {
     expect(snapshot.roles).toHaveLength(6)
     expect(snapshot.notifications).toHaveLength(30)
     expect(snapshot.auditLogs).toHaveLength(60)
+    expect(snapshot.files).toHaveLength(18)
+    expect(snapshot.supportTickets).toHaveLength(12)
+    expect(snapshot.supportMessages).toHaveLength(32)
     expect(snapshot.sequences).toEqual({
       users: 50,
       roles: 6,
       notifications: 30,
       auditLogs: 60,
+      files: 18,
+      supportTickets: 12,
+      supportMessages: 32,
     })
   })
 
@@ -35,6 +46,17 @@ describe("fixtures", () => {
     ).not.toThrow()
     expect(() =>
       snapshot.auditLogs.forEach((item) => auditLogSchema.parse(item))
+    ).not.toThrow()
+    expect(() =>
+      snapshot.files.forEach((item) => fileSchema.parse(item))
+    ).not.toThrow()
+    expect(() =>
+      snapshot.supportTickets.forEach((item) => supportTicketSchema.parse(item))
+    ).not.toThrow()
+    expect(() =>
+      snapshot.supportMessages.forEach((item) =>
+        supportMessageSchema.parse(item)
+      )
     ).not.toThrow()
   })
 

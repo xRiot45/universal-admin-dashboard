@@ -101,6 +101,16 @@ describe("navigation registry", () => {
       { label: "Settings" },
       { label: "General" },
     ])
+    expect(getBreadcrumbs("/reports/rpt_0001")).toEqual([
+      { label: "Analyze" },
+      { label: "Reports" },
+      { label: "Report details" },
+    ])
+    expect(getBreadcrumbs("/support/new")).toEqual([
+      { label: "Operate" },
+      { label: "Support" },
+      { label: "Create ticket" },
+    ])
     expect(getBreadcrumbs("/missing")).toEqual([])
   })
 

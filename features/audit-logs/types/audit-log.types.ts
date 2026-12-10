@@ -6,6 +6,7 @@ export interface AuditLog {
   entityId: string
   summary: string
   metadata?: Record<string, unknown>
+  ipAddress?: string
   createdAt: string
 }
 
@@ -25,4 +26,5 @@ export interface CreateAuditLogInput {
   entityId: string
   summary: string
   metadata?: Record<string, unknown>
+  ipAddress?: string
 }

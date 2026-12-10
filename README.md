@@ -2,7 +2,7 @@
 
 Reusable, modular, backend-agnostic admin dashboard foundation built with Next.js 16, React 19, TypeScript, Tailwind CSS 4, and shadcn/ui 4 on Base UI.
 
-> **Status:** Phase 7 Core Modules selesai. Dokumentasi di `docs/` adalah spesifikasi target. Status implementasi ada di [IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md). Repo berisi theme system, 25 primitive/utility UI, app shell dengan 4 mode sidebar, command palette, mock auth 5 akun, 9 auth route, permission-aware navigation, dashboard 6 preset dengan Recharts, CRUD users dan roles, permission matrix, profile dan session sync, workspace settings, notification center dan preferences, mock data foundation, module/navigation/widget registry, serta AppConfig. Modul analytics, reports, files, billing, audit, support, dan API backend belum diimplementasikan.
+> **Status:** Phase 8 Advanced Modules selesai. Dokumentasi di `docs/` adalah spesifikasi target. Status implementasi ada di [IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md). Repo berisi theme system, 25 primitive/utility UI, app shell dengan 4 mode sidebar, command palette, mock auth 5 akun, 9 auth route, permission-aware navigation, dashboard 6 preset dengan Recharts, CRUD users dan roles, permission matrix, profile dan session sync, workspace settings, notification center, analytics preset-aware, reports + CSV, files dengan nested folders, billing read-only, audit logs, support ticket queue, mock data foundation, module/navigation/widget registry, serta AppConfig. API backend belum diimplementasikan.
 
 ## Overview
 
@@ -53,19 +53,24 @@ Buka `http://localhost:3000`. `/` redirect ke `/dashboard`, lalu auth guard meng
 
 ## Current Routes
 
-| Route                                                                     | Isi                                        |
-| ------------------------------------------------------------------------- | ------------------------------------------ |
-| `/login`, `/register`, `/forgot-password`, `/reset-password`              | Auth page                                  |
-| `/verify-email`, `/two-factor`                                            | Auth simulation                            |
-| `/session-expired`, `/unauthorized`, `/access-denied`                     | Auth state page                            |
-| `/dashboard`                                                              | Dashboard 6 preset, butuh `dashboard.read` |
-| `/users`, `/users/new`, `/users/[id]`                                     | User CRUD, filter, bulk status             |
-| `/roles`, `/roles/new`, `/roles/[id]`                                     | Role CRUD dan permission matrix            |
-| `/notifications`                                                          | Notification center dan preferences        |
-| `/settings`, `/settings/general`, `/settings/appearance`                  | Workspace dan personal settings            |
-| `/settings/security`, `/settings/notifications`, `/settings/profile`      | Policy, defaults, dan profile              |
-| `/analytics`, `/reports`, `/files`, `/billing`, `/audit-logs`, `/support` | Placeholder Phase 8                        |
-| `/design-system`                                                          | Preview Phase 2, tanpa auth guard          |
+| Route                                                                | Isi                                        |
+| -------------------------------------------------------------------- | ------------------------------------------ |
+| `/login`, `/register`, `/forgot-password`, `/reset-password`         | Auth page                                  |
+| `/verify-email`, `/two-factor`                                       | Auth simulation                            |
+| `/session-expired`, `/unauthorized`, `/access-denied`                | Auth state page                            |
+| `/dashboard`                                                         | Dashboard 6 preset, butuh `dashboard.read` |
+| `/users`, `/users/new`, `/users/[id]`                                | User CRUD, filter, bulk status             |
+| `/roles`, `/roles/new`, `/roles/[id]`                                | Role CRUD dan permission matrix            |
+| `/notifications`                                                     | Notification center dan preferences        |
+| `/settings`, `/settings/general`, `/settings/appearance`             | Workspace dan personal settings            |
+| `/settings/security`, `/settings/notifications`, `/settings/profile` | Policy, defaults, dan profile              |
+| `/analytics`                                                         | Analytics preset-aware dan range           |
+| `/reports`, `/reports/[id]`                                          | Report list/detail dan CSV                 |
+| `/files`                                                             | Nested folders, upload metadata, preview   |
+| `/billing`                                                           | Plans, usage, invoices, payment methods    |
+| `/audit-logs`                                                        | Audit filter dan detail                    |
+| `/support`, `/support/new`, `/support/[id]`                          | Ticket queue, create, detail               |
+| `/design-system`                                                     | Preview Phase 2, tanpa auth guard          |
 
 Route dashboard memakai `AuthGuard` dan `ModuleAccessGuard`. Item sidebar dan command palette difilter berdasarkan module enabled dan permission. Hanya login/logout yang nyata; delapan auth page lain mensimulasikan flow tanpa email, akun baru, atau perubahan password.
 
@@ -125,6 +130,7 @@ Struktur lengkap: [ARCHITECTURE.md](./docs/ARCHITECTURE.md) §4.
 | [phase-5-mock-auth-configuration.md](./docs/specifications/phase-5-mock-auth-configuration.md) | Spesifikasi teknis Phase 5                 |
 | [phase-6-dashboard-system.md](./docs/specifications/phase-6-dashboard-system.md)               | Spesifikasi teknis Phase 6                 |
 | [phase-7-core-modules.md](./docs/specifications/phase-7-core-modules.md)                       | Spesifikasi teknis Phase 7                 |
+| [phase-8-advanced-modules.md](./docs/specifications/phase-8-advanced-modules.md)               | Spesifikasi teknis Phase 8                 |
 
 ## Configuration
 
@@ -169,15 +175,17 @@ Komponen masuk ke `components/ui`. Proyek memakai Base UI, bukan Radix. Ikuti AP
 ## Current Limitations
 
 - 25 primitive/utility UI, ThemeProvider, ThemeSwitcher, ThemeCustomizer, app shell, dan preview `/design-system` tersedia.
-- Mock data foundation tersedia untuk users, roles, notifications, dan audit logs.
+- Mock data foundation tersedia untuk users, roles, notifications, audit logs, files, dan support; reports/billing memakai fixture read-only.
 - Mock auth, 9 auth route, session, permission helpers, route guards, dan permission-aware navigation tersedia.
 - Module/navigation/widget registry, 6 preset definition, dan AppConfig tersedia.
-- Dashboard dan Core Modules berjalan: users, roles, profile, settings, dan notifications.
-- DataTable server-side dan form RHF/Zod tersedia untuk Phase 7; fitur table lanjutan ditunda ke Phase 9.
+- Dashboard, Core Modules, dan Advanced Modules berjalan: users, roles, profile, settings, notifications, analytics, reports, files, billing, audit logs, dan support.
+- DataTable server-side dan form RHF/Zod tersedia; fitur table lanjutan ditunda ke Phase 9.
 - Workspace settings dan personal notification preferences disimpan di localStorage, bukan MockDatabase.
+- File binary tidak dipersist; preview hanya untuk sesi upload saat ini.
+- Billing read-only; plan change dan payment method hanya dialog simulasi.
+- Support ticket create/reply/status memakai `support.create`/`support.update` dan menulis audit log.
 - Demo login tetap memakai 5 fixture account; profile edit tidak mengubah credential login.
-- Modul analytics, reports, files, billing, audit logs, dan support masih placeholder sampai Phase 8.
-- API repository, HTTP client, dan analytics/reports/files/billing/support contracts belum ada.
+- API repository, HTTP client, dan backend contracts belum ada.
 - Register, reset password, verify email, dan two-factor belum mengirim email atau mengubah data.
 - Vitest tersedia; RTL dan E2E belum.
 - `/` redirect ke `/dashboard`; `/design-system` tetap dapat dibuka tanpa login.

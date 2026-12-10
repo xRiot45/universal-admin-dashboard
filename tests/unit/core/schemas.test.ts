@@ -21,7 +21,7 @@ const USER = {
 
 describe("domain schemas", () => {
   it("has a unique permission catalog with settings read access", () => {
-    expect(PERMISSIONS).toHaveLength(23)
+    expect(PERMISSIONS).toHaveLength(25)
     expect(PERMISSIONS).toContain("settings.read")
     expect(new Set(PERMISSIONS).size).toBe(PERMISSIONS.length)
   })

@@ -2509,6 +2509,8 @@ Tidak ada RTL, Playwright, atau E2E baru.
 - `bun run build` pass.
 - Browser QA: 5 roles, CRUD users, duplicate email, bulk status, demo/self delete conflict, custom role key, permission matrix, Super Admin immutable, role delete constraints, profile header sync, settings persistence, notification read/all/delete/preferences, notification menu, permission read-only, 320/390/768/1024/1440, light/dark, no console error.
 
+**Catatan Phase 8:** Permission catalog bertambah menjadi 25 dengan `support.create` dan `support.update`. Advanced modules memakai DataTable, form RHF/Zod, dan audit side effect Phase 7.
+
 ---
 
 **Status spec:** Implemented - Verified.

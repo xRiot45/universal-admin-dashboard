@@ -277,7 +277,7 @@ Tambah permission:
 "settings.read"
 ```
 
-Total permission menjadi 23.
+Total permission menjadi 25 setelah Phase 8 menambahkan `support.create` dan `support.update`.
 
 Full catalog:
 
@@ -318,18 +318,18 @@ Aturan:
 
 Role matrix final:
 
-| Role        | Permission                                                                                                                                                                                                    |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Super Admin | Semua 23 permission                                                                                                                                                                                           |
-| Admin       | Semua kecuali `roles.delete`                                                                                                                                                                                  |
-| Manager     | `dashboard.read`, `users.read`, `users.update`, `roles.read`, `analytics.read`, `reports.read`, `reports.export`, `files.read`, `notifications.read`, `notifications.update`, `support.read`, `settings.read` |
-| Staff       | `dashboard.read`, `users.read`, `files.read`, `files.upload`, `notifications.read`, `notifications.update`, `support.read`, `settings.read`                                                                   |
-| Viewer      | `dashboard.read`, `users.read`, `analytics.read`, `reports.read`, `files.read`, `billing.read`, `audit_logs.read`, `support.read`, `notifications.read`, `settings.read`                                      |
-| Auditor     | `dashboard.read`, `users.read`, `reports.read`, `audit_logs.read`, `settings.read`                                                                                                                            |
+| Role        | Permission                                                                                                                                                                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Super Admin | Semua 25 permission                                                                                                                                                                                                                               |
+| Admin       | Semua kecuali `roles.delete`                                                                                                                                                                                                                      |
+| Manager     | `dashboard.read`, `users.read`, `users.update`, `roles.read`, `analytics.read`, `reports.read`, `reports.export`, `files.read`, `notifications.read`, `notifications.update`, `support.read`, `support.create`, `support.update`, `settings.read` |
+| Staff       | `dashboard.read`, `users.read`, `files.read`, `files.upload`, `notifications.read`, `notifications.update`, `support.read`, `support.create`, `support.update`, `settings.read`                                                                   |
+| Viewer      | `dashboard.read`, `users.read`, `analytics.read`, `reports.read`, `files.read`, `billing.read`, `audit_logs.read`, `support.read`, `notifications.read`, `settings.read`                                                                          |
+| Auditor     | `dashboard.read`, `users.read`, `reports.read`, `audit_logs.read`, `settings.read`                                                                                                                                                                |
 
 Fixture and test updates:
 
-- Permission count 22 menjadi 23.
+- Permission count 22 menjadi 23 pada Phase 5, lalu 25 pada Phase 8.
 - Role fixture key.
 - Auditor permissions.
 - Phase 4 tests yang mengunci jumlah permission harus diperbarui.

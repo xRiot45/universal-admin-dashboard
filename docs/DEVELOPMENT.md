@@ -1081,30 +1081,21 @@ Aturan:
 
 ### 13.6. Destructive Actions
 
-- Delete user, delete role, suspend user, dan bulk suspend memakai confirmation dialog.
+- Delete file, delete user/role, suspend user, bulk suspend, dan close ticket memakai confirmation.
 - Jelaskan dampak dan constraint sebelum konfirmasi.
 - Conflict menampilkan alasan yang bisa dibaca.
-- Super Admin dan demo users tidak dapat dihapus.
+- Super Admin, demo users, dan closed ticket bersifat protected/terminal.
 
-### 13.2. Workflow
+### 13.7. Advanced Module Workflow
 
-```text
-User Input
-    ↓
-React Hook Form
-    ↓
-Zod Validation
-    ↓
-Service Layer
-    ↓
-Repository
-    ↓
-Result
-    ↓
-UI Feedback
-```
-
-Jangan validasi hanya di UI tanpa validasi di batas data.
+- Analytics: `AnalyticsService` membaca `DashboardService`; jangan menduplikasi metric math.
+- Reports: fixture read-only + `ReportService`; CSV memakai `lib/utils/csv.ts`.
+- Files: metadata masuk MockDatabase; binary tidak. Upload memakai validasi 5 MB dan allowlist.
+- Billing: fixture read-only. Plan/payment dialog tidak mengubah data.
+- Audit: filter repository; IP memakai `getMockIpAddress`.
+- Support: create/reply/status menulis MockDatabase dan audit. Permission `support.create`/`support.update`.
+- QA preview state: `?state=empty` dan `?state=error` untuk list view.
+- Mutation file/support menulis audit best-effort tanpa actor notification.
 
 ---
 

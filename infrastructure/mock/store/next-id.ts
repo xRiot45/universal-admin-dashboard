@@ -6,6 +6,9 @@ const PREFIXES: Record<MockCollectionName, string> = {
   roles: "role",
   notifications: "ntf",
   auditLogs: "log",
+  files: "file",
+  supportTickets: "tkt",
+  supportMessages: "msg",
 }
 
 export function nextId(

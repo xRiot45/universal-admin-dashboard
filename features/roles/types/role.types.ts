@@ -17,6 +17,8 @@ export const PERMISSIONS = [
   "billing.read",
   "audit_logs.read",
   "support.read",
+  "support.create",
+  "support.update",
   "notifications.read",
   "notifications.update",
   "notifications.delete",

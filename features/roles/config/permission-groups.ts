@@ -26,6 +26,8 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   "billing.read": "View billing",
   "audit_logs.read": "View audit logs",
   "support.read": "View support",
+  "support.create": "Create support tickets",
+  "support.update": "Reply and change ticket status",
   "notifications.read": "View notifications",
   "notifications.update": "Mark notifications read",
   "notifications.delete": "Delete notifications",
@@ -85,8 +87,8 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
   {
     id: "support",
     label: "Support",
-    description: "Tickets and help requests.",
-    permissions: ["support.read"],
+    description: "Tickets, help requests, and replies.",
+    permissions: ["support.read", "support.create", "support.update"],
   },
   {
     id: "notifications",

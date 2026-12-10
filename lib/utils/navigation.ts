@@ -52,6 +52,14 @@ function getSubpageLabel(
     return first === "new" ? "Create role" : "Role details"
   }
 
+  if (item.id === "reports") {
+    return "Report details"
+  }
+
+  if (item.id === "support") {
+    return first === "new" ? "Create ticket" : "Ticket details"
+  }
+
   return null
 }
 
