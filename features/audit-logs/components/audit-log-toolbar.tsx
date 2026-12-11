@@ -2,6 +2,8 @@
 
 import { SearchIcon, XIcon } from "lucide-react"
 
+import { DataTableActiveFilters } from "@/components/data-table/data-table-active-filters"
+import { DataTableFacetedFilter } from "@/components/data-table/data-table-faceted-filter"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -19,45 +21,88 @@ import type { UserOption } from "@/features/users/hooks/use-user-options"
 
 export function AuditLogToolbar({
   search,
-  action,
+  actions,
   entityType,
-  actorId,
+  actorIds,
   from,
   to,
   total,
   users,
   onSearchChange,
-  onActionChange,
+  onActionsChange,
   onEntityChange,
-  onActorChange,
+  onActorIdsChange,
   onFromChange,
   onToChange,
   onClearFilters,
 }: {
   search: string
-  action?: string
+  actions: string[]
   entityType?: string
-  actorId?: string
+  actorIds: string[]
   from: string
   to: string
   total: number
   users: UserOption[]
   onSearchChange: (value: string) => void
-  onActionChange: (value?: string) => void
+  onActionsChange: (value: string[]) => void
   onEntityChange: (value?: string) => void
-  onActorChange: (value?: string) => void
+  onActorIdsChange: (value: string[]) => void
   onFromChange: (value: string) => void
   onToChange: (value: string) => void
   onClearFilters: () => void
 }) {
   const hasFilters = Boolean(
-    search || action || entityType || actorId || from || to
+    search || actions.length || entityType || actorIds.length || from || to
   )
-  const selectedActor = users.find((user) => user.id === actorId)
+  const userById = new Map(users.map((user) => [user.id, user]))
+  const chips = [
+    ...actions.map((action) => ({
+      id: `action-${action}`,
+      label: getAuditActionLabel(action),
+      onRemove: () =>
+        onActionsChange(actions.filter((entry) => entry !== action)),
+    })),
+    ...actorIds.map((actorId) => ({
+      id: `actor-${actorId}`,
+      label: userById.get(actorId)?.name ?? actorId,
+      onRemove: () =>
+        onActorIdsChange(actorIds.filter((entry) => entry !== actorId)),
+    })),
+    ...(entityType
+      ? [
+          {
+            id: `entity-${entityType}`,
+            label:
+              AUDIT_ENTITY_OPTIONS.find((item) => item.value === entityType)
+                ?.label ?? entityType,
+            onRemove: () => onEntityChange(undefined),
+          },
+        ]
+      : []),
+    ...(from
+      ? [
+          {
+            id: "from",
+            label: `From ${from}`,
+            onRemove: () => onFromChange(""),
+          },
+        ]
+      : []),
+    ...(to
+      ? [
+          {
+            id: "to",
+            label: `To ${to}`,
+            onRemove: () => onToChange(""),
+          },
+        ]
+      : []),
+  ]
 
   return (
-    <div className="space-y-3 border-b border-border/70 px-3 py-3 sm:px-4">
-      <div className="space-y-2">
+    <div className="border-b border-border/70">
+      <div className="space-y-3 px-3 py-3 sm:px-4">
         <div className="relative w-full max-w-sm">
           <SearchIcon
             aria-hidden="true"
@@ -74,32 +119,59 @@ export function AuditLogToolbar({
         </div>
 
         <div className="grid grid-cols-2 items-end gap-2 sm:grid-cols-3 xl:grid-cols-6">
-          <Select
-            value={action ?? "all"}
-            onValueChange={(value) => {
-              if (typeof value === "string") {
-                onActionChange(value === "all" ? undefined : value)
-              }
-            }}
-          >
-            <SelectTrigger
-              aria-label="Filter by action"
-              className="h-11 w-full"
-            >
-              <span className="truncate text-muted-foreground">Action</span>
-              <span className="truncate font-medium">
-                {action ? getAuditActionLabel(action) : "All"}
-              </span>
-            </SelectTrigger>
-            <SelectContent align="start" className="max-h-80">
-              <SelectItem value="all">All actions</SelectItem>
-              {AUDIT_ACTIONS.map((item) => (
-                <SelectItem key={item.action} value={item.action}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <DataTableFacetedFilter
+            label="Action"
+            options={AUDIT_ACTIONS.map((item) => ({
+              value: item.action,
+              label: item.label,
+            }))}
+            selected={actions}
+            onChange={onActionsChange}
+          />
+
+          <DataTableFacetedFilter
+            label="Actor"
+            options={users.map((user) => ({
+              value: user.id,
+              label: user.name,
+            }))}
+            selected={actorIds}
+            onChange={onActorIdsChange}
+          />
+
+          <div className="col-span-2 grid grid-cols-2 items-end gap-2 sm:col-span-1 sm:contents">
+            <div className="grid gap-1">
+              <label
+                htmlFor="audit-from"
+                className="text-[10px] text-muted-foreground"
+              >
+                From
+              </label>
+              <Input
+                id="audit-from"
+                type="date"
+                value={from}
+                onChange={(event) => onFromChange(event.target.value)}
+                className="h-11"
+              />
+            </div>
+
+            <div className="grid gap-1">
+              <label
+                htmlFor="audit-to"
+                className="text-[10px] text-muted-foreground"
+              >
+                To
+              </label>
+              <Input
+                id="audit-to"
+                type="date"
+                value={to}
+                onChange={(event) => onToChange(event.target.value)}
+                className="h-11"
+              />
+            </div>
+          </div>
 
           <Select
             value={entityType ?? "all"}
@@ -132,62 +204,6 @@ export function AuditLogToolbar({
             </SelectContent>
           </Select>
 
-          <Select
-            value={actorId ?? "all"}
-            onValueChange={(value) => {
-              if (typeof value === "string") {
-                onActorChange(value === "all" ? undefined : value)
-              }
-            }}
-          >
-            <SelectTrigger aria-label="Filter by actor" className="h-11 w-full">
-              <span className="truncate text-muted-foreground">Actor</span>
-              <span className="truncate font-medium">
-                {selectedActor?.name ?? "All"}
-              </span>
-            </SelectTrigger>
-            <SelectContent align="start" className="max-h-80">
-              <SelectItem value="all">All actors</SelectItem>
-              {users.map((user) => (
-                <SelectItem key={user.id} value={user.id}>
-                  {user.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <div className="grid gap-1">
-            <label
-              htmlFor="audit-from"
-              className="text-[10px] text-muted-foreground"
-            >
-              From
-            </label>
-            <Input
-              id="audit-from"
-              type="date"
-              value={from}
-              onChange={(event) => onFromChange(event.target.value)}
-              className="h-11"
-            />
-          </div>
-
-          <div className="grid gap-1">
-            <label
-              htmlFor="audit-to"
-              className="text-[10px] text-muted-foreground"
-            >
-              To
-            </label>
-            <Input
-              id="audit-to"
-              type="date"
-              value={to}
-              onChange={(event) => onToChange(event.target.value)}
-              className="h-11"
-            />
-          </div>
-
           {hasFilters ? (
             <Button
               variant="ghost"
@@ -199,11 +215,12 @@ export function AuditLogToolbar({
             </Button>
           ) : null}
         </div>
+        <p className="text-xs text-muted-foreground" aria-live="polite">
+          {total} {total === 1 ? "audit entry" : "audit entries"}
+          {hasFilters ? " matching the current filters" : " in the workspace"}
+        </p>
       </div>
-      <p className="text-xs text-muted-foreground" aria-live="polite">
-        {total} {total === 1 ? "audit entry" : "audit entries"}
-        {hasFilters ? " matching the current filters" : " in the workspace"}
-      </p>
+      <DataTableActiveFilters chips={chips} onClearAll={onClearFilters} />
     </div>
   )
 }

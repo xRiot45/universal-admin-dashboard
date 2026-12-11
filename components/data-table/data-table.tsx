@@ -2,18 +2,33 @@
 
 import * as React from "react"
 import {
+  columnOrderingFeature,
+  columnResizingFeature,
+  columnSizingFeature,
+  columnVisibilityFeature,
+  createPaginatedRowModel,
+  createSortedRowModel,
   flexRender,
   functionalUpdate,
   rowPaginationFeature,
   rowSelectionFeature,
   rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_datetime,
+  sortFn_text,
   tableFeatures,
   useTable,
+  type CellData,
   type ColumnDef,
+  type ColumnOrderState,
+  type ColumnSizingState,
+  type ColumnVisibilityState,
+  type OnChangeFn,
   type PaginationState,
   type RowData,
   type RowSelectionState,
   type SortingState,
+  type TableFeatures,
 } from "@tanstack/react-table"
 import { DatabaseIcon } from "lucide-react"
 
@@ -34,10 +49,36 @@ import {
 } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 
+declare module "@tanstack/react-table" {
+  interface ColumnMeta<
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    TFeatures extends TableFeatures,
+    TData extends RowData,
+    // Matches TanStack's generic shape; the value type is not used here.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    TValue extends CellData = CellData,
+  > {
+    align?: "left" | "right"
+    exportLabel?: string
+    exportValue?: (row: TData) => string | number | null | undefined
+  }
+}
+
 export const DATA_TABLE_FEATURES = tableFeatures({
   rowSelectionFeature,
   rowPaginationFeature,
   rowSortingFeature,
+  columnVisibilityFeature,
+  columnSizingFeature,
+  columnResizingFeature,
+  columnOrderingFeature,
+  sortedRowModel: createSortedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    text: sortFn_text,
+    datetime: sortFn_datetime,
+  },
 })
 
 export type DataTableFeatures = typeof DATA_TABLE_FEATURES
@@ -49,13 +90,11 @@ export type DataTableColumn<TData extends RowData> = ColumnDef<
   any
 >
 
-export interface DataTableProps<TData extends RowData> {
+interface DataTableCommonProps<TData extends RowData> {
   columns: DataTableColumn<TData>[]
   data: TData[]
-  rowCount: number
-  pagination: PaginationState
-  sorting?: SortingState
-  rowSelection?: RowSelectionState
+  getRowId: (row: TData) => string
+  rowLabel?: (row: TData) => string
   isLoading?: boolean
   error?: string | null
   toolbar?: React.ReactNode
@@ -64,42 +103,149 @@ export interface DataTableProps<TData extends RowData> {
   noResultsState?: React.ReactNode
   errorState?: React.ReactNode
   mobileRow?: (row: TData) => React.ReactNode
-  getRowId: (row: TData) => string
-  rowLabel?: (row: TData) => string
-  onPaginationChange: (state: PaginationState) => void
-  onSortingChange?: (state: SortingState) => void
-  onRowSelectionChange?: (state: RowSelectionState) => void
   onRetry?: () => void
   isFiltered?: boolean
   ariaLabel?: string
+  enableMultiSort?: boolean
+  columnVisibility?: ColumnVisibilityState
+  columnOrder?: ColumnOrderState
+  columnSizing?: ColumnSizingState
+  onColumnVisibilityChange?: OnChangeFn<ColumnVisibilityState>
+  onColumnOrderChange?: OnChangeFn<ColumnOrderState>
+  onColumnSizingChange?: OnChangeFn<ColumnSizingState>
+  enableColumnResizing?: boolean
 }
 
-export function DataTable<TData extends RowData>({
-  columns,
-  data,
-  rowCount,
-  pagination,
-  sorting,
-  rowSelection,
-  isLoading = false,
-  error,
-  toolbar,
-  bulkActions,
-  emptyState,
-  noResultsState,
-  errorState,
-  mobileRow,
-  getRowId,
-  rowLabel,
-  onPaginationChange,
-  onSortingChange,
-  onRowSelectionChange,
-  onRetry,
-  isFiltered = false,
-  ariaLabel = "Data table",
-}: DataTableProps<TData>) {
-  const selectionEnabled = Boolean(onRowSelectionChange)
-  const sortingEnabled = Boolean(onSortingChange)
+interface DataTableServerProps {
+  mode?: "server"
+  rowCount: number
+  pagination: PaginationState
+  sorting?: SortingState
+  rowSelection?: RowSelectionState
+  onPaginationChange: (state: PaginationState) => void
+  onSortingChange?: (state: SortingState) => void
+  onRowSelectionChange?: (state: RowSelectionState) => void
+}
+
+interface DataTableClientProps {
+  mode: "client"
+  initialPageSize?: number
+  sorting?: SortingState
+  initialSorting?: SortingState
+  rowSelection?: RowSelectionState
+  onSortingChange?: (state: SortingState) => void
+  onRowSelectionChange?: (state: RowSelectionState) => void
+}
+
+export type DataTableProps<TData extends RowData> =
+  DataTableCommonProps<TData> & (DataTableServerProps | DataTableClientProps)
+
+export function DataTable<TData extends RowData>(props: DataTableProps<TData>) {
+  const {
+    columns,
+    data,
+    getRowId,
+    rowLabel,
+    isLoading = false,
+    error,
+    toolbar,
+    bulkActions,
+    emptyState,
+    noResultsState,
+    errorState,
+    mobileRow,
+    onRetry,
+    isFiltered = false,
+    ariaLabel = "Data table",
+    enableMultiSort = false,
+    columnVisibility,
+    columnOrder,
+    columnSizing,
+    onColumnVisibilityChange,
+    onColumnOrderChange,
+    onColumnSizingChange,
+    enableColumnResizing,
+  } = props
+
+  const isClient = props.mode === "client"
+  const serverProps = isClient ? null : (props as DataTableServerProps)
+  const clientProps = isClient ? (props as DataTableClientProps) : null
+
+  const [clientPagination, setClientPagination] =
+    React.useState<PaginationState>({
+      pageIndex: 0,
+      pageSize: clientProps?.initialPageSize ?? 10,
+    })
+  const [clientSorting, setClientSorting] = React.useState<SortingState>(
+    clientProps?.initialSorting ?? []
+  )
+
+  const effectiveClientPagination = React.useMemo(() => {
+    const pageCount = Math.max(
+      1,
+      Math.ceil(data.length / clientPagination.pageSize)
+    )
+
+    return {
+      ...clientPagination,
+      pageIndex: Math.min(clientPagination.pageIndex, pageCount - 1),
+    }
+  }, [clientPagination, data.length])
+  const pagination = isClient
+    ? effectiveClientPagination
+    : (serverProps?.pagination ?? { pageIndex: 0, pageSize: 10 })
+  const sorting = isClient
+    ? (clientProps?.sorting ?? clientSorting)
+    : (serverProps?.sorting ?? [])
+  const rowSelection =
+    (isClient ? clientProps?.rowSelection : serverProps?.rowSelection) ?? {}
+  const rowCount = isClient ? data.length : (serverProps?.rowCount ?? 0)
+  const resizingEnabled = enableColumnResizing ?? Boolean(onColumnSizingChange)
+
+  const handlePaginationChange: OnChangeFn<PaginationState> = (updater) => {
+    if (isClient) {
+      setClientPagination(functionalUpdate(updater, effectiveClientPagination))
+      return
+    }
+
+    serverProps?.onPaginationChange(
+      functionalUpdate(updater, serverProps.pagination)
+    )
+  }
+
+  const handleSortingChange: OnChangeFn<SortingState> = (updater) => {
+    const next = functionalUpdate(updater, sorting)
+
+    if (isClient) {
+      if (!clientProps?.sorting) {
+        setClientSorting(next)
+      }
+      clientProps?.onSortingChange?.(next)
+      return
+    }
+
+    serverProps?.onSortingChange?.(next)
+  }
+
+  const handleRowSelectionChange: OnChangeFn<RowSelectionState> = (updater) => {
+    const next = functionalUpdate(updater, rowSelection)
+
+    if (isClient) {
+      clientProps?.onRowSelectionChange?.(next)
+      return
+    }
+
+    serverProps?.onRowSelectionChange?.(next)
+  }
+
+  const selectionEnabled = Boolean(
+    isClient
+      ? clientProps?.onRowSelectionChange
+      : serverProps?.onRowSelectionChange
+  )
+  const sortingEnabled = isClient
+    ? Boolean(clientProps?.onSortingChange) || !clientProps?.sorting
+    : Boolean(serverProps?.onSortingChange)
 
   const table = useTable({
     features: DATA_TABLE_FEATURES,
@@ -109,30 +255,41 @@ export function DataTable<TData extends RowData>({
     getRowId,
     state: {
       pagination,
-      sorting: sorting ?? [],
-      rowSelection: rowSelection ?? {},
+      sorting,
+      rowSelection,
+      columnVisibility,
+      columnOrder,
+      columnSizing,
     },
-    onPaginationChange: (updater) =>
-      onPaginationChange(functionalUpdate(updater, pagination)),
-    onSortingChange: onSortingChange
-      ? (updater) => onSortingChange(functionalUpdate(updater, sorting ?? []))
+    onPaginationChange: handlePaginationChange,
+    onSortingChange: sortingEnabled ? handleSortingChange : undefined,
+    onRowSelectionChange: selectionEnabled
+      ? handleRowSelectionChange
       : undefined,
-    onRowSelectionChange: onRowSelectionChange
-      ? (updater) =>
-          onRowSelectionChange(functionalUpdate(updater, rowSelection ?? {}))
-      : undefined,
+    onColumnVisibilityChange,
+    onColumnOrderChange,
+    onColumnSizingChange,
+    defaultColumn: {
+      size: 160,
+      minSize: 80,
+      maxSize: 480,
+    },
+    manualPagination: !isClient,
+    manualSorting: !isClient,
+    columnResizeMode: "onChange",
+    enableColumnResizing: resizingEnabled,
     enableRowSelection: selectionEnabled,
     enableSorting: sortingEnabled,
-    manualPagination: true,
-    manualSorting: true,
-    autoResetPageIndex: false,
+    enableMultiSort,
+    autoResetPageIndex: isClient,
     autoResetSorting: false,
-    autoResetAll: false,
   })
 
   const rows = table.getRowModel().rows
   const selectedCount = table.getSelectedRowIds().length
-  const columnCount = columns.length + (selectionEnabled ? 1 : 0)
+  const columnCount =
+    table.getVisibleLeafColumns().length + (selectionEnabled ? 1 : 0)
+  const sortState = sortingEnabled ? sorting : []
 
   if (error) {
     return (
@@ -159,7 +316,14 @@ export function DataTable<TData extends RowData>({
       ) : null}
 
       <div className={cn("md:block", mobileRow ? "hidden" : "block")}>
-        <Table aria-label={ariaLabel} aria-busy={isLoading}>
+        <Table
+          aria-label={ariaLabel}
+          aria-busy={isLoading}
+          className={cn(resizingEnabled && "table-fixed")}
+          style={
+            resizingEnabled ? { minWidth: table.getTotalSize() } : undefined
+          }
+        >
           <TableCaption className="sr-only">{ariaLabel}</TableCaption>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -180,29 +344,38 @@ export function DataTable<TData extends RowData>({
                   </TableHead>
                 ) : null}
                 {headerGroup.headers.map((header) => {
+                  const sortIndex = header.column.getSortIndex()
                   const sorted = header.column.getIsSorted()
                   const align =
-                    header.column.columnDef.meta &&
                     (
-                      header.column.columnDef.meta as {
-                        align?: "left" | "right"
-                      }
-                    ).align === "right"
+                      header.column.columnDef.meta as
+                        { align?: "left" | "right" } | undefined
+                    )?.align === "right"
                       ? "right"
                       : "left"
+                  const resizeLabel =
+                    typeof header.column.columnDef.header === "string"
+                      ? header.column.columnDef.header
+                      : header.column.id
 
                   return (
                     <TableHead
                       key={header.id}
                       colSpan={header.colSpan}
                       aria-sort={
-                        sorted === "asc"
-                          ? "ascending"
-                          : sorted === "desc"
-                            ? "descending"
-                            : "none"
+                        sorted && sortIndex === 0
+                          ? sorted === "asc"
+                            ? "ascending"
+                            : "descending"
+                          : undefined
+                      }
+                      style={
+                        resizingEnabled
+                          ? { width: header.getSize() }
+                          : undefined
                       }
                       className={cn(
+                        "relative",
                         align === "right" && "text-right",
                         "text-xs text-muted-foreground"
                       )}
@@ -215,10 +388,36 @@ export function DataTable<TData extends RowData>({
                           )}
                           canSort={sortingEnabled && header.column.getCanSort()}
                           isSorted={sorted}
-                          onSort={header.column.getToggleSortingHandler()}
+                          sortIndex={sortIndex}
+                          sortCount={sortState.length}
+                          onSort={
+                            sortingEnabled
+                              ? header.column.getToggleSortingHandler()
+                              : undefined
+                          }
                           align={align}
                         />
                       )}
+                      {resizingEnabled && header.column.getCanResize() ? (
+                        <span
+                          role="separator"
+                          aria-label={`Resize ${resizeLabel} column`}
+                          aria-orientation="vertical"
+                          aria-valuenow={Math.round(header.getSize())}
+                          aria-valuemin={header.column.columnDef.minSize ?? 80}
+                          aria-valuemax={header.column.columnDef.maxSize ?? 480}
+                          onMouseDown={header.getResizeHandler()}
+                          onTouchStart={header.getResizeHandler()}
+                          onDoubleClick={() => header.column.resetSize()}
+                          onClick={(event) => event.stopPropagation()}
+                          className={cn(
+                            "absolute inset-y-1 -right-1 hidden w-3 cursor-col-resize touch-none rounded-full transition-colors select-none md:block",
+                            header.column.getIsResizing()
+                              ? "bg-primary"
+                              : "bg-transparent hover:bg-border"
+                          )}
+                        />
+                      ) : null}
                     </TableHead>
                   )
                 })}
@@ -269,7 +468,7 @@ export function DataTable<TData extends RowData>({
                       />
                     </TableCell>
                   ) : null}
-                  {row.getAllCells().map((cell) => (
+                  {row.getVisibleCells().map((cell) => (
                     <TableCell
                       key={cell.id}
                       className={cn(

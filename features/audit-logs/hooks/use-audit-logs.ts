@@ -31,9 +31,9 @@ export function useAuditLogs() {
   const previewState = parsePreviewState(searchParams.get("state"))
   const [search, setSearchValue] = React.useState("")
   const deferredSearch = React.useDeferredValue(search)
-  const [action, setActionValue] = React.useState<string | undefined>()
+  const [actions, setActionsValue] = React.useState<string[]>([])
   const [entityType, setEntityValue] = React.useState<string | undefined>()
-  const [actorId, setActorValue] = React.useState<string | undefined>()
+  const [actorIds, setActorIdsValue] = React.useState<string[]>([])
   const [from, setFromValue] = React.useState("")
   const [to, setToValue] = React.useState("")
   const [page, setPageValue] = React.useState(1)
@@ -55,9 +55,9 @@ export function useAuditLogs() {
       .list(
         {
           search: deferredSearch,
-          action,
+          action: actions,
           entityType,
-          actorId,
+          actorId: actorIds,
           from: from || undefined,
           to: to ? `${to}T23:59:59.999Z` : undefined,
         },
@@ -65,8 +65,14 @@ export function useAuditLogs() {
         sort
       )
       .then((response) => {
-        if (active) {
-          setResult(response)
+        if (!active) {
+          return
+        }
+
+        setResult(response)
+
+        if (response.totalPages > 0 && page > response.totalPages) {
+          setPageValue(response.totalPages)
         }
       })
       .catch((cause: unknown) => {
@@ -86,9 +92,9 @@ export function useAuditLogs() {
   }, [
     services,
     deferredSearch,
-    action,
+    actions,
     entityType,
-    actorId,
+    actorIds,
     from,
     to,
     page,
@@ -105,16 +111,16 @@ export function useAuditLogs() {
     (value: string) => update(() => setSearchValue(value)),
     [update]
   )
-  const setAction = React.useCallback(
-    (value?: string) => update(() => setActionValue(value)),
+  const setActions = React.useCallback(
+    (value: string[]) => update(() => setActionsValue(value)),
     [update]
   )
   const setEntityType = React.useCallback(
     (value?: string) => update(() => setEntityValue(value)),
     [update]
   )
-  const setActorId = React.useCallback(
-    (value?: string) => update(() => setActorValue(value)),
+  const setActorIds = React.useCallback(
+    (value: string[]) => update(() => setActorIdsValue(value)),
     [update]
   )
   const setFrom = React.useCallback(
@@ -137,9 +143,9 @@ export function useAuditLogs() {
   }, [])
   const clearFilters = React.useCallback(() => {
     setSearchValue("")
-    setActionValue(undefined)
+    setActionsValue([])
     setEntityValue(undefined)
-    setActorValue(undefined)
+    setActorIdsValue([])
     setFromValue("")
     setToValue("")
     setPageValue(1)
@@ -152,12 +158,12 @@ export function useAuditLogs() {
     total: emptyPreview ? 0 : result.total,
     isLoading: previewState ? false : isLoading,
     error: previewState === "error" ? PREVIEW_ERROR : error,
-    query: { search, action, entityType, actorId, from, to, page, sort },
+    query: { search, actions, entityType, actorIds, from, to, page, sort },
     pagination: { pageIndex: Math.max(page - 1, 0), pageSize: AUDIT_PAGE_SIZE },
     setSearch,
-    setAction,
+    setActions,
     setEntityType,
-    setActorId,
+    setActorIds,
     setFrom,
     setTo,
     setPage,

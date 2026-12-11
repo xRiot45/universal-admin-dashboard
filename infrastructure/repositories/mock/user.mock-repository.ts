@@ -44,8 +44,8 @@ export class MockUserRepository implements UserRepository {
       .users.filter(
         (user) =>
           matchesSearch([user.name, user.email], filters.search) &&
-          (!filters.roleId || user.roleId === filters.roleId) &&
-          (!filters.status || user.status === filters.status)
+          (!filters.roleId?.length || filters.roleId.includes(user.roleId)) &&
+          (!filters.status?.length || filters.status.includes(user.status))
       )
 
     return paginate(

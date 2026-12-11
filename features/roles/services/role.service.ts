@@ -54,7 +54,7 @@ export class RoleService {
     const rows = await Promise.all(
       result.data.map(async (role) => {
         const users = await this.users.findAll(
-          { roleId: role.id },
+          { roleId: [role.id] },
           { page: 1, pageSize: 1 }
         )
 
@@ -79,7 +79,10 @@ export class RoleService {
   }
 
   async getUserCount(roleId: string): Promise<number> {
-    const users = await this.users.findAll({ roleId }, { page: 1, pageSize: 1 })
+    const users = await this.users.findAll(
+      { roleId: [roleId] },
+      { page: 1, pageSize: 1 }
+    )
 
     return users.total
   }
@@ -157,7 +160,7 @@ export class RoleService {
     }
 
     const users = await this.users.findAll(
-      { roleId: id },
+      { roleId: [id] },
       { page: 1, pageSize: 1 }
     )
 

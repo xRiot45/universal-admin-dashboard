@@ -46,9 +46,11 @@ export class MockSupportRepository implements SupportRepository {
       .supportTickets.filter(
         (ticket) =>
           matchesSearch([ticket.subject, ticket.id], filters.search) &&
-          (!filters.status || ticket.status === filters.status) &&
-          (!filters.priority || ticket.priority === filters.priority) &&
-          (!filters.category || ticket.category === filters.category)
+          (!filters.status?.length || filters.status.includes(ticket.status)) &&
+          (!filters.priority?.length ||
+            filters.priority.includes(ticket.priority)) &&
+          (!filters.category?.length ||
+            filters.category.includes(ticket.category))
       )
 
     return paginate(

@@ -6,7 +6,7 @@ describe("files", () => {
   it("creates metadata and an audit entry", async () => {
     const { fileService, auditLogService } = createCoreServices()
     const before = await auditLogService.list(
-      { action: "file.uploaded" },
+      { action: ["file.uploaded"] },
       { page: 1, pageSize: 100 }
     )
 
@@ -26,7 +26,7 @@ describe("files", () => {
     expect(file.id).toBe("file_0019")
 
     const after = await auditLogService.list(
-      { action: "file.uploaded" },
+      { action: ["file.uploaded"] },
       { page: 1, pageSize: 100 }
     )
 
@@ -81,7 +81,7 @@ describe("files", () => {
     })
 
     const audits = await auditLogService.list(
-      { action: "file.deleted" },
+      { action: ["file.deleted"] },
       { page: 1, pageSize: 10 }
     )
 

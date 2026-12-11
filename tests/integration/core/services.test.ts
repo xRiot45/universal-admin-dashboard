@@ -158,7 +158,7 @@ describe("domain services", () => {
     const { auditLogService } = createServices()
 
     const result = await auditLogService.list(
-      { action: "user.created" },
+      { action: ["user.created"] },
       { page: 1, pageSize: 10 }
     )
     expect(result.total).toBeGreaterThan(0)

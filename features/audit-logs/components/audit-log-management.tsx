@@ -21,9 +21,9 @@ export function AuditLogManagement() {
   const [selected, setSelected] = React.useState<AuditLog | null>(null)
   const hasFilters = Boolean(
     audit.query.search ||
-    audit.query.action ||
+    audit.query.actions.length ||
     audit.query.entityType ||
-    audit.query.actorId ||
+    audit.query.actorIds.length ||
     audit.query.from ||
     audit.query.to
   )
@@ -53,17 +53,17 @@ export function AuditLogManagement() {
         toolbar={
           <AuditLogToolbar
             search={audit.query.search}
-            action={audit.query.action}
+            actions={audit.query.actions}
             entityType={audit.query.entityType}
-            actorId={audit.query.actorId}
+            actorIds={audit.query.actorIds}
             from={audit.query.from}
             to={audit.query.to}
             total={audit.total}
             users={users}
             onSearchChange={audit.setSearch}
-            onActionChange={audit.setAction}
+            onActionsChange={audit.setActions}
             onEntityChange={audit.setEntityType}
-            onActorChange={audit.setActorId}
+            onActorIdsChange={audit.setActorIds}
             onFromChange={audit.setFrom}
             onToChange={audit.setTo}
             onClearFilters={audit.clearFilters}

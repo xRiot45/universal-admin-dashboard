@@ -7,6 +7,7 @@ import type { SortingState } from "@tanstack/react-table"
 import { useServices } from "@/composition/use-services"
 import type { PaginatedResult, SortParams } from "@/lib/types/data"
 import { AppError, toAppError } from "@/lib/types/errors"
+import { fetchAllPages } from "@/lib/utils/fetch-all-pages"
 import { parsePreviewState } from "@/lib/utils/preview-state"
 
 import type {
@@ -36,13 +37,9 @@ export function useSupportTickets() {
   const previewState = parsePreviewState(searchParams.get("state"))
   const [search, setSearchValue] = React.useState("")
   const deferredSearch = React.useDeferredValue(search)
-  const [status, setStatusValue] = React.useState<TicketStatus | undefined>()
-  const [priority, setPriorityValue] = React.useState<
-    TicketPriority | undefined
-  >()
-  const [category, setCategoryValue] = React.useState<
-    TicketCategory | undefined
-  >()
+  const [statuses, setStatusesValue] = React.useState<TicketStatus[]>([])
+  const [priorities, setPrioritiesValue] = React.useState<TicketPriority[]>([])
+  const [categories, setCategoriesValue] = React.useState<TicketCategory[]>([])
   const [page, setPageValue] = React.useState(1)
   const [sort, setSortValue] = React.useState(DEFAULT_SORT)
   const [result, setResult] =
@@ -60,13 +57,24 @@ export function useSupportTickets() {
 
     services.support
       .list(
-        { search: deferredSearch, status, priority, category },
+        {
+          search: deferredSearch,
+          status: statuses,
+          priority: priorities,
+          category: categories,
+        },
         { page, pageSize: SUPPORT_PAGE_SIZE },
         sort
       )
       .then((response) => {
-        if (active) {
-          setResult(response)
+        if (!active) {
+          return
+        }
+
+        setResult(response)
+
+        if (response.totalPages > 0 && page > response.totalPages) {
+          setPageValue(response.totalPages)
         }
       })
       .catch((cause: unknown) => {
@@ -86,9 +94,9 @@ export function useSupportTickets() {
   }, [
     services,
     deferredSearch,
-    status,
-    priority,
-    category,
+    statuses,
+    priorities,
+    categories,
     page,
     sort,
     refreshToken,
@@ -98,16 +106,16 @@ export function useSupportTickets() {
     setSearchValue(value)
     setPageValue(1)
   }, [])
-  const setStatus = React.useCallback((value?: TicketStatus) => {
-    setStatusValue(value)
+  const setStatuses = React.useCallback((value: TicketStatus[]) => {
+    setStatusesValue(value)
     setPageValue(1)
   }, [])
-  const setPriority = React.useCallback((value?: TicketPriority) => {
-    setPriorityValue(value)
+  const setPriorities = React.useCallback((value: TicketPriority[]) => {
+    setPrioritiesValue(value)
     setPageValue(1)
   }, [])
-  const setCategory = React.useCallback((value?: TicketCategory) => {
-    setCategoryValue(value)
+  const setCategories = React.useCallback((value: TicketCategory[]) => {
+    setCategoriesValue(value)
     setPageValue(1)
   }, [])
   const setPage = React.useCallback((value: number) => {
@@ -122,11 +130,28 @@ export function useSupportTickets() {
   }, [])
   const clearFilters = React.useCallback(() => {
     setSearchValue("")
-    setStatusValue(undefined)
-    setPriorityValue(undefined)
-    setCategoryValue(undefined)
+    setStatusesValue([])
+    setPrioritiesValue([])
+    setCategoriesValue([])
     setPageValue(1)
   }, [])
+
+  const loadAllRows = React.useCallback(
+    () =>
+      fetchAllPages((pagination) =>
+        services.support.list(
+          {
+            search: deferredSearch,
+            status: statuses,
+            priority: priorities,
+            category: categories,
+          },
+          pagination,
+          sort
+        )
+      ),
+    [categories, deferredSearch, priorities, services, sort, statuses]
+  )
 
   const emptyPreview = previewState === "empty"
 
@@ -135,18 +160,26 @@ export function useSupportTickets() {
     total: emptyPreview ? 0 : result.total,
     isLoading: previewState ? false : isLoading,
     error: previewState === "error" ? PREVIEW_ERROR : error,
-    query: { search, status, priority, category, page, sort },
+    query: {
+      search,
+      statuses,
+      priorities,
+      categories,
+      page,
+      sort,
+    },
     pagination: {
       pageIndex: Math.max(page - 1, 0),
       pageSize: SUPPORT_PAGE_SIZE,
     },
     setSearch,
-    setStatus,
-    setPriority,
-    setCategory,
+    setStatuses,
+    setPriorities,
+    setCategories,
     setPage,
     setSort,
     refresh,
     clearFilters,
+    loadAllRows,
   }
 }

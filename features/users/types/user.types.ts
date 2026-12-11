@@ -13,8 +13,8 @@ export interface User {
 
 export interface UserFilters {
   search?: string
-  roleId?: string
-  status?: UserStatus
+  roleId?: string[]
+  status?: UserStatus[]
 }
 
 export interface CreateUserInput {

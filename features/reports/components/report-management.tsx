@@ -1,12 +1,20 @@
 "use client"
 
+import * as React from "react"
 import Link from "next/link"
 import { FileSearchIcon, SearchIcon } from "lucide-react"
 
 import { DataTable } from "@/components/data-table/data-table"
+import { DataTableColumnMenu } from "@/components/data-table/data-table-column-menu"
+import { DataTableExportButton } from "@/components/data-table/data-table-export-button"
+import {
+  getColumnId,
+  useDataTableLayout,
+} from "@/components/data-table/use-data-table-layout"
 import { EmptyState } from "@/components/feedback/empty-state"
 import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
+import { usePermissions } from "@/features/auth"
 import { createReportColumns } from "@/features/reports/components/report-table"
 import { ReportToolbar } from "@/features/reports/components/report-toolbar"
 import { useReports } from "@/features/reports/hooks/use-reports"
@@ -14,8 +22,26 @@ import type { Report } from "@/features/reports/types/report.types"
 
 export function ReportManagement() {
   const reports = useReports()
+  const { can } = usePermissions()
+  const columns = React.useMemo(() => createReportColumns(), [])
+  const layout = useDataTableLayout({
+    tableId: "reports",
+    columns,
+  })
+  const visibleColumnIds = React.useMemo(
+    () =>
+      layout.visibleColumns
+        .map((column) => getColumnId(column))
+        .filter((id): id is string => Boolean(id)),
+    [layout.visibleColumns]
+  )
+  const canExport = can("reports.export")
   const hasFilters = Boolean(
     reports.query.search || reports.query.type || reports.query.status
+  )
+  const loadExportRows = React.useCallback(
+    async () => reports.exportRows,
+    [reports.exportRows]
   )
 
   return (
@@ -27,14 +53,18 @@ export function ReportManagement() {
 
       <DataTable
         ariaLabel="Workspace reports"
-        columns={createReportColumns()}
+        mode="client"
+        columns={columns}
         data={reports.data}
-        rowCount={reports.total}
-        pagination={reports.pagination}
-        sorting={reports.query.sort.map((item) => ({
-          id: item.id,
-          desc: item.desc,
-        }))}
+        sorting={reports.sorting}
+        initialSorting={[{ id: "createdAt", desc: true }]}
+        enableMultiSort
+        columnVisibility={layout.columnVisibility}
+        columnOrder={layout.columnOrder}
+        columnSizing={layout.columnSizing}
+        onColumnVisibilityChange={layout.setColumnVisibility}
+        onColumnOrderChange={layout.setColumnOrder}
+        onColumnSizingChange={layout.setColumnSizing}
         isLoading={reports.isLoading}
         error={reports.error?.message}
         onRetry={reports.refresh}
@@ -50,6 +80,29 @@ export function ReportManagement() {
             onTypeChange={reports.setType}
             onStatusChange={reports.setStatus}
             onClearFilters={reports.clearFilters}
+            columnMenu={
+              <DataTableColumnMenu
+                columns={columns}
+                layout={layout}
+                onClearSorting={reports.clearSorting}
+                disabled={reports.isLoading}
+              />
+            }
+            exportButton={
+              canExport ? (
+                <DataTableExportButton
+                  filename="reports"
+                  columns={columns}
+                  visibleColumnIds={visibleColumnIds}
+                  loadRows={loadExportRows}
+                  disabled={
+                    reports.total === 0 ||
+                    reports.isLoading ||
+                    Boolean(reports.error)
+                  }
+                />
+              ) : null
+            }
           />
         }
         emptyState={
@@ -74,10 +127,7 @@ export function ReportManagement() {
           />
         }
         mobileRow={(report) => <ReportMobileRow report={report} />}
-        onPaginationChange={(pagination) =>
-          reports.setPage(pagination.pageIndex + 1)
-        }
-        onSortingChange={reports.setSort}
+        onSortingChange={reports.setSorting}
       />
     </div>
   )

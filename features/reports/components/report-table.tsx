@@ -26,6 +26,12 @@ export function createReportColumns(): DataTableColumn<Report>[] {
   return [
     helper.accessor("title", {
       header: "Report",
+      size: 260,
+      sortFn: "text",
+      meta: {
+        exportLabel: "Report",
+        exportValue: (report) => report.title,
+      },
       cell: ({ row }) => (
         <div className="min-w-0">
           <Link
@@ -42,6 +48,12 @@ export function createReportColumns(): DataTableColumn<Report>[] {
     }),
     helper.accessor("type", {
       header: "Type",
+      size: 120,
+      sortFn: "text",
+      meta: {
+        exportLabel: "Type",
+        exportValue: (report) => REPORT_TYPE_LABELS[report.type],
+      },
       cell: ({ getValue }) => (
         <Badge
           variant="outline"
@@ -53,6 +65,12 @@ export function createReportColumns(): DataTableColumn<Report>[] {
     }),
     helper.accessor("periodLabel", {
       header: "Period",
+      size: 150,
+      sortFn: "text",
+      meta: {
+        exportLabel: "Period",
+        exportValue: (report) => report.periodLabel,
+      },
       cell: ({ getValue }) => (
         <span className="text-xs text-muted-foreground">{getValue()}</span>
       ),
@@ -60,14 +78,25 @@ export function createReportColumns(): DataTableColumn<Report>[] {
     helper.accessor((row) => row.rows.length, {
       id: "rows",
       header: "Rows",
+      size: 80,
       enableSorting: false,
-      meta: { align: "right" },
+      meta: {
+        align: "right",
+        exportLabel: "Rows",
+        exportValue: (report) => report.rows.length,
+      },
       cell: ({ getValue }) => (
         <span className="text-xs tabular-nums">{getValue()}</span>
       ),
     }),
     helper.accessor("status", {
       header: "Status",
+      size: 110,
+      sortFn: "text",
+      meta: {
+        exportLabel: "Status",
+        exportValue: (report) => REPORT_STATUS_LABELS[report.status],
+      },
       cell: ({ getValue }) => (
         <Badge
           variant={getValue() === "ready" ? "success" : "outline"}
@@ -79,6 +108,12 @@ export function createReportColumns(): DataTableColumn<Report>[] {
     }),
     helper.accessor("createdAt", {
       header: "Created",
+      size: 130,
+      sortFn: "text",
+      meta: {
+        exportLabel: "Created",
+        exportValue: (report) => formatDate(report.createdAt),
+      },
       cell: ({ getValue }) => (
         <span className="text-xs whitespace-nowrap text-muted-foreground">
           {formatDate(getValue())}
@@ -88,7 +123,9 @@ export function createReportColumns(): DataTableColumn<Report>[] {
     helper.display({
       id: "actions",
       header: "Actions",
+      size: 90,
       enableSorting: false,
+      enableHiding: false,
       meta: { align: "right" },
       cell: ({ row }) => (
         <div className="flex justify-end">

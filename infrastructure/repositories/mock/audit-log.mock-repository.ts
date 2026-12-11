@@ -39,8 +39,8 @@ export class MockAuditLogRepository implements AuditLogRepository {
             [log.summary, log.action, log.entityType],
             filters.search
           ) &&
-          (!filters.actorId || log.actorId === filters.actorId) &&
-          (!filters.action || log.action === filters.action) &&
+          (!filters.actorId?.length || filters.actorId.includes(log.actorId)) &&
+          (!filters.action?.length || filters.action.includes(log.action)) &&
           (!filters.entityType || log.entityType === filters.entityType) &&
           (!filters.from || log.createdAt >= filters.from) &&
           (!filters.to || log.createdAt <= filters.to)

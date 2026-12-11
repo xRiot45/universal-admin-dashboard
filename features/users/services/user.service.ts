@@ -129,7 +129,7 @@ export class UserService {
     }
 
     const auditLogs = await this.auditLogs.findAll(
-      { actorId: id },
+      { actorId: [id] },
       { page: 1, pageSize: 1 }
     )
 

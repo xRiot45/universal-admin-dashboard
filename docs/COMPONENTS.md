@@ -10,7 +10,7 @@
 | Versi produk        | 0.0.1                                                                                              |
 | Status              | Target Specification                                                                               |
 | Bahasa              | Indonesia                                                                                          |
-| Terakhir diperbarui | 2026-12-10                                                                                         |
+| Terakhir diperbarui | 2026-12-11                                                                                         |
 | Dokumen terkait     | [DESIGN.md](./DESIGN.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [DEVELOPMENT.md](./DEVELOPMENT.md) |
 
 Dokumen ini adalah katalog komponen shared: tanggung jawab, props, varian, state, accessibility, dan status.
@@ -248,27 +248,31 @@ Accessibility:
 
 ## 6. Data Display Components
 
-| Component                | Responsibility                   | Key props                                                                           | Status    | Phase |
-| ------------------------ | -------------------------------- | ----------------------------------------------------------------------------------- | --------- | ----- |
-| `DataTable`              | Server-side table primitive      | `columns`, `data`, `rowCount`, `pagination`, `sorting`, `rowSelection`, `mobileRow` | Installed | 7     |
-| `DataTableToolbar`       | Search/filter slot milik halaman | `toolbar`                                                                           | Installed | 7     |
-| `DataTablePagination`    | Pagination control               | `pageIndex`, `pageSize`, `rowCount`, `pageCount`                                    | Installed | 7     |
-| `DataTableColumnHeader`  | Sortable column header           | `title`, `canSort`, `isSorted`, `onSort`                                            | Installed | 7     |
-| `DataTableBulkBar`       | Selected row actions             | `count`, `children`                                                                 | Installed | 7     |
-| `DataTableFacetedFilter` | Multi-filter                     | `column`, `options`                                                                 | Planned   | 9     |
-| `MetricCard`             | KPI metric                       | `label`, `value`, `change`, `trend`                                                 | Installed | 6     |
-| `ChartCard`              | Chart container                  | `title`, `description`, `summary`, `children`                                       | Installed | 6     |
-| `ActivityFeed`           | Activity list                    | `items`                                                                             | Installed | 6     |
-| `RecordList`             | Preset-aware record list         | `columns`, `rows`, `caption`                                                        | Installed | 6     |
-| `ProgressList`           | Progress list                    | `items`                                                                             | Installed | 6     |
-| `WidgetEmptyState`       | Empty state inside widget        | `title`, `description`, `icon`                                                      | Installed | 6     |
-| `EmptyState`             | Empty condition                  | `title`, `description`, `action`                                                    | Installed | 3     |
-| `ErrorState`             | Error condition                  | `title`, `description`, `retry`, `headingLevel`                                     | Installed | 3     |
-| `LoadingState`           | Loading state                    | `variant`, `rows`                                                                   | Installed | 3     |
+| Component                | Responsibility                   | Key props                                                                                          | Status    | Phase |
+| ------------------------ | -------------------------------- | -------------------------------------------------------------------------------------------------- | --------- | ----- |
+| `DataTable`              | Server/client table primitive    | `mode`, `columns`, `data`, `pagination`, `sorting`, `rowSelection`, `mobileRow`, `enableMultiSort` | Installed | 9     |
+| `DataTableToolbar`       | Search/filter slot milik halaman | `toolbar`                                                                                          | Installed | 7     |
+| `DataTablePagination`    | Pagination control               | `pageIndex`, `pageSize`, `rowCount`, `pageCount`                                                   | Installed | 7     |
+| `DataTableColumnHeader`  | Sortable column header           | `title`, `canSort`, `isSorted`, `sortIndex`, `sortCount`, `onSort`                                 | Installed | 9     |
+| `DataTableBulkBar`       | Selected row actions             | `count`, `children`                                                                                | Installed | 7     |
+| `DataTableFacetedFilter` | Multi-select facet filter        | `label`, `options`, `selected`, `onChange`                                                         | Installed | 9     |
+| `DataTableActiveFilters` | Removable filter chips           | `chips`, `onClearAll`                                                                              | Installed | 9     |
+| `DataTableColumnMenu`    | Layout menu                      | `columns`, `layout`, `onClearSorting`                                                              | Installed | 9     |
+| `DataTableExportButton`  | CSV export action                | `filename`, `columns`, `visibleColumnIds`, `loadRows`                                              | Installed | 9     |
+| `UserImportDialog`       | CSV user import                  | `open`, `onOpenChange`, `onImported`                                                               | Installed | 9     |
+| `MetricCard`             | KPI metric                       | `label`, `value`, `change`, `trend`                                                                | Installed | 6     |
+| `ChartCard`              | Chart container                  | `title`, `description`, `summary`, `children`                                                      | Installed | 6     |
+| `ActivityFeed`           | Activity list                    | `items`                                                                                            | Installed | 6     |
+| `RecordList`             | Preset-aware record list         | `columns`, `rows`, `caption`                                                                       | Installed | 6     |
+| `ProgressList`           | Progress list                    | `items`                                                                                            | Installed | 6     |
+| `WidgetEmptyState`       | Empty state inside widget        | `title`, `description`, `icon`                                                                     | Installed | 6     |
+| `EmptyState`             | Empty condition                  | `title`, `description`, `action`                                                                   | Installed | 3     |
+| `ErrorState`             | Error condition                  | `title`, `description`, `retry`, `headingLevel`                                                    | Installed | 3     |
+| `LoadingState`           | Loading state                    | `variant`, `rows`                                                                                  | Installed | 3     |
 
 DataTable requirements:
 
-Phase 7 (installed):
+Phase 7 baseline:
 
 - Server-side manual pagination, sorting, filtering.
 - Row selection dan bulk action.
@@ -276,13 +280,18 @@ Phase 7 (installed):
 - Mobile card list melalui `mobileRow`.
 - Typed columns dengan TanStack Table v9.
 
-Phase 9:
+Phase 9 installed:
 
-- Client-side mode.
-- Column visibility, resizing, reordering.
-- Faceted filter.
-- CSV export.
-- Confirmable bulk delete.
+- Server mode (`manualPagination`, `manualSorting`) dan client mode (`createPaginatedRowModel`, `createSortedRowModel`).
+- Multi-column sorting dengan Shift+click dan prioritas sort.
+- Column visibility, ordering melalui menu, dan resizing desktop.
+- Layout persistence per tabel di `uad-table-layout-v1:<tableId>`.
+- Faceted multi-select filter dan chip filter individual.
+- CSV export seluruh filtered rows dengan visible columns.
+- CSV import users dengan preview, validasi, dan partial success.
+- State ownership: server sort/page di module hook; client filter di module hook; client sort di Reports hook; page di DataTable.
+- Batas: resize tidak tersedia untuk keyboard/touch; mobile memakai `mobileRow`.
+- Confirmable bulk action dipertahankan dari Phase 7.
 
 ---
 

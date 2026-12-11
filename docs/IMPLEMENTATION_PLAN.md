@@ -10,7 +10,7 @@
 | Versi produk        | 0.0.1                                                                                                                                                    |
 | Status              | Living Document                                                                                                                                          |
 | Bahasa              | Indonesia                                                                                                                                                |
-| Terakhir diperbarui | 2026-12-10                                                                                                                                               |
+| Terakhir diperbarui | 2026-12-11                                                                                                                                               |
 | Dokumen terkait     | [PRD.md](./PRD.md), [DESIGN.md](./DESIGN.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [DEVELOPMENT.md](./DEVELOPMENT.md), [COMPONENTS.md](./COMPONENTS.md) |
 
 Dokumen ini adalah satu-satunya sumber untuk phase, task, dependency, prioritas, status, dan acceptance implementasi.
@@ -51,7 +51,7 @@ Jangan menyalin daftar phase ke dokumen lain. Dokumen lain merujuk ke sini.
 | Data layer                | Installed - mock foundation               |
 | Mock data                 | Installed - 4 core domains                |
 | Mock auth                 | Installed - 5 demo accounts               |
-| Tests                     | Installed - 262 unit/integration          |
+| Tests                     | Installed - 294 unit/integration          |
 | `.env.example`            | Installed                                 |
 | `packageManager` field    | Installed                                 |
 | README                    | Installed — rewritten                     |
@@ -463,27 +463,29 @@ Tasks:
 
 ### Phase 9 — Data Experience
 
-**Status:** Partial
+**Status:** Implemented — Verified
 
 **Goal:** Advanced table, filter, form, dan data interaction reusable.
+
+**Spec:** [phase-9-data-experience.md](./specifications/phase-9-data-experience.md)
 
 Tasks:
 
 - [x] Install TanStack Table.
 - [x] `DataTable` reusable.
-- [ ] Client-side mode.
+- [x] Client-side mode.
 - [x] Server-side mode.
-- [ ] Sorting multi-column.
-- [ ] Column visibility/resizing/reordering.
+- [x] Sorting multi-column.
+- [x] Column visibility/resizing/reordering.
 - [x] Row selection.
 - [x] Bulk action bar.
-- [ ] Faceted filter.
+- [x] Faceted filter.
 - [x] Pagination.
 - [x] CSV export.
 - [x] Mobile strategy.
 - [x] Form primitives RHF + Zod.
-- [ ] Import UI.
-- [ ] Table state documentation.
+- [x] Import UI.
+- [x] Table state documentation.
 
 **Deliverable:** Data experience reusable.
 
@@ -491,11 +493,15 @@ Tasks:
 
 **Acceptance:**
 
-- [ ] Table dipakai minimal 3 modul.
-- [ ] Client/server mode berfungsi.
-- [ ] Bulk action dan confirmation.
-- [ ] CSV export.
-- [ ] Mobile tidak overflow.
+- [x] Table dipakai minimal 3 modul.
+- [x] Client/server mode berfungsi.
+- [x] Bulk action dan confirmation.
+- [x] CSV export.
+- [x] Mobile tidak overflow.
+- [x] Loading, empty, error, dan no-result state.
+
+**Verification:** 294 unit/integration test, format, lint, typecheck, production build, browser QA 5 akun demo, users facet/multi-sort/column layout/export/import, reports client mode/export, support facet/export, audit facet, empty/error, responsive 320-1440, light/dark, no console error.
+
 - [ ] Loading/empty/error/no-result.
 
 ---
@@ -613,7 +619,7 @@ Prioritas rendah:
 
 - [ ] Multi-tab navigation.
 - [ ] Split-panel layout.
-- [ ] Import UI.
+- [x] Import UI.
 - [ ] PDF export interface.
 - [ ] i18n framework.
 
@@ -663,3 +669,4 @@ Prioritas rendah:
 | 2026-12-10 | Phase 6 selesai. Dashboard read model deterministik 180 hari, 6 preset, 10 widget, KPI primary/secondary, Recharts line/area/bar/donut, preset preview localStorage, date range 7/14/30/90, comparison period, quick actions permission-aware, chart palette per theme, QA empty/error, dan 165 unit/integration test.                    |
 | 2026-12-10 | Phase 7 selesai. DataTable TanStack Table 9 server-side dan form RHF/Zod, CRUD users + bulk status, custom role key `custom_<slug>`, permission matrix, profile dan session sync, settings localStorage, notification center/preferences/menu, audit + actor receipt notification, permission route guard, dan 221 unit/integration test. |
 | 2026-12-10 | Phase 8 selesai. Analytics preset-aware, reports + CSV/PDF interface, files nested folders + metadata upload/preview, billing tabs + simulation dialogs, audit filters/IP/detail, support ticket create/reply/status/feedback, support permissions, files/support MockDatabase contracts, dan 262 unit/integration test.                  |
+| 2026-12-11 | Phase 9 selesai. DataTable dua mode, multi-sort, column visibility/ordering/resizing dengan layout localStorage, faceted filter multi-select, chip filter, CSV export seluruh filtered rows, CSV import users partial success, reports client mode, filter array users/support/audit, dan 294 unit/integration test.                      |

@@ -19,7 +19,7 @@ describe("roles phase 7", () => {
     expect(role.key).toBe("custom_support_agent")
 
     const audits = await auditLogService.list(
-      { action: "role.created" },
+      { action: ["role.created"] },
       { page: 1, pageSize: 10 }
     )
     const receipts = await notificationService.list(

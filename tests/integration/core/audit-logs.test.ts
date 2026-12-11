@@ -7,7 +7,7 @@ describe("audit logs phase 8", () => {
     const { auditLogService } = createCoreServices()
 
     const byAction = await auditLogService.list(
-      { action: "file.uploaded" },
+      { action: ["file.uploaded"] },
       { page: 1, pageSize: 50 }
     )
     expect(byAction.total).toBeGreaterThan(0)
@@ -16,7 +16,7 @@ describe("audit logs phase 8", () => {
     )
 
     const byActor = await auditLogService.list(
-      { actorId: "usr_0001" },
+      { actorId: ["usr_0001"] },
       { page: 1, pageSize: 100 }
     )
     expect(byActor.data.every((log) => log.actorId === "usr_0001")).toBe(true)

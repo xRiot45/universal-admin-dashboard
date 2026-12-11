@@ -10,7 +10,7 @@
 | Versi produk        | 0.0.1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Status              | Target Specification                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | Bahasa              | Indonesia                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Terakhir diperbarui | 2026-12-10                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Terakhir diperbarui | 2026-12-11                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | Dokumen terkait     | [PRD.md](./PRD.md), [DESIGN.md](./DESIGN.md), [DEVELOPMENT.md](./DEVELOPMENT.md), [COMPONENTS.md](./COMPONENTS.md), [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md), [phase-2-design-system.md](./specifications/phase-2-design-system.md), [phase-3-application-shell.md](./specifications/phase-3-application-shell.md), [phase-4-core-infrastructure.md](./specifications/phase-4-core-infrastructure.md), [phase-5-mock-auth-configuration.md](./specifications/phase-5-mock-auth-configuration.md), [phase-6-dashboard-system.md](./specifications/phase-6-dashboard-system.md), [phase-7-core-modules.md](./specifications/phase-7-core-modules.md), [phase-8-advanced-modules.md](./specifications/phase-8-advanced-modules.md) |
 
 Dokumen ini adalah sumber kebenaran untuk keputusan teknis: stack, struktur folder, layer, route, data, state, autentikasi, registry, theme, keamanan, testing, dan environment.
@@ -793,8 +793,8 @@ export interface User {
 
 export interface UserFilters {
   search?: string
-  roleId?: string
-  status?: UserStatus
+  roleId?: string[]
+  status?: UserStatus[]
 }
 
 export interface CreateUserInput {
@@ -917,6 +917,43 @@ Persistence awal:
 - Perubahan dapat hilang jika runtime restart.
 - In-memory bukan database permanen.
 - Jangan menyimpan credential sensitif.
+
+### 7.4.1. Table Query Modes
+
+DataTable mendukung dua mode:
+
+| Mode   | Search/filter | Sort           | Pagination     | Contoh         |
+| ------ | ------------- | -------------- | -------------- | -------------- |
+| Server | Service       | Repository     | Repository     | Users, Support |
+| Client | Module hook   | TanStack Table | TanStack Table | Reports        |
+
+Aturan:
+
+- Server mode memakai `manualPagination` dan `manualSorting`.
+- Client mode memakai `createSortedRowModel` dan `createPaginatedRowModel`.
+- Reports mengontrol sorting di hook agar export memakai urutan yang sama.
+- Layout kolom (visibility, order, sizing) adalah presentational state dan disimpan di localStorage per tabel.
+- Search, filter, sort, dan page tidak disinkronkan ke URL.
+
+### 7.4.2. CSV Export & Import
+
+Export:
+
+- `DataTableExportButton` memakai `toCsv` dan `downloadCsv` Phase 8.
+- Sumber baris adalah seluruh hasil filter aktif, bukan halaman aktif.
+- Server mode memakai `fetchAllPages` (100 baris per halaman, maksimum 1000 baris).
+- Hanya kolom visible dengan `meta.exportValue` yang diekspor.
+- Batas 1000 baris menghasilkan error, bukan truncation diam-diam.
+
+Import users:
+
+- CSV diparse tanpa dependency baru.
+- Header `name,email,role,status`; role menerima nama atau key.
+- Maksimum 50 baris dan 1 MB.
+- Baris valid dibuat berurutan lewat `UserService.create`.
+- Baris invalid dilaporkan dan tidak menghalangi baris valid.
+- Setiap create menulis audit log dan actor notification.
+- Import tidak menambah collection atau schema MockDatabase.
 
 ### 7.5. Service Layer
 

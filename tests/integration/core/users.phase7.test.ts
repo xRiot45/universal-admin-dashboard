@@ -19,7 +19,7 @@ describe("users phase 7", () => {
     )
 
     const audits = await auditLogService.list(
-      { action: "user.created" },
+      { action: ["user.created"] },
       { page: 1, pageSize: 10 }
     )
     const receipts = await notificationService.list(

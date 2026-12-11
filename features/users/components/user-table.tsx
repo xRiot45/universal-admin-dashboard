@@ -10,7 +10,10 @@ import type {
 } from "@/components/data-table/data-table"
 import { Badge } from "@/components/ui/badge"
 import { UserRowActions } from "@/features/users/components/user-row-actions"
-import { UserStatusBadge } from "@/features/users/components/user-status-badge"
+import {
+  USER_STATUS_LABELS,
+  UserStatusBadge,
+} from "@/features/users/components/user-status-badge"
 import type { Role } from "@/features/roles"
 import type { User } from "@/features/users"
 import { formatDate } from "@/lib/utils/date"
@@ -26,6 +29,11 @@ export function createUserColumns(
   return [
     helper.accessor("name", {
       header: "User",
+      size: 240,
+      meta: {
+        exportLabel: "User",
+        exportValue: (user) => user.name,
+      },
       cell: ({ row }) => {
         const user = row.original
 
@@ -49,6 +57,11 @@ export function createUserColumns(
     }),
     helper.accessor("email", {
       header: "Email",
+      size: 220,
+      meta: {
+        exportLabel: "Email",
+        exportValue: (user) => user.email,
+      },
       cell: ({ getValue }) => (
         <span className="block max-w-56 truncate text-sm text-muted-foreground">
           {getValue()}
@@ -58,6 +71,11 @@ export function createUserColumns(
     helper.display({
       id: "role",
       header: "Role",
+      size: 140,
+      meta: {
+        exportLabel: "Role",
+        exportValue: (user) => rolesById.get(user.roleId)?.name ?? "Unknown",
+      },
       cell: ({ row }) => {
         const role = rolesById.get(row.original.roleId)
 
@@ -75,10 +93,20 @@ export function createUserColumns(
     }),
     helper.accessor("status", {
       header: "Status",
+      size: 120,
+      meta: {
+        exportLabel: "Status",
+        exportValue: (user) => USER_STATUS_LABELS[user.status],
+      },
       cell: ({ getValue }) => <UserStatusBadge status={getValue()} />,
     }),
     helper.accessor("createdAt", {
       header: "Created",
+      size: 130,
+      meta: {
+        exportLabel: "Created",
+        exportValue: (user) => formatDate(user.createdAt),
+      },
       cell: ({ getValue }) => (
         <span className="text-xs whitespace-nowrap text-muted-foreground">
           {formatDate(getValue())}
@@ -88,7 +116,9 @@ export function createUserColumns(
     helper.display({
       id: "actions",
       header: "Actions",
+      size: 90,
       enableSorting: false,
+      enableHiding: false,
       meta: { align: "right" },
       cell: ({ row }) => (
         <div className="flex justify-end">

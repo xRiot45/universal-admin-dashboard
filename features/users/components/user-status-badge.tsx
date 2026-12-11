@@ -8,6 +8,8 @@ const STATUS_LABELS: Record<UserStatus, string> = {
   suspended: "Suspended",
 }
 
+export { STATUS_LABELS as USER_STATUS_LABELS }
+
 const STATUS_VARIANTS: Record<
   UserStatus,
   "success" | "secondary" | "info" | "warning"

@@ -48,7 +48,7 @@ describe("settings integration", () => {
     await flushPromises()
 
     const audits = await core.auditLogService.list(
-      { action: "settings.updated" },
+      { action: ["settings.updated"] },
       { page: 1, pageSize: 10 }
     )
 

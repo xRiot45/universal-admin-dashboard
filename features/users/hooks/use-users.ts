@@ -1,12 +1,14 @@
 "use client"
 
 import * as React from "react"
+import { useSearchParams } from "next/navigation"
 import type { SortingState } from "@tanstack/react-table"
 
 import { useServices } from "@/composition/use-services"
 import type { PaginatedResult, SortParams } from "@/lib/types/data"
-import { toAppError } from "@/lib/types/errors"
-import type { AppError } from "@/lib/types/errors"
+import { AppError, toAppError } from "@/lib/types/errors"
+import { fetchAllPages } from "@/lib/utils/fetch-all-pages"
+import { parsePreviewState } from "@/lib/utils/preview-state"
 
 import type { User, UserStatus } from "../types/user.types"
 import {
@@ -19,8 +21,8 @@ import {
 
 export interface UserListQuery {
   search: string
-  status?: UserStatus
-  roleId?: string
+  statuses: UserStatus[]
+  roleIds: string[]
   page: number
   pageSize: number
   sort: SortParams[]
@@ -30,6 +32,10 @@ interface UseUsersOptions {
   initialRoleId?: string
 }
 
+const PREVIEW_ERROR = new AppError({
+  code: "UNKNOWN",
+  message: "Users could not be loaded.",
+})
 const EMPTY_RESULT: PaginatedResult<User> = {
   data: [],
   total: 0,
@@ -40,11 +46,13 @@ const EMPTY_RESULT: PaginatedResult<User> = {
 
 export function useUsers({ initialRoleId }: UseUsersOptions = {}) {
   const services = useServices()
+  const searchParams = useSearchParams()
+  const previewState = parsePreviewState(searchParams.get("state"))
   const [search, setSearchValue] = React.useState("")
   const deferredSearch = React.useDeferredValue(search)
-  const [status, setStatusValue] = React.useState<UserStatus | undefined>()
-  const [roleId, setRoleValue] = React.useState<string | undefined>(
-    initialRoleId
+  const [statuses, setStatusesValue] = React.useState<UserStatus[]>([])
+  const [roleIds, setRoleIdsValue] = React.useState<string[]>(
+    initialRoleId ? [initialRoleId] : []
   )
   const [page, setPageValue] = React.useState(1)
   const [sort, setSortValue] = React.useState<SortParams[]>(USER_DEFAULT_SORT)
@@ -63,7 +71,7 @@ export function useUsers({ initialRoleId }: UseUsersOptions = {}) {
 
     services.users
       .list(
-        { search: deferredSearch, status, roleId },
+        { search: deferredSearch, status: statuses, roleId: roleIds },
         { page, pageSize: USER_PAGE_SIZE },
         sort
       )
@@ -92,20 +100,20 @@ export function useUsers({ initialRoleId }: UseUsersOptions = {}) {
     return () => {
       active = false
     }
-  }, [services, deferredSearch, status, roleId, page, sort, refreshToken])
+  }, [services, deferredSearch, statuses, roleIds, page, sort, refreshToken])
 
   const setSearch = React.useCallback((value: string) => {
     setSearchValue(value)
     setPageValue(1)
   }, [])
 
-  const setStatus = React.useCallback((value?: UserStatus) => {
-    setStatusValue(value)
+  const setStatuses = React.useCallback((value: UserStatus[]) => {
+    setStatusesValue(value)
     setPageValue(1)
   }, [])
 
-  const setRole = React.useCallback((value?: string) => {
-    setRoleValue(value)
+  const setRoleIds = React.useCallback((value: string[]) => {
+    setRoleIdsValue(value)
     setPageValue(1)
   }, [])
 
@@ -124,33 +132,48 @@ export function useUsers({ initialRoleId }: UseUsersOptions = {}) {
 
   const clearFilters = React.useCallback(() => {
     setSearchValue("")
-    setStatusValue(undefined)
-    setRoleValue(undefined)
+    setStatusesValue([])
+    setRoleIdsValue([])
     setPageValue(1)
   }, [])
 
+  const loadAllRows = React.useCallback(
+    () =>
+      fetchAllPages((pagination) =>
+        services.users.list(
+          { search: deferredSearch, status: statuses, roleId: roleIds },
+          pagination,
+          sort
+        )
+      ),
+    [deferredSearch, roleIds, services, sort, statuses]
+  )
+
+  const emptyPreview = previewState === "empty"
+
   return {
-    data: result.data,
-    total: result.total,
+    data: emptyPreview ? [] : result.data,
+    total: emptyPreview ? 0 : result.total,
     totalPages: result.totalPages,
-    isLoading,
-    error,
+    isLoading: previewState ? false : isLoading,
+    error: previewState === "error" ? PREVIEW_ERROR : error,
     query: {
       search,
-      status,
-      roleId,
+      statuses,
+      roleIds,
       page,
       pageSize: USER_PAGE_SIZE,
       sort,
     } satisfies UserListQuery,
     pagination: toPaginationState(page),
     setSearch,
-    setStatus,
-    setRole,
+    setStatuses,
+    setRoleIds,
     setPage,
     setSort,
     refresh,
     clearFilters,
+    loadAllRows,
     getRowId: getUserRowId,
   }
 }

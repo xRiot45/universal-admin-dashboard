@@ -30,6 +30,8 @@ export function ReportToolbar({
   onTypeChange,
   onStatusChange,
   onClearFilters,
+  columnMenu,
+  exportButton,
 }: {
   search: string
   type?: ReportType
@@ -39,6 +41,8 @@ export function ReportToolbar({
   onTypeChange: (value?: ReportType) => void
   onStatusChange: (value?: ReportStatus) => void
   onClearFilters: () => void
+  columnMenu?: React.ReactNode
+  exportButton?: React.ReactNode
 }) {
   const hasFilters = Boolean(search || type || status)
 
@@ -122,6 +126,8 @@ export function ReportToolbar({
             </SelectContent>
           </Select>
 
+          {columnMenu}
+          {exportButton}
           {hasFilters ? (
             <Button
               variant="ghost"

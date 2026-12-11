@@ -4,9 +4,15 @@ import * as React from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import type { RowSelectionState } from "@tanstack/react-table"
-import { SearchIcon, UserPlusIcon, UsersIcon } from "lucide-react"
+import { FileUpIcon, SearchIcon, UserPlusIcon, UsersIcon } from "lucide-react"
 
 import { DataTable } from "@/components/data-table/data-table"
+import { DataTableColumnMenu } from "@/components/data-table/data-table-column-menu"
+import { DataTableExportButton } from "@/components/data-table/data-table-export-button"
+import {
+  getColumnId,
+  useDataTableLayout,
+} from "@/components/data-table/use-data-table-layout"
 import { UserAvatar } from "@/components/data-display/user-avatar"
 import { EmptyState } from "@/components/feedback/empty-state"
 import { PageHeader } from "@/components/layout/page-header"
@@ -14,6 +20,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { usePermissions } from "@/features/auth"
 import { useRoleOptions, type Role } from "@/features/roles"
 import { UserBulkActions } from "@/features/users/components/user-bulk-actions"
+import { UserImportDialog } from "@/features/users/components/user-import-dialog"
 import { UserRowActions } from "@/features/users/components/user-row-actions"
 import { createUserColumns } from "@/features/users/components/user-table"
 import { UserStatusBadge } from "@/features/users/components/user-status-badge"
@@ -29,10 +36,11 @@ export function UserManagement() {
   const users = useUsers({ initialRoleId: roleParam })
   const { roles } = useRoleOptions()
   const { can } = usePermissions()
-  const { search, status, roleId, page, sort } = users.query
+  const { search, statuses, roleIds, page, sort } = users.query
+  const [importOpen, setImportOpen] = React.useState(false)
   const queryKey = React.useMemo(
-    () => JSON.stringify({ search, status, roleId, page, sort }),
-    [search, status, roleId, page, sort]
+    () => JSON.stringify({ search, statuses, roleIds, page, sort }),
+    [search, statuses, roleIds, page, sort]
   )
   const [selectionState, setSelectionState] = React.useState<{
     key: string
@@ -58,7 +66,7 @@ export function UserManagement() {
 
   React.useEffect(() => {
     if (roleParam) {
-      users.setRole(roleParam)
+      users.setRoleIds([roleParam])
     }
     // Only react to a new role query param from role-detail links.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -68,8 +76,19 @@ export function UserManagement() {
     () => createUserColumns(roles, users.refresh),
     [roles, users.refresh]
   )
+  const layout = useDataTableLayout({
+    tableId: "users",
+    columns,
+  })
+  const visibleColumnIds = React.useMemo(
+    () =>
+      layout.visibleColumns
+        .map((column) => getColumnId(column))
+        .filter((id): id is string => Boolean(id)),
+    [layout.visibleColumns]
+  )
 
-  const hasFilters = Boolean(search || status || roleId)
+  const hasFilters = Boolean(search || statuses.length || roleIds.length)
   const noResults = (
     <EmptyState
       icon={SearchIcon}
@@ -110,15 +129,26 @@ export function UserManagement() {
         description="Manage the people in this workspace, their role assignment, and account status."
         actions={
           canCreate ? (
-            <Link
-              href="/users/new"
-              className={buttonVariants({
-                className: "h-11 sm:h-[var(--control-height)]",
-              })}
-            >
-              <UserPlusIcon aria-hidden="true" />
-              Create user
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 sm:h-[var(--control-height)]"
+                onClick={() => setImportOpen(true)}
+              >
+                <FileUpIcon aria-hidden="true" />
+                Import CSV
+              </Button>
+              <Link
+                href="/users/new"
+                className={buttonVariants({
+                  className: "h-11 sm:h-[var(--control-height)]",
+                })}
+              >
+                <UserPlusIcon aria-hidden="true" />
+                Create user
+              </Link>
+            </div>
           ) : undefined
         }
       />
@@ -137,17 +167,43 @@ export function UserManagement() {
         getRowId={(user) => user.id}
         rowLabel={getUserRowLabel}
         isFiltered={hasFilters}
+        enableMultiSort
+        columnVisibility={layout.columnVisibility}
+        columnOrder={layout.columnOrder}
+        columnSizing={layout.columnSizing}
+        onColumnVisibilityChange={layout.setColumnVisibility}
+        onColumnOrderChange={layout.setColumnOrder}
+        onColumnSizingChange={layout.setColumnSizing}
         toolbar={
           <UserToolbar
             search={search}
-            status={status}
-            roleId={roleId}
+            statuses={statuses}
+            roleIds={roleIds}
             roles={roles}
             total={users.total}
             onSearchChange={users.setSearch}
-            onStatusChange={users.setStatus}
-            onRoleChange={users.setRole}
+            onStatusesChange={users.setStatuses}
+            onRoleIdsChange={users.setRoleIds}
             onClearFilters={users.clearFilters}
+            columnMenu={
+              <DataTableColumnMenu
+                columns={columns}
+                layout={layout}
+                onClearSorting={() => users.setSort([])}
+                disabled={users.isLoading}
+              />
+            }
+            exportButton={
+              <DataTableExportButton
+                filename="users"
+                columns={columns}
+                visibleColumnIds={visibleColumnIds}
+                loadRows={users.loadAllRows}
+                disabled={
+                  users.total === 0 || users.isLoading || Boolean(users.error)
+                }
+              />
+            }
           />
         }
         bulkActions={
@@ -172,6 +228,15 @@ export function UserManagement() {
         onSortingChange={users.setSort}
         onRowSelectionChange={canUpdate ? setSelection : undefined}
       />
+
+      <UserImportDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        onImported={() => {
+          setSelection({})
+          users.refresh()
+        }}
+      />
     </div>
   )
 }
@@ -189,8 +254,13 @@ function UserMobileRow({
 
   return (
     <div className="flex items-start justify-between gap-3">
-      <div className="flex min-w-0 items-center gap-2.5">
-        <UserAvatar name={user.name} src={user.avatar} size="sm" />
+      <div className="flex min-w-0 items-start gap-2.5">
+        <UserAvatar
+          name={user.name}
+          src={user.avatar}
+          size="sm"
+          className="mt-0.5"
+        />
         <div className="min-w-0">
           <Link
             href={`/users/${user.id}`}

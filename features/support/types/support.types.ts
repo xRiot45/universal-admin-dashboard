@@ -28,9 +28,9 @@ export interface SupportMessage {
 
 export interface SupportFilters {
   search?: string
-  status?: TicketStatus
-  priority?: TicketPriority
-  category?: TicketCategory
+  status?: TicketStatus[]
+  priority?: TicketPriority[]
+  category?: TicketCategory[]
 }
 
 export interface SupportTicketListRow {

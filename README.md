@@ -2,7 +2,7 @@
 
 Reusable, modular, backend-agnostic admin dashboard foundation built with Next.js 16, React 19, TypeScript, Tailwind CSS 4, and shadcn/ui 4 on Base UI.
 
-> **Status:** Phase 8 Advanced Modules selesai. Dokumentasi di `docs/` adalah spesifikasi target. Status implementasi ada di [IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md). Repo berisi theme system, 25 primitive/utility UI, app shell dengan 4 mode sidebar, command palette, mock auth 5 akun, 9 auth route, permission-aware navigation, dashboard 6 preset dengan Recharts, CRUD users dan roles, permission matrix, profile dan session sync, workspace settings, notification center, analytics preset-aware, reports + CSV, files dengan nested folders, billing read-only, audit logs, support ticket queue, mock data foundation, module/navigation/widget registry, serta AppConfig. API backend belum diimplementasikan.
+> **Status:** Phase 9 Data Experience selesai. Dokumentasi di `docs/` adalah spesifikasi target. Status implementasi ada di [IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md). Repo berisi theme system, 25 primitive/utility UI, app shell dengan 4 mode sidebar, command palette, mock auth 5 akun, 9 auth route, permission-aware navigation, dashboard 6 preset dengan Recharts, CRUD users dan roles, permission matrix, profile dan session sync, workspace settings, notification center, analytics preset-aware, reports + CSV, DataTable server/client dengan multi-sort dan column layout, faceted filter, CSV import users, files dengan nested folders, billing read-only, audit logs, support ticket queue, mock data foundation, module/navigation/widget registry, serta AppConfig. API backend belum diimplementasikan.
 
 ## Overview
 
@@ -131,6 +131,7 @@ Struktur lengkap: [ARCHITECTURE.md](./docs/ARCHITECTURE.md) §4.
 | [phase-6-dashboard-system.md](./docs/specifications/phase-6-dashboard-system.md)               | Spesifikasi teknis Phase 6                 |
 | [phase-7-core-modules.md](./docs/specifications/phase-7-core-modules.md)                       | Spesifikasi teknis Phase 7                 |
 | [phase-8-advanced-modules.md](./docs/specifications/phase-8-advanced-modules.md)               | Spesifikasi teknis Phase 8                 |
+| [phase-9-data-experience.md](./docs/specifications/phase-9-data-experience.md)                 | Spesifikasi teknis Phase 9                 |
 
 ## Configuration
 
@@ -179,11 +180,13 @@ Komponen masuk ke `components/ui`. Proyek memakai Base UI, bukan Radix. Ikuti AP
 - Mock auth, 9 auth route, session, permission helpers, route guards, dan permission-aware navigation tersedia.
 - Module/navigation/widget registry, 6 preset definition, dan AppConfig tersedia.
 - Dashboard, Core Modules, dan Advanced Modules berjalan: users, roles, profile, settings, notifications, analytics, reports, files, billing, audit logs, dan support.
-- DataTable server-side dan form RHF/Zod tersedia; fitur table lanjutan ditunda ke Phase 9.
+- DataTable server/client, multi-sort, column visibility/ordering/resizing, faceted filter, CSV export, dan CSV import users tersedia.
 - Workspace settings dan personal notification preferences disimpan di localStorage, bukan MockDatabase.
 - File binary tidak dipersist; preview hanya untuk sesi upload saat ini.
 - Billing read-only; plan change dan payment method hanya dialog simulasi.
 - Support ticket create/reply/status memakai `support.create`/`support.update` dan menulis audit log.
+- CSV export memakai seluruh filtered rows dan hanya kolom visible; batas 1000 baris.
+- CSV import users maksimum 50 baris/1 MB dan membuat audit + notification per user.
 - Demo login tetap memakai 5 fixture account; profile edit tidak mengubah credential login.
 - API repository, HTTP client, dan backend contracts belum ada.
 - Register, reset password, verify email, dan two-factor belum mengirim email atau mengubah data.

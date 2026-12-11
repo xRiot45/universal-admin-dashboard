@@ -24,7 +24,7 @@ describe("mock repositories", () => {
     const repository = new MockUserRepository(createDatabase())
 
     const result = await repository.findAll(
-      { search: "alex", status: "active" },
+      { search: "alex", status: ["active"] },
       { page: 1, pageSize: 5 },
       [{ id: "name", desc: false }]
     )
@@ -140,7 +140,7 @@ describe("mock repositories", () => {
     const repository = new MockAuditLogRepository(createDatabase())
 
     const result = await repository.findAll(
-      { action: "role.updated" },
+      { action: ["role.updated"] },
       { page: 1, pageSize: 100 }
     )
 

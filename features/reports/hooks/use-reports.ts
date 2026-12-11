@@ -5,8 +5,8 @@ import { useSearchParams } from "next/navigation"
 import type { SortingState } from "@tanstack/react-table"
 
 import { useServices } from "@/composition/use-services"
-import type { PaginatedResult, SortParams } from "@/lib/types/data"
 import { AppError, toAppError } from "@/lib/types/errors"
+import { fetchAllPages } from "@/lib/utils/fetch-all-pages"
 import { parsePreviewState } from "@/lib/utils/preview-state"
 
 import type {
@@ -15,21 +15,16 @@ import type {
   ReportStatus,
   ReportType,
 } from "../types/report.types"
+import {
+  REPORT_DEFAULT_SORT,
+  filterReports,
+  sortReports,
+} from "../utils/report-filter"
 
-export const REPORT_PAGE_SIZE = 10
-const DEFAULT_SORT: SortParams[] = [{ id: "createdAt", desc: true }]
 const PREVIEW_ERROR = new AppError({
   code: "UNKNOWN",
   message: "Reports could not be loaded.",
 })
-
-const EMPTY_RESULT: PaginatedResult<Report> = {
-  data: [],
-  total: 0,
-  page: 1,
-  pageSize: REPORT_PAGE_SIZE,
-  totalPages: 0,
-}
 
 export function useReports() {
   const services = useServices()
@@ -39,10 +34,10 @@ export function useReports() {
   const deferredSearch = React.useDeferredValue(search)
   const [type, setTypeValue] = React.useState<ReportType | undefined>()
   const [status, setStatusValue] = React.useState<ReportStatus | undefined>()
-  const [page, setPageValue] = React.useState(1)
-  const [sort, setSortValue] = React.useState(DEFAULT_SORT)
-  const [result, setResult] =
-    React.useState<PaginatedResult<Report>>(EMPTY_RESULT)
+  const [sorting, setSorting] = React.useState<SortingState>(
+    REPORT_DEFAULT_SORT.map((entry) => ({ id: entry.id, desc: entry.desc }))
+  )
+  const [reports, setReports] = React.useState<Report[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
   const [error, setError] = React.useState<AppError | null>(null)
   const [refreshToken, setRefreshToken] = React.useState(0)
@@ -54,15 +49,12 @@ export function useReports() {
     setIsLoading(true)
     setError(null)
 
-    services.reports
-      .list(
-        { search: deferredSearch, type, status },
-        { page, pageSize: REPORT_PAGE_SIZE },
-        sort
-      )
-      .then((response) => {
+    fetchAllPages((pagination) =>
+      services.reports.list({}, pagination, REPORT_DEFAULT_SORT)
+    )
+      .then((result) => {
         if (active) {
-          setResult(response)
+          setReports(result)
         }
       })
       .catch((cause: unknown) => {
@@ -79,26 +71,16 @@ export function useReports() {
     return () => {
       active = false
     }
-  }, [services, deferredSearch, type, status, page, sort, refreshToken])
+  }, [services, refreshToken])
 
   const setSearch = React.useCallback((value: string) => {
     setSearchValue(value)
-    setPageValue(1)
   }, [])
   const setType = React.useCallback((value?: ReportType) => {
     setTypeValue(value)
-    setPageValue(1)
   }, [])
   const setStatus = React.useCallback((value?: ReportStatus) => {
     setStatusValue(value)
-    setPageValue(1)
-  }, [])
-  const setPage = React.useCallback((value: number) => {
-    setPageValue(value)
-  }, [])
-  const setSort = React.useCallback((sorting: SortingState) => {
-    setSortValue(sorting.map((item) => ({ id: item.id, desc: item.desc })))
-    setPageValue(1)
   }, [])
   const refresh = React.useCallback(() => {
     setRefreshToken((token) => token + 1)
@@ -107,34 +89,51 @@ export function useReports() {
     setSearchValue("")
     setTypeValue(undefined)
     setStatusValue(undefined)
-    setPageValue(1)
+  }, [])
+  const clearSorting = React.useCallback(() => {
+    setSorting([])
   }, [])
 
+  const filteredRows = React.useMemo(
+    () =>
+      filterReports(reports, {
+        search: deferredSearch,
+        type,
+        status,
+      }),
+    [deferredSearch, reports, status, type]
+  )
+  const exportRows = React.useMemo(
+    () =>
+      sortReports(
+        filteredRows,
+        sorting.map((entry) => ({ id: entry.id, desc: entry.desc }))
+      ),
+    [filteredRows, sorting]
+  )
+
   const emptyPreview = previewState === "empty"
+  const data = emptyPreview ? [] : filteredRows
 
   return {
-    data: emptyPreview ? [] : result.data,
-    total: emptyPreview ? 0 : result.total,
+    data,
+    exportRows: emptyPreview ? [] : exportRows,
+    total: data.length,
     isLoading: previewState ? false : isLoading,
     error: previewState === "error" ? PREVIEW_ERROR : error,
     query: {
       search,
       type,
       status,
-      page,
-      pageSize: REPORT_PAGE_SIZE,
-      sort,
+      sorting,
       filters: { search, type, status } satisfies ReportFilters,
     },
-    pagination: {
-      pageIndex: Math.max(page - 1, 0),
-      pageSize: REPORT_PAGE_SIZE,
-    },
+    sorting,
     setSearch,
     setType,
     setStatus,
-    setPage,
-    setSort,
+    setSorting,
+    clearSorting,
     refresh,
     clearFilters,
   }

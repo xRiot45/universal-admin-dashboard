@@ -10,7 +10,7 @@
 | Versi produk        | 0.0.1                                                                                      |
 | Status              | Target Specification                                                                       |
 | Bahasa              | Indonesia                                                                                  |
-| Terakhir diperbarui | 2026-12-10                                                                                 |
+| Terakhir diperbarui | 2026-12-11                                                                                 |
 | Dokumen terkait     | [PRD.md](./PRD.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [COMPONENTS.md](./COMPONENTS.md) |
 
 Dokumen ini adalah sumber kebenaran untuk nilai visual, token, tipografi, spacing, radius, layout, chart, motion, responsive, accessibility, dan UX theme.
@@ -1030,7 +1030,17 @@ Badge harus punya teks jelas. Hindari warna mencolok untuk informasi tidak penti
 
 ### 10.5. Data Tables
 
-Phase 7 memakai server-side DataTable: pagination, sorting, dan filtering manual. Column visibility, resizing, reordering, faceted filter, dan export ditunda ke Phase 9.
+Phase 9 memakai DataTable dua mode: server-side untuk Users/Support dan client-side untuk Reports. Column visibility, ordering, resizing, faceted filter, dan CSV export tersedia.
+
+Visual Phase 9:
+
+- Column menu berisi visibility checkbox, Move left/right, Clear sorting, dan Reset layout.
+- Facet filter memakai popover checkbox multi-select dan count badge pada trigger.
+- Chip filter individual memakai badge outline dengan tombol X.
+- Resize handle berupa garis tipis di tepi kanan header, hanya desktop.
+- Prioritas multi-sort memakai badge angka kecil di samping ikon sort.
+- Export CSV memakai icon Download dan label yang berubah saat proses.
+- Import users memakai dialog dengan ringkasan valid/invalid, preview tabel, dan status badge.
 
 Visual:
 
@@ -1056,6 +1066,8 @@ Fitur:
 - Bulk actions.
 - Export.
 - Client-side dan server-side mode.
+- Layout kolom persisten per tabel.
+- CSV export dan import users.
 
 State:
 
@@ -1121,6 +1133,16 @@ Jenis:
 - Warning.
 - Info.
 - Loading.
+
+### 10.11. Phase 9 Data Experience
+
+- Users memakai server mode dengan facet Status/Role, multi-sort, column layout, export, dan import CSV.
+- Reports memakai client mode dengan filter lokal, sort terkontrol, column layout, dan export.
+- Support memakai server mode dengan facet Status/Priority/Category, column layout, dan export.
+- Audit Logs hanya memakai facet Action/Actor; tidak memakai column controls atau export baru.
+- Role aksi selalu terlihat dan berada di urutan terakhir.
+- Mobile tetap memakai kartu `mobileRow`; resize dan reorder tidak ditampilkan.
+- Empty, error, no-result, partial import, dan export error memakai feedback yang sudah ada.
 
 Toast bukan satu-satunya tempat untuk informasi penting yang harus tetap tersedia.
 

@@ -12,8 +12,8 @@ export interface AuditLog {
 
 export interface AuditLogFilters {
   search?: string
-  actorId?: string
-  action?: string
+  actorId?: string[]
+  action?: string[]
   entityType?: string
   from?: string
   to?: string

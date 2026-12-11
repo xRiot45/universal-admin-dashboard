@@ -1,9 +1,16 @@
 "use client"
 
+import * as React from "react"
 import Link from "next/link"
 import { HelpCircleIcon, PlusIcon, SearchIcon } from "lucide-react"
 
 import { DataTable } from "@/components/data-table/data-table"
+import { DataTableColumnMenu } from "@/components/data-table/data-table-column-menu"
+import { DataTableExportButton } from "@/components/data-table/data-table-export-button"
+import {
+  getColumnId,
+  useDataTableLayout,
+} from "@/components/data-table/use-data-table-layout"
 import { EmptyState } from "@/components/feedback/empty-state"
 import { PageHeader } from "@/components/layout/page-header"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -31,11 +38,23 @@ export function SupportCenter() {
   const tickets = useSupportTickets()
   const { can } = usePermissions()
   const canCreate = can("support.create")
+  const columns = React.useMemo(() => createSupportTicketColumns(), [])
+  const layout = useDataTableLayout({
+    tableId: "support",
+    columns,
+  })
+  const visibleColumnIds = React.useMemo(
+    () =>
+      layout.visibleColumns
+        .map((column) => getColumnId(column))
+        .filter((id): id is string => Boolean(id)),
+    [layout.visibleColumns]
+  )
   const hasFilters = Boolean(
     tickets.query.search ||
-    tickets.query.status ||
-    tickets.query.priority ||
-    tickets.query.category
+    tickets.query.statuses.length ||
+    tickets.query.priorities.length ||
+    tickets.query.categories.length
   )
 
   return (
@@ -60,7 +79,7 @@ export function SupportCenter() {
 
       <DataTable
         ariaLabel="Workspace support tickets"
-        columns={createSupportTicketColumns()}
+        columns={columns}
         data={tickets.data}
         rowCount={tickets.total}
         pagination={tickets.pagination}
@@ -73,18 +92,46 @@ export function SupportCenter() {
         onRetry={tickets.refresh}
         getRowId={(row) => row.ticket.id}
         isFiltered={hasFilters}
+        enableMultiSort
+        columnVisibility={layout.columnVisibility}
+        columnOrder={layout.columnOrder}
+        columnSizing={layout.columnSizing}
+        onColumnVisibilityChange={layout.setColumnVisibility}
+        onColumnOrderChange={layout.setColumnOrder}
+        onColumnSizingChange={layout.setColumnSizing}
         toolbar={
           <SupportToolbar
             search={tickets.query.search}
-            status={tickets.query.status}
-            priority={tickets.query.priority}
-            category={tickets.query.category}
+            statuses={tickets.query.statuses}
+            priorities={tickets.query.priorities}
+            categories={tickets.query.categories}
             total={tickets.total}
             onSearchChange={tickets.setSearch}
-            onStatusChange={tickets.setStatus}
-            onPriorityChange={tickets.setPriority}
-            onCategoryChange={tickets.setCategory}
+            onStatusesChange={tickets.setStatuses}
+            onPrioritiesChange={tickets.setPriorities}
+            onCategoriesChange={tickets.setCategories}
             onClearFilters={tickets.clearFilters}
+            columnMenu={
+              <DataTableColumnMenu
+                columns={columns}
+                layout={layout}
+                onClearSorting={() => tickets.setSort([])}
+                disabled={tickets.isLoading}
+              />
+            }
+            exportButton={
+              <DataTableExportButton
+                filename="support-tickets"
+                columns={columns}
+                visibleColumnIds={visibleColumnIds}
+                loadRows={tickets.loadAllRows}
+                disabled={
+                  tickets.total === 0 ||
+                  tickets.isLoading ||
+                  Boolean(tickets.error)
+                }
+              />
+            }
           />
         }
         emptyState={
@@ -173,7 +220,8 @@ function SupportMobileRow({ row }: { row: SupportTicketListRow }) {
         </span>
       </div>
       <p className="text-xs text-muted-foreground">
-        {row.requester.name} · {row.messageCount} messages
+        {row.requester.name} · {row.messageCount} messages ·{" "}
+        {row.assignee?.name ?? "Unassigned"}
       </p>
       <div className="flex flex-wrap items-center gap-1.5">
         <TicketStatusBadge status={row.ticket.status} />

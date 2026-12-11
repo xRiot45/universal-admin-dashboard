@@ -26,7 +26,7 @@ describe("support phase 8", () => {
     expect(detail.messages[0]?.message.body).toContain("report detail")
 
     const audits = await auditLogService.list(
-      { action: "support.ticket_created" },
+      { action: ["support.ticket_created"] },
       { page: 1, pageSize: 10 }
     )
     expect(audits.data[0]?.entityId).toBe(ticket.id)
